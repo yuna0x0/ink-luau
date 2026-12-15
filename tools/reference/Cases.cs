@@ -28,6 +28,11 @@ namespace InkReference
 
         public static string Compile(string inkPath, bool countAllVisits, out List<string> errors)
         {
+            return CompileStory(inkPath, countAllVisits, out errors)?.ToJson();
+        }
+
+        static Story CompileStory(string inkPath, bool countAllVisits, out List<string> errors)
+        {
             var messages = new List<string>();
             errors = messages;
             var compiler = new Compiler(File.ReadAllText(inkPath), new Compiler.Options {
@@ -37,7 +42,7 @@ namespace InkReference
                 errorHandler = (message, type) => { if (type == ErrorType.Error) messages.Add(message); }
             });
             var story = compiler.Compile();
-            return story == null || messages.Count > 0 ? null : story.ToJson();
+            return messages.Count > 0 ? null : story;
         }
 
         public static int CompileFile(string inkPath, string jsonPath, bool countAllVisits)
@@ -87,7 +92,7 @@ namespace InkReference
                 Directory.CreateDirectory(target);
                 File.WriteAllText(Path.Combine(target, "story.json"), json);
                 File.WriteAllText(Path.Combine(target, "input.txt"), string.Join(" ", input));
-                File.WriteAllText(Path.Combine(target, "expected.txt"), Record(json, input));
+                File.WriteAllText(Path.Combine(target, "expected.txt"), Record(() => new Story(json), input));
                 written++;
             }
             Console.WriteLine(written + " cases written, " + skipped + " skipped");
@@ -99,12 +104,18 @@ namespace InkReference
             return "\"" + text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\"", "\\\"") + "\"";
         }
 
-        static string Record(string json, List<int> input)
+        public static string RecordSource(string path, bool visits, List<int> input)
+        {
+            return Record(() => CompileStory(path, visits, out var errors)
+                ?? throw new Exception(string.Join("\n", errors)), input);
+        }
+
+        static string Record(Func<Story> newStory, List<int> input)
         {
             var record = new StringBuilder();
             Story story;
             try {
-                story = new Story(json);
+                story = newStory();
             } catch (Exception) {
                 return "does not load\n";
             }
@@ -117,9 +128,9 @@ namespace InkReference
             // First with the given choices, then twice with generated ones. In the
             // last run the state is saved and loaded at every turn.
             Run(record, story, input, 1, false);
-            Run(record, new Story(json), new List<int>(), 2, false);
-            Run(record, new Story(json), input, 3, true);
-            RunFunctions(record, new Story(json));
+            Run(record, newStory(), new List<int>(), 2, false);
+            Run(record, newStory(), input, 3, true);
+            RunFunctions(record, newStory());
             return record.ToString();
         }
 

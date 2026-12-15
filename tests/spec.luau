@@ -4,6 +4,7 @@
 -- between runtimes.
 
 local api = require("./api")
+local compiler = require("./compiler")
 local conformance = require("./conformance")
 local harness = require("./harness")
 local numbers = require("./numbers")
@@ -14,6 +15,7 @@ return function(modules: Modules): (number, { string })
 	local t = harness.new()
 	numbers(modules, t)
 	api(modules.ink, t)
+	compiler(modules.ink, t)
 	conformance(modules.ink, t)
 	return t.finish()
 end

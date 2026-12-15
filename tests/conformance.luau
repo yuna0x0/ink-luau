@@ -8,11 +8,21 @@ local trace = require("./trace")
 
 type Case = { name: string, input: { number }, story: string, expected: string }
 
-local function check(ink: any, case: Case)
-	local actual, problem = trace(ink, case.story, case.input)
+local function check(case: Case, newStory: () -> any, source: any?)
+	local actual, problem = trace(newStory, case.input)
 	local expected = string.gsub(case.expected, "^story unchanged", function()
 		return `story {case.story}`
 	end)
+	if source then
+		local lines = string.split(expected, "\n")
+		lines[1] = `story {case.story}`
+		for i, value in source do
+			if type(i) == "number" then
+				lines[i] = value
+			end
+		end
+		expected = table.concat(lines, "\n")
+	end
 	if actual == expected then
 		return
 	end
@@ -43,11 +53,42 @@ local function check(ink: any, case: Case)
 end
 
 return function(ink: any, t: harness.Harness)
+	local recorded: { [string]: Case } = {}
 	for _, cases in require("./data/cases") :: any do
 		for _, case in cases do
+			recorded[case.name] = case
 			t.test(`case {case.name}`, function()
-				check(ink, case)
+				check(case, function()
+					return ink.Story.new(case.story)
+				end)
 			end)
 		end
+	end
+	local api = require("./data/stories") :: any
+	for name, source in require("./data/sources") :: any do
+		t.test(`compile {name}`, function()
+			local compiler = ink.Compiler.new(source.source, {
+				sourceFilename = "story.ink",
+				countAllVisits = source.countAllVisits,
+				fileHandler = {
+					ResolveInkFilename = function(_, path: string)
+						return path
+					end,
+					LoadInkFileContents = function(_, path: string)
+						return source[path]
+					end,
+				},
+			})
+			local case = recorded[name]
+			if case then
+				-- Each trace starts with the compiled JSON and then plays the
+				-- in-memory story directly, without a JSON round trip.
+				check(case, function()
+					return compiler:Compile()
+				end, source)
+			else
+				t.equal(compiler:Compile():ToJson(), source.expected or api[string.sub(name, 5)])
+			end
+		end)
 	end
 end

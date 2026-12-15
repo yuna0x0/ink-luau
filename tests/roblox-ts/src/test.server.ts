@@ -3,6 +3,29 @@ import ink from "@yuna0x0/ink-luau";
 const fixtures = game.GetService("ServerStorage").WaitForChild("stories") as ModuleScript;
 const stories = require(fixtures) as Record<string, string>;
 
+const compiler = new ink.Compiler("INCLUDE scene.ink\n-> scene", {
+	sourceFilename: "main.ink",
+	countAllVisits: true,
+	fileHandler: {
+		ResolveInkFilename(name) {
+			return "dir/" + name;
+		},
+		LoadInkFileContents(filename) {
+			assert(filename === "dir/scene.ink");
+			return "== scene\nVisit {scene}\n-> END";
+		},
+	},
+});
+const compiled = compiler.Compile();
+assert(compiled !== undefined && compiled.Continue() === "Visit 1\n");
+assert(new ink.Story(compiled.ToJson()).Continue() === "Visit 1\n");
+const diagnostics = new Array<string>();
+const invalid = ink.Compiler.new("-> missing", {
+	errorHandler: (message, severity) => diagnostics.push(`${severity} ${message}`),
+});
+assert(invalid.Compile() === undefined && diagnostics.size() === 1);
+assert(diagnostics[0].find("Error ERROR", 1, true)[0] === 1);
+
 const story = new ink.Story(stories.observer);
 story.onError = (message, kind) => error(`${kind}: ${message}`);
 const changes = new Array<number>();

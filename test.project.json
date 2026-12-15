@@ -14,6 +14,7 @@
 			"tests": {
 				"$className": "Folder",
 				"api": { "$path": "tests/api.luau" },
+				"compiler": { "$path": "tests/compiler.luau" },
 				"conformance": { "$path": "tests/conformance.luau" },
 				"data": { "$path": "tests/data" },
 				"harness": { "$path": "tests/harness.luau" },

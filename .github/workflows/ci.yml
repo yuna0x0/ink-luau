@@ -32,6 +32,9 @@ jobs:
       - name: Test with Lune
         run: lune run tests/run
 
+      - name: Compile a story with nested includes
+        run: lune run tools/lune/compile -c -o story.json tests/stories/cases/ink-NestedInclude/story.ink
+
       - name: Test with the Luau CLI
         run: luau tests/run.luau
 

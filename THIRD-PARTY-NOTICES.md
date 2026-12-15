@@ -2,7 +2,7 @@
 
 ## ink
 
-https://github.com/inkle/ink. `src/` is a port of its runtime. Stories named `ink-*` in `tests/stories/cases`, and several in `tests/stories/api`, come from its tests.
+https://github.com/inkle/ink. `src/` is a port of its runtime and compiler. Stories named `ink-*` in `tests/stories/cases`, and several in `tests/stories/api`, come from its tests.
 
 ```
 MIT License

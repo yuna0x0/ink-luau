@@ -36,12 +36,62 @@ namespace InkReference
                 if (skipped > 0) return 1;
                 WriteCases(temporary, data);
                 if (!WriteStories(Path.Combine(tests, "stories", "api"), data)) return 1;
+                WriteSources(Path.Combine(tests, "stories"), temporary, data);
                 Numbers.Build(Path.Combine(temporary, "numbers"), 400);
                 WriteNumbers(Path.Combine(temporary, "numbers"), data);
             } finally {
                 if (Directory.Exists(temporary)) Directory.Delete(temporary, true);
             }
             return 0;
+        }
+
+        // Keep trailing whitespace and line endings in the source strings.
+        static string Quoted(string text)
+        {
+            return "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"")
+                .Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t") + "\"";
+        }
+
+        // Compiling does not run a story. Include recursive cases that the
+        // runtime skips, and keep their expected JSON here.
+        static void WriteSources(string stories, string records, string data)
+        {
+            var module = new StringBuilder(Header + "return {\n");
+            var cases = Path.Combine(stories, "cases");
+            foreach (var folder in Directory.GetDirectories(cases).OrderBy(f => f, StringComparer.Ordinal)) {
+                var path = Path.Combine(folder, "story.ink");
+                if (!File.Exists(path)) continue;
+                var visits = File.Exists(Path.Combine(folder, "count-all-visits"));
+                module.Append("\t[" + Quoted(Path.GetFileName(folder)) + "] = { source = " + Quoted(File.ReadAllText(path)));
+                if (visits) module.Append(", countAllVisits = true");
+                foreach (var file in Directory.GetFiles(folder, "*.ink").OrderBy(f => f, StringComparer.Ordinal)) {
+                    if (file == path) continue;
+                    module.Append(", [" + Quoted(Path.GetFileName(file)) + "] = " + Quoted(File.ReadAllText(file)));
+                }
+                if (File.Exists(Path.Combine(folder, "skip"))) {
+                    var json = Cases.Compile(path, visits, out var errors);
+                    if (json == null) throw new Exception(string.Join("\n", errors));
+                    module.Append(", expected = " + LongString(json));
+                } else {
+                    // Direct compilation and JSON loading can yield different
+                    // paths and outlines. Store only the changed trace lines.
+                    var record = Path.Combine(records, Path.GetFileName(folder));
+                    var input = File.ReadAllText(Path.Combine(record, "input.txt"))
+                        .Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+                    var trace = Cases.RecordSource(path, visits, input).Split('\n');
+                    var loaded = File.ReadAllText(Path.Combine(record, "expected.txt")).Split('\n');
+                    if (trace[0] != "story " + File.ReadAllText(Path.Combine(record, "story.json"))
+                        || trace.Length != loaded.Length) throw new Exception("Unexpected trace for " + path);
+                    for (int i = 1; i < trace.Length; ++i)
+                        if (trace[i] != loaded[i]) module.Append(", [" + (i + 1) + "] = " + Quoted(trace[i]));
+                }
+                module.Append(" },\n");
+            }
+            foreach (var file in Directory.GetFiles(Path.Combine(stories, "api"), "*.ink").OrderBy(f => f, StringComparer.Ordinal)) {
+                module.Append("\t[" + Quoted("api-" + Path.GetFileNameWithoutExtension(file)) + "] = { source = "
+                    + Quoted(File.ReadAllText(file)) + ", countAllVisits = true },\n");
+            }
+            File.WriteAllText(Path.Combine(data, "sources.luau"), module + "}\n");
         }
 
         static void WriteCases(string source, string data)

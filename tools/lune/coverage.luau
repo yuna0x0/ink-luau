@@ -20,7 +20,7 @@ local current: { [number]: number }? = nil
 for line in string.gmatch(report, "[^\n]+") do
 	local file = string.match(line, "^SF:(.+)$")
 	if file then
-		local name = string.match(file, "src/([^/]+)$")
+		local name = string.match(file, "src/(.+)$")
 		current = if name then hits[name] or {} else nil
 		if name and current then
 			hits[name] = current

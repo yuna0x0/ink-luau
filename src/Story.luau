@@ -142,10 +142,32 @@ function methods.throwStoryError(self: Story, message: string): never
 	error(message, 0)
 end
 
+local function sourceLocation(self: Story): Objects.SourceLocation?
+	local stack = CallStack.elements(StoryState.callStack(self.state))
+	for i = #stack, 1, -1 do
+		local at = Objects.location(Objects.resolvePointer(stack[i].currentPointer))
+		if at then
+			return at
+		end
+	end
+	local output = StoryState.outputStream(self.state)
+	for i = #output, 1, -1 do
+		local at = Objects.location(output[i])
+		if at then
+			return at
+		end
+	end
+	return nil
+end
+
 local function addError(self: Story, message: string, isWarning: boolean)
 	local errorType = if isWarning then "WARNING" else "ERROR"
 	local path = Objects.pointerPath(StoryState.currentPointer(self.state))
-	local location = if path then `({path}): ` else ""
+	local at = sourceLocation(self)
+	local location = if at
+		then `'{at.file or ""}' line {at.line}: `
+		elseif path then `({path}): `
+		else ""
 	StoryState.addError(self.state, `RUNTIME {errorType}: {location}{message}`, isWarning)
 
 	-- Further errors would only be caused by this one.
@@ -171,6 +193,23 @@ end
 
 local Story = {}
 
+function Story.fromContainer(container: Container, lists: ListDefinitions.ListDefinitions): Story
+	local story: Story = setmetatable({
+		allowExternalFunctionFallbacks = false,
+		listDefinitions = lists,
+		_mainContentContainer = container,
+		_externals = {},
+		_variableObservers = {},
+		_hasValidatedExternals = false,
+		_asyncContinueActive = false,
+		_sawLookaheadUnsafeFunctionAfterNewline = false,
+		_recursiveContinueCount = 0,
+		_asyncSaving = false,
+	}, metatable) :: any
+	story:ResetState()
+	return story
+end
+
 function Story.new(json: string): Story
 	local root = SimpleJson.parseObject(json).values
 
@@ -193,22 +232,10 @@ function Story.new(json: string): Story
 	end
 
 	local listDefinitions = root["listDefs"]
-	local story: Story = setmetatable({
-		allowExternalFunctionFallbacks = false,
-		listDefinitions = if listDefinitions
-			then ListDefinitions.read(listDefinitions)
-			else ListDefinitions.new({}),
-		_mainContentContainer = Serialisation.readObject(root["root"]),
-		_externals = {},
-		_variableObservers = {},
-		_hasValidatedExternals = false,
-		_asyncContinueActive = false,
-		_sawLookaheadUnsafeFunctionAfterNewline = false,
-		_recursiveContinueCount = 0,
-		_asyncSaving = false,
-	}, metatable) :: any
-	story:ResetState()
-	return story
+	return Story.fromContainer(
+		Serialisation.readObject(root["root"]) :: Container,
+		if listDefinitions then ListDefinitions.read(listDefinitions) else ListDefinitions.new({})
+	)
 end
 
 -- The compiled story as JSON

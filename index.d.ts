@@ -1,5 +1,25 @@
-/** The ink runtime for roblox-ts. Stories are compiled ink JSON strings. */
+/** The ink compiler and runtime for roblox-ts. */
 declare namespace ink {
+	interface CompilerOptions {
+		sourceFilename?: string;
+		countAllVisits?: boolean;
+		errorHandler?: (message: string, severity: ErrorType | "Author") => void;
+		fileHandler?: {
+			ResolveInkFilename(name: string): string;
+			LoadInkFileContents(filename: string): string;
+		};
+	}
+
+	interface Compiler {
+		/** Throws on failure, or calls errorHandler and returns undefined. */
+		Compile(): Story | undefined;
+	}
+
+	const Compiler: {
+		new (source: string, options?: CompilerOptions): Compiler;
+		readonly new: (source: string, options?: CompilerOptions) => Compiler;
+	};
+
 	interface TypedNumber {
 		readonly inkType: "Int" | "Float";
 		readonly value: number;

@@ -46,7 +46,10 @@ for _, name in names do
 	end
 
 	local expected = fs.readFile(`{case}/expected.txt`)
-	local actual, problem = trace(ink, fs.readFile(`{case}/story.json`), input)
+	local json = fs.readFile(`{case}/story.json`)
+	local actual, problem = trace(function()
+		return ink.Story.new(json)
+	end, input)
 	if actual == expected then
 		passed += 1
 		continue

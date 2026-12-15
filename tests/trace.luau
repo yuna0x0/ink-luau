@@ -98,9 +98,9 @@ local function runFunctions(record: { string }, story: any)
 end
 
 -- Returns the record, and the message of the last error that was thrown.
-return function(ink: any, json: string, input: { number }): (string, string?)
+return function(newStory: () -> any, input: { number }): (string, string?)
 	local record: { string } = {}
-	local loaded, story = pcall(ink.Story.new, json)
+	local loaded, story = pcall(newStory)
 	if not loaded then
 		return "does not load\n", tostring(story)
 	end
@@ -112,8 +112,8 @@ return function(ink: any, json: string, input: { number }): (string, string?)
 	table.insert(record, `outline {checksum(story:BuildStringOfHierarchy())}`)
 
 	local problem = run(record, story, input, 1, false)
-	problem = run(record, ink.Story.new(json), {}, 2, false) or problem
-	problem = run(record, ink.Story.new(json), input, 3, true) or problem
-	runFunctions(record, ink.Story.new(json))
+	problem = run(record, newStory(), {}, 2, false) or problem
+	problem = run(record, newStory(), input, 3, true) or problem
+	runFunctions(record, newStory())
 	return table.concat(record, "\n") .. "\n", if problem then tostring(problem) else nil
 end

@@ -16,10 +16,13 @@ type Path = Path.Path
 type InkList = InkList.InkList
 type InkListItem = ListDefinition.InkListItem
 
+export type SourceLocation = { file: string?, line: number }
+
 export type Container = {
 	kind: "Container",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	name: string?,
 	content: { Object },
 	namedContent: OrderedMap.OrderedMap<string, Container>,
@@ -33,24 +36,28 @@ export type BoolValue = {
 	kind: "Bool",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: boolean,
 }
 export type IntValue = {
 	kind: "Int",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: number,
 }
 export type FloatValue = {
 	kind: "Float",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: number,
 }
 export type StringValue = {
 	kind: "String",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: string,
 	isNewline: boolean,
 	isInlineWhitespace: boolean,
@@ -59,18 +66,21 @@ export type ListValue = {
 	kind: "List",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: InkList,
 }
 export type DivertTargetValue = {
 	kind: "DivertTarget",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: Path,
 }
 export type VariablePointerValue = {
 	kind: "VariablePointer",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	value: string,
 	-- Where the variable is: -1 when that is not known yet, 0 for a global,
 	-- otherwise the position of its element on the call stack, counted from 1.
@@ -93,6 +103,7 @@ export type Divert = {
 	kind: "Divert",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	targetPath: Path?,
 	targetPointer: Pointer?,
 	variableDivertName: string?,
@@ -107,6 +118,7 @@ export type ChoicePoint = {
 	kind: "ChoicePoint",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	pathOnChoice: Path,
 	hasCondition: boolean,
 	hasStartContent: boolean,
@@ -119,18 +131,21 @@ export type ControlCommand = {
 	kind: "ControlCommand",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	command: string,
 }
 export type NativeFunctionCall = {
 	kind: "NativeFunctionCall",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	name: string,
 }
 export type VariableAssignment = {
 	kind: "VariableAssignment",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	variableName: string,
 	isNewDeclaration: boolean,
 	isGlobal: boolean,
@@ -139,6 +154,7 @@ export type VariableReference = {
 	kind: "VariableReference",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	name: string?,
 	pathForCount: Path?,
 }
@@ -146,16 +162,19 @@ export type Glue = {
 	kind: "Glue",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 }
 export type Void = {
 	kind: "Void",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 }
 export type Tag = {
 	kind: "Tag",
 	parent: Container?,
 	cachedPath: Path?,
+	source: SourceLocation?,
 	text: string,
 }
 
@@ -588,6 +607,22 @@ end
 
 -- Text for messages and debugging ------------------------------------------
 
+function Objects.location(obj: Object?): SourceLocation?
+	while obj do
+		if obj.source then
+			return obj.source
+		end
+		obj = obj.parent
+	end
+	return nil
+end
+
+local function targetLine(obj: Object, path: Path): number?
+	local target = Objects.contentAtPath(Objects.rootContainer(obj), path)
+	local location = Objects.location(target)
+	return if location then location.line else nil
+end
+
 function Objects.describe(object: Object): string
 	if object.kind == "DivertTarget" then
 		return `DivertTargetValue({object.value})`
@@ -611,9 +646,13 @@ function Objects.describe(object: Object): string
 			then ""
 			elseif object.stackPushType == Objects.PushPopType.Function then " function"
 			else " tunnel"
-		return `Divert{condition}{stack} -> {Objects.divertTargetPathString(object)} ({path})`
+		local line = targetLine(object, path)
+		local target = if line then `line {line}` else tostring(path)
+		return `Divert{condition}{stack} -> {Objects.divertTargetPathString(object)} ({target})`
 	elseif object.kind == "ChoicePoint" then
-		return `Choice: -> {Objects.choicePath(object)}`
+		local path = Objects.choicePath(object)
+		local line = targetLine(object, path)
+		return if line then `Choice: ->  line {line}({path})` else `Choice: -> {path}`
 	elseif object.kind == "ControlCommand" then
 		return object.command
 	elseif object.kind == "NativeFunctionCall" then
