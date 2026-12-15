@@ -1,11 +1,13 @@
 # Roblox limits
 
-From the `Roblox/creator-docs` repository, read on 2026-12-16. Nothing here has been tried in Studio.
+From the Roblox Creator documentation and local Studio tests on 2026-12-16.
 
-- `StringValue.Value` holds at most 200,000 characters. Larger stories need splitting.
+- [StringValue](https://create.roblox.com/docs/reference/engine/classes/StringValue) holds at most 200,000 characters. The plugin keeps each part at or below 180,000 bytes. A 189,020-byte source saved as two parts and reopened exactly.
 - `ScriptEditorService:RegisterAutocompleteCallback` and `RegisterScriptAnalysisCallback` let a plugin supply completions and diagnostics with line and character ranges. The callbacks should not yield.
 - No API for custom syntax highlighting was found in `ScriptEditorService`, `ScriptDocument` or `Plugin`.
-- `StudioService:PromptImportFileAsync` and `PromptImportFilesAsync` import files and accept an extension filter.
+- [StudioService:PromptImportFilesAsync](https://create.roblox.com/docs/reference/engine/classes/StudioService#PromptImportFilesAsync) with `{ "ink" }` opened the native picker. The returned `File` objects exposed the names including `.ink` and the contents through `GetBinaryContents()`. Selecting two files resolved an include in the plugin.
+- [Studio widgets](https://create.roblox.com/docs/studio/build-studio-widgets) support a docked or floating editor. [TextBox.CursorPosition](https://create.roblox.com/docs/reference/engine/classes/TextBox#CursorPosition) uses one-based byte positions. A completion and a diagnostic jump both moved the caret in the plugin.
+- [ChangeHistoryService](https://create.roblox.com/docs/reference/engine/classes/ChangeHistoryService) grouped source and compiled output in a single undo step. The editor rejected a save after undo changed the stored revision.
 - Script Sync is documented for Luau scripts. Rojo's `syncRules` can map a pattern such as `*.ink` to a text instance.
 
-Open question: what Studio's own Luau analysis reports when ink text is stored in a `ModuleScript`. Wrapping it in a long string is one option to test.
+The plugin stores source in data instances. It does not need a Luau wrapper or a script analysis callback. See [0008](../decisions/0008-studio-plugin.md).

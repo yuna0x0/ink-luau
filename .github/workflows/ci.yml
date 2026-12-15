@@ -21,13 +21,13 @@ jobs:
         uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
 
       - name: Check formatting
-        run: stylua --check src tests tools/lune
+        run: stylua --check src tests tools/lune plugin
 
       - name: Lint
-        run: selene src tests tools/lune
+        run: selene src tests tools/lune plugin/core
 
       - name: Type check
-        run: luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" src tests
+        run: luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" src tests plugin/core
 
       - name: Test with Lune
         run: lune run tests/run
@@ -38,9 +38,10 @@ jobs:
       - name: Test with the Luau CLI
         run: luau tests/run.luau
 
-      - name: Build the model and test place
+      - name: Build the model, plugin and test place
         run: |
           rojo build default.project.json --output ink.rbxm
+          rojo build plugin.project.json --output InkStudio.rbxm
           rojo build test.project.json --output test.rbxl
 
       - name: Check package manifests

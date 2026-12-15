@@ -1,0 +1,306 @@
+--!strict
+
+local RunService = game:GetService("RunService")
+local Editor = require(script.Parent.core.Editor)
+local Project = require(script.Parent.core.Project)
+local Preview = require(script.Parent.core.Preview)
+local Storage = require(script.Parent.Storage)
+local UI = require(script.Parent.UI)
+local CodeView = require(script.Parent.CodeView)
+local PlayView = require(script.Parent.PlayView)
+
+local c = UI.color
+local px = UDim2.fromOffset
+
+return function(widget: DockWidgetPluginGui, ink: any)
+	local root = UI.frame(widget, "Workspace", px(0, 0), UDim2.fromScale(1, 1), c.line)
+	local bar = UI.frame(root, "Toolbar", px(0, 0), UDim2.new(1, 0, 0, 49), c.canvas)
+	UI.text(bar, "Brand", "ink", px(16, 0), px(43, 48), c.active, Enum.Font.GothamBold, 23)
+	UI.frame(bar, "Divider", px(63, 12), px(1, 25), c.line)
+	local new = UI.button(bar, "New", "New", px(75, 9), px(52, 31), "flat")
+	local import = UI.button(bar, "Import", "Import", px(131, 9), px(65, 31), "flat")
+	local open = UI.button(bar, "Open", "Open", px(200, 9), px(58, 31), "flat")
+	local saved = UI.text(bar, "Saved", "", px(270, 0), UDim2.new(1, -414, 1, 0), c.muted, nil, 13)
+	saved.TextXAlignment = Enum.TextXAlignment.Right
+	local save =
+		UI.button(bar, "Save", "Save to place", UDim2.new(1, -128, 0, 9), px(114, 31), "primary")
+	local left = UI.frame(root, "SourcePanel", px(0, 50), UDim2.new(0.58, -1, 1, -81), c.canvas)
+	local right =
+		UI.frame(root, "Preview", UDim2.new(0.58, 0, 0, 50), UDim2.new(0.42, 0, 1, -81), c.panel)
+	local tabs = UI.frame(left, "FileBar", px(0, 0), UDim2.new(1, 0, 0, 40), c.panel)
+	local filesBar = UI.scroll(tabs, "Files", px(0, 0), UDim2.new(1, -90, 1, 0))
+	filesBar.ScrollingDirection = Enum.ScrollingDirection.X
+	filesBar.ScrollBarThickness = 3
+	local entry = UI.button(tabs, "Entry", "Set main", UDim2.new(1, -84, 0, 5), px(76, 29))
+	local area = UI.frame(left, "Page", px(0, 40), UDim2.new(1, 0, 1, -40), c.canvas)
+	area.ClipsDescendants = true
+	local footer =
+		UI.frame(root, "Footer", UDim2.new(0, 0, 1, -30), UDim2.new(1, 0, 0, 30), c.strip)
+	local status = UI.button(footer, "Status", "", px(12, 0), UDim2.new(1, -100, 1, 0), "flat")
+	status.TextXAlignment = Enum.TextXAlignment.Left
+	status.TextTruncate = Enum.TextTruncate.AtEnd
+	local count =
+		UI.text(footer, "Count", "", UDim2.new(1, -84, 0, 0), px(72, 30), c.muted, nil, 12)
+	count.TextXAlignment = Enum.TextXAlignment.Right
+
+	local files: Project.Files = {}
+	local docs: { [string]: Editor.Document } = {}
+	local main, active = "", ""
+	local project: Storage.Revision? = nil
+	local dirty = false
+	local result: Project.Result? = nil
+	local revision = 0
+	local alive = true
+	local currentDiagnostic = 0
+	local jumped = false
+	local function notify(message: string, color: Color3?)
+		status.Text = message
+		status.TextColor3 = color or c.muted
+	end
+	local function setDirty(value: boolean)
+		dirty = value
+		saved.Text = if dirty
+			then "Unsaved changes"
+			elseif project then "Saved · " .. project.folder.Name
+			else "In memory"
+	end
+	local compile: ({ Preview.Step }?) -> ()
+	local play = PlayView(right, function(path)
+		compile(path)
+	end)
+	local code: any
+	code = CodeView(area, function(text, doc)
+		files[active] = text
+		docs[active] = doc
+		code.symbols(Editor.symbols(docs))
+		setDirty(true)
+		revision += 1
+		local version = revision
+		result = nil
+		count.Text = `{#doc.rows} lines`
+		notify("Editing…")
+		task.delay(0.28, function()
+			if alive and revision == version then
+				compile(nil)
+			end
+		end)
+	end)
+	local function markers()
+		local lines = {}
+		if result then
+			for _, d in result.diagnostics do
+				if d.file == active and lines[d.line] ~= "Error" then
+					lines[d.line] = d.severity
+				end
+			end
+		end
+		code.markers(lines)
+	end
+	local function showDiagnostic(index: number)
+		if not result then
+			return
+		end
+		local items = result.diagnostics
+		local d = items[index]
+		if not d then
+			return
+		end
+		currentDiagnostic = index
+		local prefix = if #items > 1 then `{index}/{#items}   ` else ""
+		notify(
+			`{prefix}{d.severity}   {d.file} · {d.line}    {d.message}`,
+			if d.severity == "Error" then c.error else c.active
+		)
+	end
+	function compile(path: { Preview.Step }?)
+		revision += 1
+		local ok, output = pcall(Project.compile, ink, files, main)
+		if not ok then
+			result = nil
+			notify(tostring(output), c.error)
+			play.update(nil, "Could not compile the story.", nil)
+			return
+		end
+		result = output
+		currentDiagnostic = 0
+		jumped = false
+		markers()
+		if #output.diagnostics > 0 then
+			showDiagnostic(if output.story then 1 else #output.diagnostics)
+		else
+			notify(`Compiled    {main}`, c.success)
+		end
+		play.update(output.story, nil, path)
+	end
+
+	local function switch(name: string)
+		active = name
+		code.show(files[name], docs[name])
+		count.Text = `{#docs[name].rows} lines`
+		markers()
+		UI.clear(filesBar)
+		local names = {}
+		for filename in files do
+			table.insert(names, filename)
+		end
+		table.sort(names)
+		local pos = 6
+		local selected = 0
+		for _, filename in names do
+			local width = math.clamp(#filename * 8 + 24, 80, 200)
+			local button = UI.button(filesBar, "File", filename, px(pos, 3), px(width, 32), "flat")
+			button.TextTruncate = Enum.TextTruncate.AtEnd
+			button.TextColor3 = if filename == name then c.text else c.muted
+			button.Activated:Connect(function()
+				switch(filename)
+			end)
+			if filename == name then
+				selected = pos
+				UI.frame(filesBar, "Selected", px(pos + 7, 37), px(width - 14, 2), c.active)
+			end
+			pos += width + 4
+		end
+		filesBar.CanvasSize = px(pos, 0)
+		filesBar.CanvasPosition = Vector2.new(math.max(0, selected - 15), 0)
+		entry.Text = if name == main then "Main" else "Set main"
+		entry.TextColor3 = if name == main then c.success else c.text
+	end
+	local function load(sources: Project.Files, filename: string, folder: Storage.Revision?)
+		files, main, project = sources, filename, folder
+		docs = {}
+		for name, text in files do
+			docs[name] = Editor.scan(text)
+		end
+		code.symbols(Editor.symbols(docs))
+		result = nil
+		switch(main)
+		setDirty(false)
+		compile({})
+	end
+
+	local overlay = UI.frame(root, "Confirm", px(0, 0), UDim2.fromScale(1, 1), c.canvas)
+	overlay.BackgroundTransparency = 0.22
+	overlay.Visible = false
+	overlay.Active = true
+	overlay.ZIndex = 20
+	local modal = UI.frame(overlay, "Dialog", UDim2.new(0.5, -169, 0.5, -64), px(338, 128), c.strip)
+	UI.make("UICorner", modal, { CornerRadius = UDim.new(0, 9) })
+	UI.text(
+		modal,
+		"Title",
+		"Discard unsaved changes?",
+		px(19, 12),
+		px(306, 44),
+		c.text,
+		Enum.Font.GothamMedium,
+		18
+	)
+	local cancel = UI.button(modal, "Cancel", "Cancel", px(122, 75), px(87, 34), "flat")
+	local discard = UI.button(modal, "Discard", "Discard", px(216, 75), px(102, 34), "primary")
+	local pending: (() -> ())? = nil
+	local function replace(action: () -> ())
+		if not dirty then
+			action()
+			return
+		end
+		pending = action
+		overlay.Visible = true
+	end
+	cancel.Activated:Connect(function()
+		pending = nil
+		overlay.Visible = false
+	end)
+	discard.Activated:Connect(function()
+		local action = pending
+		pending = nil
+		overlay.Visible = false
+		if action then
+			action()
+		end
+	end)
+	new.Activated:Connect(function()
+		replace(function()
+			load({ ["main.ink"] = "" }, "main.ink", nil)
+			code.jump(1)
+		end)
+	end)
+	import.Activated:Connect(function()
+		local ok, source, name = pcall(Storage.import)
+		if not alive then
+			return
+		end
+		if not ok then
+			notify(tostring(source), c.error)
+		elseif source and name then
+			replace(function()
+				load(source, name, nil)
+			end)
+		end
+	end)
+	open.Activated:Connect(function()
+		local ok, source, name, folder = pcall(Storage.open)
+		if not ok then
+			notify(tostring(source), c.active)
+		else
+			replace(function()
+				load(source, name, folder)
+			end)
+		end
+	end)
+	entry.Activated:Connect(function()
+		if active == main then
+			return
+		end
+		main = active
+		setDirty(true)
+		switch(active)
+		compile({})
+	end)
+	save.Activated:Connect(function()
+		if not result then
+			compile(nil)
+		end
+		if not result or not result.json then
+			showDiagnostic(currentDiagnostic)
+			return
+		end
+		local ok, revisionData = pcall(Storage.save, files, main, result.json, project)
+		if not ok then
+			setDirty(true)
+			notify(tostring(revisionData), c.error)
+			return
+		end
+		project = revisionData
+		setDirty(false)
+		notify("Saved to " .. revisionData.folder:GetFullName(), c.success)
+	end)
+	status.Activated:Connect(function()
+		if not result or #result.diagnostics == 0 then
+			return
+		end
+		if jumped then
+			showDiagnostic(currentDiagnostic % #result.diagnostics + 1)
+		else
+			showDiagnostic(currentDiagnostic)
+		end
+		jumped = true
+		local d = result.diagnostics[currentDiagnostic]
+		if d and files[d.file] then
+			if d.file ~= active then
+				switch(d.file)
+			end
+			code.jump(d.line)
+		end
+	end)
+	load({ ["main.ink"] = Project.example }, "main.ink", nil)
+	local heartbeat = RunService.Heartbeat:Connect(function()
+		if widget.Enabled then
+			play.tick()
+		end
+	end)
+	return function()
+		alive = false
+		heartbeat:Disconnect()
+		root:Destroy()
+	end
+end

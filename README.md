@@ -2,7 +2,7 @@
 
 A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative scripting language, to Luau. It runs in Roblox and in standalone Luau runtimes such as Lune and the Luau CLI.
 
-Compile ink source directly in Luau or load story JSON from inklecate or Inky.
+Compile ink source directly in Luau, load story JSON from inklecate or Inky, or write and play stories in the Studio plugin.
 
 Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/ink/commit/4011b8c0a01828c61dd2331613c1038a3a5f294b)). Story format 21 (18 and later can be loaded), save format 10.
 
@@ -76,6 +76,27 @@ The names are those of the C# runtime, so [Running Your Ink](https://github.com/
 - `EvaluateFunction` returns the result and the printed text.
 
 Load only saves that come from your own storage: a save can set any variable of the story.
+
+## Roblox Studio plugin
+
+Build the plugin with `rojo build plugin.project.json -o InkStudio.rbxm`. Copy `InkStudio.rbxm` to Studio's local Plugins folder, restart Studio and open **ink** from the Plugins toolbar in edit mode.
+
+- Try the example, click **New** to start a story or **Import** to select UTF-8 `.ink` files. Select the main file and all its includes together. Filenames must be unique across folders. The plugin starts with `main.ink` if present, otherwise the first file. Select a tab and click **Set main** to change it.
+- The preview updates after a pause in typing. Click a suggestion to insert it or a diagnostic at the bottom to jump to its line. Use **Play** to choose a path, **Back** to revisit a choice and **State** to inspect variables. Preview supports ink fallbacks for external functions. It has no game bindings.
+- Click **Save to place** after a successful compile, then save the place in Studio. Edits stay in memory until you save. The original files on disk stay unchanged.
+- To reopen a story, select its folder under `ServerStorage.InkStories` in Explorer and click **Open**. You can also select source `StringValue` instances outside that folder and open them as a new project.
+
+Each project stores the ink files under `Sources` and the JSON in `Compiled`. Large values continue in numbered children. For a project named `main`, load the story from a server script with the ink module installed in `ReplicatedStorage`.
+
+```luau
+local ink = require(game:GetService("ReplicatedStorage").ink)
+local compiled = game:GetService("ServerStorage").InkStories.main.Compiled
+local parts = { compiled.Value }
+for i = 2, #compiled:GetChildren() + 1 do
+	parts[i] = compiled[tostring(i)].Value
+end
+local story = ink.Story.new(table.concat(parts))
+```
 
 ## roblox-ts
 

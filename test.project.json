@@ -8,12 +8,17 @@
 			}
 		},
 		"ServerScriptService": {
+			"plugin": {
+				"$className": "Folder",
+				"core": { "$path": "plugin/core" }
+			},
 			"runTests": {
 				"$path": "tests/roblox.server.luau"
 			},
 			"tests": {
 				"$className": "Folder",
 				"api": { "$path": "tests/api.luau" },
+				"authoring": { "$path": "tests/authoring.luau" },
 				"compiler": { "$path": "tests/compiler.luau" },
 				"conformance": { "$path": "tests/conformance.luau" },
 				"data": { "$path": "tests/data" },

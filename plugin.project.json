@@ -1,0 +1,7 @@
+{
+	"name": "Ink",
+	"tree": {
+		"$path": "plugin",
+		"ink": { "$path": "src" }
+	}
+}
