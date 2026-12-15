@@ -6,7 +6,7 @@ Agent's reading of the licences on 2026-12-16, not legal advice. Check the licen
 | --- | --- | --- |
 | `inkle/ink` | MIT | Port from it. Keep the notice `Copyright (c) 2025 inkle Ltd.` and the licence text |
 | `inkle/ink-unity-integration` | MIT | Port from it, with its notice |
-| `inkle/inky` | MIT according to inkle's ink page; GitHub detects no licence file | Reference for behaviour. Find the licence text before copying code |
+| `inkle/inky` | [MIT text in README](https://github.com/inkle/inky/blob/3d46aa92bf1572797f35d338bf75e37bb047f2e3/README.md#license) | Reference for behaviour and appearance |
 | `chromy/ink-proof` | MIT | Conformance cases, with its notice |
 | `smwhr/tinta` | MIT | Reference for a Lua runtime. Add its notice if code is copied |
 | `astrochili/narrator` | MIT | Reference. Its README lists threads, divert targets as variables, string evaluation into variables and parallel flows as unsupported |

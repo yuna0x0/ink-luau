@@ -1,4 +1,9 @@
-# ink-luau
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/ink-luau-full-logo-black.svg">
+    <img src="assets/branding/ink-luau-full-logo-white.svg" alt="ink-luau" width="480">
+  </picture>
+</h1>
 
 A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative scripting language, to Luau. It runs in Roblox and in standalone Luau runtimes such as Lune and the Luau CLI.
 
