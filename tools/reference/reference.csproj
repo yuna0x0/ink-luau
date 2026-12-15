@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compiles the official ink runtime and compiler from a local clone of
+    inkle/ink into one program, without writing to that clone. The default
+    location is ../ink next to this repository.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>ink-reference</AssemblyName>
+    <RootNamespace>InkReference</RootNamespace>
+    <InkDir Condition="'$(InkDir)' == ''">$(MSBuildProjectDirectory)/../../../ink</InkDir>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>0</WarningLevel>
+    <NoWarn>$(NoWarn);CS0618;CS1591;CS0649;CS0169;CS0414;CS0108;CS0659;CS0661</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(InkDir)/ink-engine-runtime/**/*.cs" Exclude="$(InkDir)/ink-engine-runtime/obj/**;$(InkDir)/ink-engine-runtime/bin/**" LinkBase="ink-engine-runtime" />
+    <Compile Include="$(InkDir)/compiler/**/*.cs" Exclude="$(InkDir)/compiler/obj/**;$(InkDir)/compiler/bin/**" LinkBase="compiler" />
+  </ItemGroup>
+
+</Project>

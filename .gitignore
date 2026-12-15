@@ -1,0 +1,24 @@
+# Rojo build output
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+sourcemap.json
+
+# Package manager output
+/Packages/
+/ServerPackages/
+/DevPackages/
+wally.lock
+*.tgz
+
+# .NET build output of the reference tools
+bin/
+obj/
+/build/
+
+.DS_Store
+
+# Coverage of the Luau CLI
+coverage.out

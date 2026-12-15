@@ -1,0 +1,21 @@
+--!strict
+
+-- Runs the tests outside Roblox: `lune run tests/run` or `luau tests/run.luau`.
+
+local spec = require("./spec")
+
+local passed, failures = spec({
+	ink = require("../src"),
+	Numbers = require("../src/Numbers"),
+	SeededRandom = require("../src/SeededRandom"),
+	Text = require("../src/Text"),
+})
+
+for _, failure in failures do
+	print(`FAIL {failure}`)
+end
+print(`{passed} passed, {#failures} failed`)
+
+if #failures > 0 then
+	error("tests failed", 0)
+end

@@ -1,0 +1,18 @@
+# Third-party sources
+
+Agent's reading of the licences on 2026-12-16, not legal advice. Check the licence again before copying code.
+
+| Source | Licence | Use |
+| --- | --- | --- |
+| `inkle/ink` | MIT | Port from it. Keep the notice `Copyright (c) 2025 inkle Ltd.` and the licence text |
+| `inkle/ink-unity-integration` | MIT | Port from it, with its notice |
+| `inkle/inky` | MIT according to inkle's ink page; GitHub detects no licence file | Reference for behaviour. Find the licence text before copying code |
+| `chromy/ink-proof` | MIT | Conformance cases, with its notice |
+| `smwhr/tinta` | MIT | Reference for a Lua runtime. Add its notice if code is copied |
+| `astrochili/narrator` | MIT | Reference. Its README lists threads, divert targets as variables, string evaluation into variables and parallel flows as unsupported |
+| `vlazed/rink` | No licence file | Do not copy from it |
+| Yarn Spinner GDScript and Unreal | Yarn Spinner Public Licence | Do not read or use. Its terms exclude competing dialogue tools |
+| yarnspinner.dev and its documentation | Site terms give no permission for AI tools to scrape it | Do not fetch |
+
+- ink's README and inkle's ink page state no policy on the name or logo. The MIT licence grants no trademark rights, so describe the project as community-made and do not use inkle's logos without asking.
+- Add every copied or ported source to a third-party notices file in the same change.
