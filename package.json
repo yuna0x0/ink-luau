@@ -1,0 +1,39 @@
+{
+	"name": "@yuna0x0/ink-luau",
+	"version": "0.1.0",
+	"description": "A community-made Luau port of ink, inkle's narrative scripting language",
+	"main": "src/init.luau",
+	"types": "index.d.ts",
+	"files": [
+		"src",
+		"index.d.ts",
+		"THIRD-PARTY-NOTICES.md"
+	],
+	"keywords": [
+		"ink",
+		"interactive-fiction",
+		"luau",
+		"roblox",
+		"roblox-ts",
+		"lune"
+	],
+	"author": "yuna0x0 <yuna@yuna0x0.com>",
+	"license": "MIT",
+	"homepage": "https://github.com/yuna0x0/ink-luau#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yuna0x0/ink-luau.git"
+	},
+	"bugs": {
+		"url": "https://github.com/yuna0x0/ink-luau/issues"
+	},
+	"packageManager": "pnpm@12.29.0",
+	"scripts": {
+		"test:roblox-ts": "node tools/test-roblox-ts.mjs"
+	},
+	"devDependencies": {
+		"@rbxts/compiler-types": "3.0.0-types.0",
+		"@rbxts/types": "1.0.965",
+		"roblox-ts": "3.0.0"
+	}
+}

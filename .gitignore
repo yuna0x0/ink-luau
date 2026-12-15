@@ -10,8 +10,12 @@ sourcemap.json
 /Packages/
 /ServerPackages/
 /DevPackages/
+/*_packages/
+node_modules/
+pesde.lock
 wally.lock
 *.tgz
+*.tar.gz
 
 # .NET build output of the reference tools
 bin/

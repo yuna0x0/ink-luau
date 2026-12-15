@@ -46,6 +46,38 @@ The names are those of the C# runtime, so [Running Your Ink](https://github.com/
 
 Load only saves that come from your own storage: a save can set any variable of the story.
 
+## roblox-ts
+
+The npm package `@yuna0x0/ink-luau` contains the Luau runtime and TypeScript declarations. To use it before publication, run `pnpm pack --out ink.tgz` in this repository, then `pnpm add /path/to/ink.tgz` in your game.
+
+Add `"node_modules/@yuna0x0"` alongside `"node_modules/@rbxts"` in `compilerOptions.typeRoots` in `tsconfig.json`. Map both scopes under `ReplicatedStorage.rbxts_include` in the Rojo project file.
+
+```json
+{
+	"node_modules": {
+		"$className": "Folder",
+		"@rbxts": { "$path": "node_modules/@rbxts" },
+		"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+	}
+}
+```
+
+```ts
+import ink from "@yuna0x0/ink-luau";
+
+const story = new ink.Story(json);
+while (story.canContinue) {
+	print(story.Continue(), story.currentTags);
+}
+
+const first = story.currentChoices[0];
+if (first !== undefined) {
+	story.ChooseChoiceIndex(first.index);
+}
+```
+
+TypeScript arrays start at 0. The first choice's `index` is 1. Pass it to `ChooseChoiceIndex` unchanged. For an ink function, use `const [result, text] = story.EvaluateFunction("add", 1, 2)` to read both return values.
+
 ## Build and test
 
 Install the tools with [Rokit](https://github.com/rojo-rbx/rokit), then:
@@ -55,6 +87,10 @@ rokit install
 lune run tests/run
 luau tests/run.luau
 ```
+
+To run the same suite in Roblox Studio, build the test place with `rojo build test.project.json -o test.rbxl`. Open `test.rbxl` in Studio, press Run and check the Output window for the test count and any failures.
+
+For the roblox-ts example, run `pnpm install --frozen-lockfile` and `pnpm test:roblox-ts`. The test packs the npm module, installs it in a separate project and builds `build/ink-roblox-ts.rbxl`. Run that place in Studio to check the example.
 
 ## License
 

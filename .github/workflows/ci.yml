@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+
+      - name: Check formatting
+        run: stylua --check src tests tools/lune
+
+      - name: Lint
+        run: selene src tests tools/lune
+
+      - name: Type check
+        run: luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" src tests
+
+      - name: Test with Lune
+        run: lune run tests/run
+
+      - name: Test with the Luau CLI
+        run: luau tests/run.luau
+
+      - name: Build the model and test place
+        run: |
+          rojo build default.project.json --output ink.rbxm
+          rojo build test.project.json --output test.rbxl
+
+      - name: Check package manifests
+        run: |
+          wally package --output ink.zip
+          pesde install
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          run_install: false
+
+      - name: Compile a roblox-ts game against the packed module
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm test:roblox-ts
