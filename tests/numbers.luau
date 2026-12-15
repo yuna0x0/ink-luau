@@ -11,16 +11,26 @@ local function fromBits(text: string): number
 	if text == "nan" then
 		return 0 / 0
 	end
-	buffer.writeu32(bytes, 0, tonumber(text, 16) :: number)
+	local bits = tonumber(text, 16) :: number
+	-- Studio can read subnormals as zero. Decode their significand directly.
+	local magnitude = bit32.band(bits, 0x7fffffff)
+	if magnitude < 0x00800000 then
+		local value = magnitude * 2 ^ -149
+		return if bits >= 0x80000000 then -value else value
+	end
+	buffer.writeu32(bytes, 0, bits)
 	return buffer.readf32(bytes, 0)
 end
 
-local function bits(value: number): string
-	if value ~= value then
-		return "nan"
+-- Compare without rounding the result a second time. Preserve the sign of zero.
+local function checkFloat(actual: number, encoded: string, operation: number, line: string)
+	local expected = fromBits(encoded)
+	if expected ~= expected and actual ~= actual then
+		return
 	end
-	buffer.writef32(bytes, 0, value)
-	return string.format("%08x", buffer.readu32(bytes, 0))
+	if actual ~= expected or (expected == 0 and 1 / actual ~= 1 / expected) then
+		error(`operation {operation} of {line}: expected {expected}, got {actual}`, 0)
+	end
 end
 
 -- The outputs that the generator is recorded at
@@ -37,6 +47,15 @@ return function(modules: any, t: harness.Harness)
 			end
 		end)
 	end
+
+	t.test("numbers: subnormal rounding", function()
+		local step = 2 ^ -149
+		t.equal(Numbers.toFloat(step), step)
+		t.equal(Numbers.toFloat(1.5 * step), 2 * step)
+		t.equal(Numbers.toFloat(-2.5 * step), -2 * step)
+		t.equal(1 / Numbers.toFloat(-0.5 * step), -math.huge)
+		t.equal(Numbers.toFloat(2 ^ -126 - step / 2), 2 ^ -126)
+	end)
 
 	eachLine("floats", function(parts)
 		local value = fromBits(parts[1])
@@ -59,9 +78,7 @@ return function(modules: any, t: harness.Harness)
 			Numbers.toFloat(math.ceil(x)),
 		}
 		for i, result in results do
-			if bits(result) ~= parts[i + 2] then
-				error(`operation {i} of {line}: got {bits(result)}`, 0)
-			end
+			checkFloat(result, parts[i + 2], i, line)
 		end
 	end)
 
@@ -77,13 +94,13 @@ return function(modules: any, t: harness.Harness)
 			Numbers.formatInt(Numbers.multiplyInts(x, y)),
 			attempt(Numbers.divideInts),
 			attempt(Numbers.remainderInts),
-			bits(Numbers.power(x, y)),
 		}
 		for i, result in results do
 			if result ~= parts[i + 2] then
 				error(`operation {i} of {line}: got {result}`, 0)
 			end
 		end
+		checkFloat(Numbers.power(x, y), parts[8], 6, line)
 	end)
 
 	eachLine("random", function(parts)

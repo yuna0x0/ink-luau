@@ -49,9 +49,21 @@ function Numbers.remainderInts(left: number, right: number): number
 end
 
 local scratch = buffer.create(4)
+local MIN_NORMAL = 2 ^ -126
+local SUBNORMAL_STEP = 2 ^ -149
 
 -- Rounds to the nearest 32-bit float.
 local function toFloat(value: number): number
+	-- Some hosts flush subnormal floats to zero in buffer operations. In this
+	-- range the spacing is constant, so round in units of 2^-149, ties to even.
+	if value ~= 0 and math.abs(value) < MIN_NORMAL then
+		local units, fraction = math.modf(math.abs(value) / SUBNORMAL_STEP)
+		if fraction > 0.5 or (fraction == 0.5 and units % 2 == 1) then
+			units += 1
+		end
+		local rounded = units * SUBNORMAL_STEP
+		return if value < 0 then -rounded else rounded
+	end
 	buffer.writef32(scratch, 0, value)
 	return buffer.readf32(scratch, 0)
 end
