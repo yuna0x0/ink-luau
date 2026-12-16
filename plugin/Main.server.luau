@@ -4,7 +4,10 @@ if not game:GetService("RunService"):IsEdit() then
 	return
 end
 
+local Language = require(script.Parent.core.Language)
 local Theme = require(script.Parent.Theme)
+
+Language.use(game:GetService("StudioService").StudioLocaleId)
 
 -- Uploaded copies of the square logo without its background. The ribbon does
 -- not draw an EditableImage (Studio 0.751), so it cannot use Logo.luau.
@@ -13,7 +16,7 @@ local function icon(): string
 end
 
 local toolbar = plugin:CreateToolbar("ink")
-local button = toolbar:CreateButton("InkEditor", "Open the ink story editor", icon(), "ink")
+local button = toolbar:CreateButton("InkEditor", Language.text("openTooltip"), icon(), "ink")
 button.ClickableWhenViewportHidden = true
 local widget = plugin:CreateDockWidgetPluginGuiAsync(
 	"InkStoryEditor",
@@ -29,8 +32,8 @@ end)
 -- Studio lets the user assign a shortcut to this.
 local action = plugin:CreatePluginAction(
 	"InkOpen",
-	"Open ink editor",
-	"Opens the ink editor at the story that is selected in the Explorer",
+	Language.text("openAction"),
+	Language.text("openHint"),
 	icon(),
 	true
 )

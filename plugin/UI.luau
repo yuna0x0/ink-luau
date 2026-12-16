@@ -107,6 +107,36 @@ function UI.button(
 	return button
 end
 
+-- Controls side by side. With `UI.fill`, one takes the space that is left.
+function UI.row(parent: Instance, name: string, pos: UDim2, size: UDim2): Frame
+	local row = UI.make("Frame", parent, { Name = name, Position = pos, Size = size })
+	UI.make("UIListLayout", row, {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 4),
+	})
+	return row
+end
+
+function UI.fill(object: GuiObject)
+	UI.make("UIFlexItem", object, { FlexMode = Enum.UIFlexMode.Fill })
+end
+
+-- A button as wide as its text, which depends on the language
+function UI.fit(
+	parent: Instance,
+	name: string,
+	caption: string,
+	height: number,
+	style: string?
+): TextButton
+	local button = UI.button(parent, name, caption, UDim2.new(), UDim2.fromOffset(0, height), style)
+	button.AutomaticSize = Enum.AutomaticSize.X
+	UI.make("UIPadding", button, { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
+	return button
+end
+
 function UI.scroll(parent: Instance, name: string, pos: UDim2, size: UDim2): ScrollingFrame
 	return UI.make("ScrollingFrame", parent, {
 		Name = name,

@@ -1,16 +1,22 @@
 --!strict
 
+local Language = require(script.Parent.core.Language)
 local Preview = require(script.Parent.core.Preview)
 local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
 
 return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 	local bar = UI.frame(parent, "Tabs", px(0, 0), UDim2.new(1, 0, 0, 40), "panel")
-	local play = UI.button(bar, "Play", "Play", px(8, 4), px(48, 32), "flat")
-	local state = UI.button(bar, "State", "State", px(60, 4), px(56, 32), "flat")
-	local active = UI.frame(bar, "Selected", px(12, 38), px(40, 2), "accent")
-	local back = UI.button(bar, "Back", "Back", UDim2.new(1, -132, 0, 5), px(55, 30))
-	local restart = UI.button(bar, "Restart", "Restart", UDim2.new(1, -72, 0, 5), px(65, 30))
+	local buttons = UI.row(bar, "Row", px(4, 0), UDim2.new(1, -10, 1, 0))
+	local play = UI.fit(buttons, "Play", Language.text("play"), 32, "flat")
+	local state = UI.fit(buttons, "State", Language.text("state"), 32, "flat")
+	UI.fill(UI.make("Frame", buttons, { Name = "Space" }))
+	local back = UI.fit(buttons, "Back", Language.text("back"), 30)
+	local restart = UI.fit(buttons, "Restart", Language.text("restart"), 30)
+	local function underline(button: TextButton): Frame
+		return UI.frame(button, "Selected", UDim2.new(0, 0, 1, 2), UDim2.new(1, 0, 0, 2), "accent")
+	end
+	local playing, inspected = underline(play), underline(state)
 	local scroll = UI.scroll(parent, "Transcript", px(0, 41), UDim2.new(1, 0, 1, -41))
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -28,7 +34,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 	local inspecting = false
 	local session: Preview.Session? = nil
 	local lastPath: { Preview.Step } = {}
-	local empty = "Compile the story to play."
+	local empty = Language.text("emptyPreview")
 	local order = 0
 	local function nextRow(control: GuiObject)
 		order += 1
@@ -46,9 +52,9 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 	local function inspect(current: Preview.Session)
 		for i, field in Preview.inspect(current) do
 			if i == 1 then
-				paragraph("STORY", "dim", 12, Enum.Font.GothamBold)
+				paragraph(Language.text("story"), "dim", 12, Enum.Font.GothamBold)
 			elseif i == 5 then
-				paragraph("VARIABLES", "dim", 12, Enum.Font.GothamBold)
+				paragraph(Language.text("variables"), "dim", 12, Enum.Font.GothamBold)
 			end
 			local row = UI.frame(scroll, "Field", px(0, 0), UDim2.new(1, 0, 0, 24), "panel")
 			row.BackgroundTransparency = 1
@@ -74,7 +80,8 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 	local function render()
 		UI.clear(scroll)
 		order = 0
-		active.Position = px(if inspecting then 68 else 12, 38)
+		playing.Visible = not inspecting
+		inspected.Visible = inspecting
 		UI.paint(play, "TextColor3", if inspecting then "muted" else "accent")
 		UI.paint(state, "TextColor3", if inspecting then "accent" else "muted")
 		local current = session
@@ -85,7 +92,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 			return
 		end
 		if current.busy then
-			paragraph("Playing…", "muted", 15)
+			paragraph(Language.text("playing"), "muted", 15)
 			return
 		end
 		if inspecting and not current.failure then
@@ -112,7 +119,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 			else
 				local choices = current.story.currentChoices
 				if #choices > 0 then
-					paragraph("CHOICES", "dim", 12, Enum.Font.GothamBold)
+					paragraph(Language.text("choices"), "dim", 12, Enum.Font.GothamBold)
 					for _, choice in choices do
 						local button = UI.button(
 							scroll,
@@ -139,7 +146,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 						end)
 					end
 				else
-					paragraph("End of story", "muted", 14)
+					paragraph(Language.text("endOfStory"), "muted", 14)
 				end
 			end
 		end
@@ -180,7 +187,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 		update = function(story: any, message: string?, path: { Preview.Step }?)
 			lastPath = path or (if session then session.path else lastPath)
 			session = if story then Preview.start(story, lastPath) else nil
-			empty = message or "Fix the source to resume the preview."
+			empty = message or Language.text("fixSource")
 			if session then
 				Preview.tick(session)
 			end

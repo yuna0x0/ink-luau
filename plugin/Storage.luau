@@ -4,6 +4,7 @@ local ChangeHistory = game:GetService("ChangeHistoryService")
 local Selection = game:GetService("Selection")
 local ServerStorage = game:GetService("ServerStorage")
 local StudioService = game:GetService("StudioService")
+local Language = require(script.Parent.core.Language)
 local Project = require(script.Parent.core.Project)
 
 local Storage = {}
@@ -89,14 +90,14 @@ end
 
 local function snapshot(folder: Folder): Revision
 	local sources = folder:FindFirstChild("Sources")
-	assert(sources and sources:IsA("Folder"), "Missing ink sources")
+	assert(sources and sources:IsA("Folder"), Language.text("missingSources"))
 	local files: Project.Files = {}
 	for _, source in sources:GetChildren() do
-		assert(not files[source.Name], "Duplicate source file")
+		assert(not files[source.Name], Language.text("duplicate", { name = source.Name }))
 		files[source.Name] = readFile(source)
 	end
 	local main = folder:GetAttribute("InkMain")
-	assert(type(main) == "string" and files[main], "Missing main file")
+	assert(type(main) == "string" and files[main], Language.text("missingMain"))
 	return {
 		folder = folder,
 		files = files,
@@ -154,7 +155,7 @@ function Storage.open(): (Project.Files, string, Revision?, string?)
 		local list = {}
 		for _, value in selection do
 			if not value:IsA("StringValue") or value:FindFirstAncestor("InkStories") then
-				error("Select only ink source StringValues.", 0)
+				error(Language.text("onlySources"), 0)
 			end
 			local name = value.Name
 			if not string.match(string.lower(name), "%.ink$") then
@@ -167,7 +168,7 @@ function Storage.open(): (Project.Files, string, Revision?, string?)
 	end
 	local folder, file = Storage.selected()
 	if not folder then
-		error("Select an ink project or a source StringValue in Explorer.", 0)
+		error(Language.text("selectProject"), 0)
 	end
 	local project = snapshot(folder)
 	return table.clone(project.files), project.main, project, file
@@ -180,7 +181,7 @@ function Storage.import(): (Project.Files?, string?)
 	end
 	local list = {}
 	for _, file in selection do
-		assert(file:IsA("File"), "Expected an ink file")
+		assert(file:IsA("File"), Language.text("expectedInk"))
 		table.insert(list, { name = file.Name, text = file:GetBinaryContents() })
 	end
 	return Project.fromFiles(list)
@@ -212,10 +213,10 @@ function Storage.save(
 ): Revision
 	local root = ServerStorage:FindFirstChild("InkStories") or Instance.new("Folder")
 	if not root:IsA("Folder") then
-		error("ServerStorage.InkStories must be a folder", 0)
+		error(Language.text("rootFolder"), 0)
 	end
 	if previous and not unchanged(previous, root) then
-		error("The project changed in Studio. Reopen it before saving.", 0)
+		error(Language.text("changed"), 0)
 	end
 	local folder = if previous then previous.folder else Instance.new("Folder")
 	if not previous then
@@ -232,9 +233,9 @@ function Storage.save(
 		folder:SetAttribute("InkProject", true)
 	end
 	-- Keep instance references intact and group all changes in one undo step.
-	local recording = ChangeHistory:TryBeginRecording("InkSave", "Save ink story")
+	local recording = ChangeHistory:TryBeginRecording("InkSave", Language.text("undoSave"))
 	if not recording then
-		error("Studio is busy. Try saving again.", 0)
+		error(Language.text("busy"), 0)
 	end
 	local ok, problem = pcall(function()
 		-- In the place first: Studio checks there whether the plugin may add scripts.

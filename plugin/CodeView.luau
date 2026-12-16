@@ -2,6 +2,7 @@
 
 local TextService = game:GetService("TextService")
 local Editor = require(script.Parent.core.Editor)
+local Language = require(script.Parent.core.Language)
 local Theme = require(script.Parent.Theme)
 local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
@@ -16,7 +17,11 @@ local lineHeight = measure("X\nX").Y - measure("X").Y
 local gutter = 49
 local pad = 12
 
-return function(parent: Frame, onChange: (string, Editor.Document) -> ())
+return function(
+	parent: Frame,
+	onCursor: (number, number) -> (),
+	onChange: (string, Editor.Document) -> ()
+)
 	local scroll = UI.scroll(parent, "Editor", px(0, 0), UDim2.fromScale(1, 1))
 	local backdrop = UI.frame(scroll, "CurrentLine", px(0, 0), px(0, lineHeight), "currentLine")
 	local overlay = UI.make("Frame", scroll, { Name = "Highlight", Size = UDim2.fromScale(1, 1) })
@@ -46,6 +51,9 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 	local symbols: { Editor.Symbol } = {}
 	local diagnostics: { [number]: string } = {}
 	local loading = false
+	local inserting = false
+	-- The text of which every view is up to date
+	local known = ""
 	local rows: { any } = {}
 	local completion: Editor.Completion? = nil
 	local focused = false
@@ -129,12 +137,16 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 			return
 		end
 		local text, cursor = Editor.apply(box.Text, completion, item)
-		hide()
+		inserting = true
 		box.Text = text
 		box:CaptureFocus()
 		box.CursorPosition = cursor
 		box.SelectionStart = -1
 		hide()
+		-- After the events of these changes, which can be deferred
+		task.defer(function()
+			inserting = false
+		end)
 	end
 
 	local function cursorChanged(showMenu: boolean)
@@ -148,6 +160,7 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 			return
 		end
 		local index, col = Editor.position(doc, cursor)
+		onCursor(index, Editor.column(doc.rows[index], col))
 		local x = gutter + measure(string.sub(doc.rows[index].text, 1, col)).X
 		local y = pad + (index - 1) * lineHeight
 		caret.Position = px(x, y)
@@ -162,7 +175,7 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 		if pos.X ~= sx or pos.Y ~= sy then
 			scroll.CanvasPosition = Vector2.new(sx, sy)
 		end
-		if not showMenu then
+		if not showMenu or inserting then
 			return
 		end
 		hide()
@@ -184,8 +197,16 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 			local button =
 				UI.button(menu, "Suggestion", "", px(4, 4 + (i - 1) * 27), px(214, 27), "flat")
 			UI.text(button, "Name", item.name, px(7, 0), px(123, 27), "text", font, 15)
-			local kind =
-				UI.text(button, "Type", item.kind, px(130, 0), px(77, 27), "muted", nil, 12)
+			local kind = UI.text(
+				button,
+				"Type",
+				Language.term(item.kind),
+				px(130, 0),
+				px(77, 27),
+				"muted",
+				nil,
+				12
+			)
 			kind.TextXAlignment = Enum.TextXAlignment.Right
 			button.MouseButton1Down:Connect(function()
 				insert(item)
@@ -200,13 +221,14 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 		hide()
 	end)
 	box:GetPropertyChangedSignal("Text"):Connect(function()
-		if loading then
+		if loading or box.Text == known then
 			return
 		end
-		doc = Editor.scan(box.Text, doc)
+		known = box.Text
+		doc = Editor.scan(known, doc)
 		diagnostics = {}
 		layout()
-		onChange(box.Text, doc)
+		onChange(known, doc)
 		cursorChanged(true)
 	end)
 	box:GetPropertyChangedSignal("CursorPosition"):Connect(function()
@@ -223,7 +245,8 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 		focused = false
 		caret.Visible = false
 		backdrop.Visible = false
-		task.defer(function()
+		-- A click on a suggestion takes the focus before it arrives there.
+		task.delay(0.2, function()
 			if not focused then
 				hide()
 			end
@@ -239,6 +262,7 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 			loading = true
 			doc = data
 			box.Text = text
+			known = box.Text
 			diagnostics = {}
 			hide()
 			backdrop.Visible = false

@@ -1,5 +1,7 @@
 --!strict
 
+local Language = require("./Language")
+
 local Project = {}
 
 export type Files = { [string]: string }
@@ -26,13 +28,13 @@ function Project.fromFiles(list: { { name: string, text: string } }): (Files, st
 	for _, file in list do
 		local name = file.name
 		if not string.match(string.lower(name), "%.ink$") then
-			error("Expected an .ink file", 0)
+			error(Language.text("expectedInk"), 0)
 		end
 		if files[name] then
-			error(`Duplicate filename '{name}'`, 0)
+			error(Language.text("duplicate", { name = name }), 0)
 		end
 		if not utf8.len(file.text) or string.find(file.text, "\0", 1, true) then
-			error(`Expected UTF-8 in '{name}'`, 0)
+			error(Language.text("utf8", { name = name }), 0)
 		end
 		files[name] = string.gsub(string.gsub(file.text, "^\239\187\191", ""), "\r\n?", "\n")
 		if main == "" or name == "main.ink" then
@@ -40,7 +42,7 @@ function Project.fromFiles(list: { { name: string, text: string } }): (Files, st
 		end
 	end
 	if main == "" then
-		error("Select at least one ink file", 0)
+		error(Language.text("selectFile"), 0)
 	end
 	return files, main
 end

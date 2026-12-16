@@ -10,6 +10,21 @@ The editor overlays a multiline text box with escaped rich text and line markers
 
 After 280 ms without a change the compiler checks the whole project. It supplies file and line diagnostics. An edit invalidates pending work and the previous compiled output. Save compiles immediately if necessary.
 
+## Language
+
+All texts are in `plugin/core/languages/`, one file per language, with `en.luau` as the reference. `core/Language.luau` picks the file for `StudioService.StudioLocaleId` when the plugin starts. A missing language falls back to English. The tests compare the keys and the `{values}` of every file with English.
+
+- The languages are the ones that the plugins bundled with Studio 0.751 cover in full (2026-12-16). They cover Hindi and Dutch only in part, so those show English here.
+- The translations were written with the project, not by professional translators. Common terms follow the wording of Studio's own plugins.
+- In English: compiler and runtime messages of ink, the terms knot, stitch and divert, names in the Explorer and the example story.
+- Buttons are as wide as their text (`UI.fit`), and a row gives the space that is left to one control (`UI.fill`). All languages fit at 640×360. A new text needs a check at that size: German and Indonesian have the least space left in the preview bar.
+
+To add a language, copy `en.luau`, translate it and add it to `Language.all`.
+
+## Signals
+
+A current Baseplate uses deferred signals, an older place can use immediate ones, and the plugin runs in both. Compare values instead of setting a flag around a change: the event can arrive after the flag is reset. `CodeView` keeps the text it knows for this reason, and closes the suggestions 0.2 seconds after the text box loses focus, so that a click on a suggestion still arrives.
+
 ## Theme and logo
 
 - Surfaces, controls and the accent use `settings().Studio.Theme:GetColor()`. `plugin/Theme.luau` maps role names to Studio colors. `plugin/core/Palette.luau` supplies the remaining text and syntax colors for light and dark. The tests require a contrast of 4.5:1 for these against the editor, current line and panel colors of Studio 0.751.

@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local ScriptEditorService = game:GetService("ScriptEditorService")
 local Selection = game:GetService("Selection")
 local Editor = require(script.Parent.core.Editor)
+local Language = require(script.Parent.core.Language)
 local Project = require(script.Parent.core.Project)
 local Preview = require(script.Parent.core.Preview)
 local Storage = require(script.Parent.Storage)
@@ -30,31 +31,38 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		UI.text(bar, "Name", "ink", px(16, 0), px(43, 48), "text", Enum.Font.GothamBold, 23)
 	end
 	UI.frame(bar, "Divider", px(63, 12), px(1, 25), "line")
-	local new = UI.button(bar, "New", "New", px(75, 9), px(52, 31), "flat")
-	local import = UI.button(bar, "Import", "Import", px(131, 9), px(65, 31), "flat")
-	local open = UI.button(bar, "Open", "Open", px(200, 9), px(58, 31), "flat")
-	local saved = UI.text(bar, "Saved", "", px(270, 0), UDim2.new(1, -414, 1, 0), "muted", nil, 13)
+	local actions = UI.row(bar, "Actions", px(72, 0), UDim2.new(1, -86, 1, 0))
+	local new = UI.fit(actions, "New", Language.text("new"), 31, "flat")
+	local import = UI.fit(actions, "Import", Language.text("import"), 31, "flat")
+	local open = UI.fit(actions, "Open", Language.text("open"), 31, "flat")
+	local saved = UI.text(actions, "Saved", "", px(0, 0), UDim2.fromScale(0, 1), "muted", nil, 13)
 	saved.TextXAlignment = Enum.TextXAlignment.Right
-	local save =
-		UI.button(bar, "Save", "Save to place", UDim2.new(1, -128, 0, 9), px(114, 31), "primary")
+	UI.make("UIPadding", saved, { PaddingRight = UDim.new(0, 10) })
+	UI.fill(saved)
+	local save = UI.fit(actions, "Save", Language.text("save"), 31, "primary")
 	local left = UI.frame(root, "SourcePanel", px(0, 50), UDim2.new(0.58, -1, 1, -81), "canvas")
 	local right =
 		UI.frame(root, "Preview", UDim2.new(0.58, 0, 0, 50), UDim2.new(0.42, 0, 1, -81), "panel")
 	local tabs = UI.frame(left, "FileBar", px(0, 0), UDim2.new(1, 0, 0, 40), "panel")
-	local filesBar = UI.scroll(tabs, "Files", px(0, 0), UDim2.new(1, -90, 1, 0))
+	local tabRow = UI.row(tabs, "Row", px(0, 0), UDim2.new(1, -8, 1, 0))
+	local filesBar = UI.scroll(tabRow, "Files", px(0, 0), UDim2.fromScale(0, 1))
+	UI.fill(filesBar)
 	filesBar.ScrollingDirection = Enum.ScrollingDirection.X
 	filesBar.ScrollBarThickness = 3
-	local entry = UI.button(tabs, "Entry", "Set main", UDim2.new(1, -84, 0, 5), px(76, 29))
+	local entry = UI.fit(tabRow, "Entry", Language.text("setMain"), 29)
 	local area = UI.frame(left, "Page", px(0, 40), UDim2.new(1, 0, 1, -40), "canvas")
 	area.ClipsDescendants = true
 	local footer =
 		UI.frame(root, "Footer", UDim2.new(0, 0, 1, -30), UDim2.new(1, 0, 0, 30), "footer")
-	local status = UI.button(footer, "Status", "", px(12, 0), UDim2.new(1, -100, 1, 0), "flat")
+	local footerRow = UI.row(footer, "Row", px(12, 0), UDim2.new(1, -24, 1, 0))
+	local status = UI.button(footerRow, "Status", "", px(0, 0), UDim2.fromScale(0, 1), "flat")
+	UI.fill(status)
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	status.TextTruncate = Enum.TextTruncate.AtEnd
-	local count =
-		UI.text(footer, "Count", "", UDim2.new(1, -84, 0, 0), px(72, 30), "muted", nil, 12)
-	count.TextXAlignment = Enum.TextXAlignment.Right
+	local position =
+		UI.text(footerRow, "Position", "", px(0, 0), UDim2.fromScale(0, 1), "muted", nil, 12)
+	position.AutomaticSize = Enum.AutomaticSize.X
+	position.TextTruncate = Enum.TextTruncate.None
 
 	local files: Project.Files = {}
 	local docs: { [string]: Editor.Document } = {}
@@ -73,16 +81,19 @@ return function(widget: DockWidgetPluginGui, ink: any)
 	local function setDirty(value: boolean)
 		dirty = value
 		saved.Text = if dirty
-			then "Unsaved changes"
-			elseif project then "Saved · " .. project.folder.Name
-			else "In memory"
+			then Language.text("unsaved")
+			elseif project then Language.text("saved", { name = project.folder.Name })
+			else Language.text("memory")
 	end
 	local compile: ({ Preview.Step }?) -> ()
 	local play = PlayView(right, function(path)
 		compile(path)
 	end)
+	local function showPosition(line: number, column: number)
+		position.Text = Language.text("position", { line = line, column = column })
+	end
 	local code: any
-	code = CodeView(area, function(text, doc)
+	code = CodeView(area, showPosition, function(text, doc)
 		files[active] = text
 		docs[active] = doc
 		code.symbols(Editor.symbols(docs))
@@ -90,8 +101,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		revision += 1
 		local version = revision
 		result = nil
-		count.Text = `{#doc.rows} lines`
-		notify("Editing…")
+		notify(Language.text("editing"))
 		task.delay(0.28, function()
 			if alive and revision == version then
 				compile(nil)
@@ -121,7 +131,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		currentDiagnostic = index
 		local prefix = if #items > 1 then `{index}/{#items}   ` else ""
 		notify(
-			`{prefix}{d.severity}   {d.file} · {d.line}    {d.message}`,
+			`{prefix}{Language.term(d.severity)}   {d.file} · {d.line}    {d.message}`,
 			if d.severity == "Error" then "error" else "warning"
 		)
 	end
@@ -131,7 +141,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		if not ok then
 			result = nil
 			notify(tostring(output), "error")
-			play.update(nil, "Could not compile the story.", nil)
+			play.update(nil, Language.text("failed"), nil)
 			return
 		end
 		result = output
@@ -141,7 +151,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		if #output.diagnostics > 0 then
 			showDiagnostic(if output.story then 1 else #output.diagnostics)
 		else
-			notify(`Compiled    {main}`, "success")
+			notify(Language.text("compiled", { name = main }), "success")
 		end
 		play.update(output.story, nil, path)
 	end
@@ -149,7 +159,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 	local function switch(name: string)
 		active = name
 		code.show(files[name], docs[name])
-		count.Text = `{#docs[name].rows} lines`
+		showPosition(1, 1)
 		markers()
 		UI.clear(filesBar)
 		local names = {}
@@ -175,7 +185,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		end
 		filesBar.CanvasSize = px(pos, 0)
 		filesBar.CanvasPosition = Vector2.new(math.max(0, selected - 15), 0)
-		entry.Text = if name == main then "Main" else "Set main"
+		entry.Text = Language.text(if name == main then "main" else "setMain")
 		UI.paint(entry, "TextColor3", if name == main then "success" else "text")
 	end
 	local function load(
@@ -203,18 +213,21 @@ return function(widget: DockWidgetPluginGui, ink: any)
 	overlay.ZIndex = 20
 	local modal = UI.frame(overlay, "Dialog", UDim2.new(0.5, -169, 0.5, -64), px(338, 128), "panel")
 	UI.make("UICorner", modal, { CornerRadius = UDim.new(0, 9) })
-	UI.text(
+	local title = UI.text(
 		modal,
 		"Title",
-		"Discard unsaved changes?",
+		Language.text("discardTitle"),
 		px(19, 12),
 		px(306, 44),
 		"text",
 		Enum.Font.GothamMedium,
 		18
 	)
-	local cancel = UI.button(modal, "Cancel", "Cancel", px(122, 75), px(87, 34), "flat")
-	local discard = UI.button(modal, "Discard", "Discard", px(216, 75), px(102, 34), "primary")
+	title.TextWrapped = true
+	local answers = UI.row(modal, "Answers", px(18, 75), UDim2.new(1, -36, 0, 34))
+	UI.fill(UI.make("Frame", answers, { Name = "Space" }))
+	local cancel = UI.fit(answers, "Cancel", Language.text("cancel"), 34, "flat")
+	local discard = UI.fit(answers, "Discard", Language.text("discard"), 34, "primary")
 	local pending: (() -> ())? = nil
 	local function replace(action: () -> ())
 		if not dirty then
@@ -291,7 +304,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		end
 		project = revisionData
 		setDirty(false)
-		notify("Saved to " .. revisionData.folder:GetFullName(), "success")
+		notify(Language.text("savedTo", { path = revisionData.folder:GetFullName() }), "success")
 	end)
 	status.Activated:Connect(function()
 		if not result or #result.diagnostics == 0 then
@@ -327,7 +340,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 				switch(file)
 			end
 		elseif dirty then
-			notify(`Save or discard your changes to open {folder.Name}.`, "warning")
+			notify(Language.text("saveFirst", { name = folder.Name }), "warning")
 		else
 			local ok, source, name, stored, shown = pcall(Storage.open)
 			if ok then

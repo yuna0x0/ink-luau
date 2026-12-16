@@ -1,5 +1,7 @@
 --!strict
 
+local Language = require("./Language")
+
 local Preview = {}
 export type Step = { index: number, text: string }
 export type Session = {
@@ -81,7 +83,7 @@ function Preview.tick(session: Session)
 	repeat
 		session.slices += 1
 		if session.slices > 300 or #session.lines >= 500 then
-			session.failure = "Preview limit reached. Check for a loop or restart the story."
+			session.failure = Language.text("limit")
 		else
 			local ok, problem = pcall(advance, session)
 			if not ok then
@@ -98,10 +100,13 @@ function Preview.inspect(session: Session): { { string } }
 	local story = session.story
 	local state = story.state
 	local fields = {
-		{ "Turn", tostring(state.currentTurnIndex + 1) },
-		{ "Flow", state.currentFlowName },
-		{ "Path", state.currentPathString or state.previousPathString or "End" },
-		{ "Choices", tostring(#story.currentChoices) },
+		{ Language.text("turn"), tostring(state.currentTurnIndex + 1) },
+		{ Language.text("flow"), state.currentFlowName },
+		{
+			Language.text("path"),
+			state.currentPathString or state.previousPathString or Language.text("pathEnd"),
+		},
+		{ Language.text("choiceCount"), tostring(#story.currentChoices) },
 	}
 	for name, value in story.variablesState do
 		table.insert(fields, { name, tostring(value) })

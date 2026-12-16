@@ -158,6 +158,11 @@ function Editor.position(doc: Document, cursor: number): (number, number)
 	return lo, math.max(0, cursor - doc.offsets[lo])
 end
 
+-- The column to show for a byte offset in a row: characters, counted from one
+function Editor.column(row: Row, offset: number): number
+	return (utf8.len(string.sub(row.text, 1, offset)) or offset) + 1
+end
+
 function Editor.symbols(docs: { [string]: Document }): { Symbol }
 	local symbols: { Symbol } = {}
 	for name, doc in docs do

@@ -2,6 +2,7 @@
 
 local harness = require("./harness")
 local Editor = require("../plugin/core/Editor")
+local Language = require("../plugin/core/Language")
 local Logo = require("../plugin/core/Logo")
 local Palette = require("../plugin/core/Palette")
 local Project = require("../plugin/core/Project")
@@ -130,6 +131,67 @@ return function(ink: any, t: harness.Harness)
 		files["a.ink"] = "Hello"
 		local valid = Project.compile(ink, files, main)
 		t.equal(ink.Story.new(valid.json):Continue(), "Hello\n")
+	end)
+	t.test("editor: line and column of the cursor", function()
+		local doc = Editor.scan("-> a\n渡 ferry\n")
+		local function at(cursor: number): string
+			local row, offset = Editor.position(doc, cursor)
+			return `{row}:{Editor.column(doc.rows[row], offset)}`
+		end
+		t.equal(at(1), "1:1")
+		t.equal(at(5), "1:5")
+		t.equal(at(6), "2:1")
+		t.equal(at(9), "2:2")
+		t.equal(at(15), "2:8")
+		t.equal(at(16), "3:1")
+	end)
+	t.test("languages: the same texts and values in each", function()
+		local problems = {}
+		for name, texts: { [string]: string } in Language.all do
+			for key, english: string in Language.all.en do
+				for value in string.gmatch(english, "{%w+}") do
+					if not string.find(texts[key] or "", value, 1, true) then
+						table.insert(problems, `{name}: {key} without {value}`)
+					end
+				end
+				if (texts[key] or "") == "" then
+					table.insert(problems, `{name}: no {key}`)
+				end
+			end
+			for key in texts do
+				if not Language.all.en[key] then
+					table.insert(problems, `{name}: unknown {key}`)
+				end
+			end
+		end
+		t.equal(table.concat(problems, ", "), "")
+	end)
+	t.test("languages: from the locale of Studio", function()
+		local expected: { [string]: string } = {
+			en_US = "en",
+			de_DE = "de",
+			["pt-PT"] = "pt-br",
+			pt_BR = "pt-br",
+			zh_TW = "zh-tw",
+			zh_HK = "zh-tw",
+			["zh-Hant-TW"] = "zh-tw",
+			zh_CN = "zh-cn",
+			["zh-cjv"] = "zh-cn",
+			ja = "ja",
+			sv_SE = "en",
+			[""] = "en",
+		}
+		for locale, name in expected do
+			t.equal(`{locale} {Language.find(locale)}`, `{locale} {name}`)
+		end
+		Language.use("zh_TW")
+		local message = Language.text("saved", { name = "100%1" })
+		local kind, term = Language.term("Variable"), Language.term("Knot")
+		Language.use("en_US")
+		t.equal(message, "已儲存 · 100%1")
+		t.equal(kind, "變數")
+		t.equal(term, "Knot")
+		t.equal(Language.text("position", { line = 3, column = 7 }), "Ln 3, Col 7")
 	end)
 	t.test("authoring: reject duplicate and binary files", function()
 		t.throws("Duplicate", function()

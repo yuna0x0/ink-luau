@@ -21,6 +21,12 @@ Tested with a local plugin in Studio 0.751:
 - A double-click on a `ModuleScript` fires `ScriptEditorService.TextDocumentDidOpen`, and a plugin can close that document again. So an item can have the logo or react to a double-click, but not both.
 - `ChangeHistoryService:GetCanRedo()` is false in the command bar after an undo from the command bar, also for an ordinary part.
 
+## Language of Studio
+
+- `StudioService.StudioLocaleId` has the form `en_US` and is [documented for plugins](https://create.roblox.com/docs/reference/engine/classes/StudioService). The documentation does not list the languages, or say whether the value changes while Studio runs.
+- Scripts cannot read `Workspace.SignalBehavior`. Fire a `BindableEvent` and check whether its handler has run to find out the mode.
+- A click sent to Studio in the background takes the focus from a plugin's `TextBox` after about 40 ms.
+
 ## Games and tests
 
 - `LocalizationService:GetTranslatorForPlayerAsync` fails in a place that is not published. The deprecated `GetTranslatorForPlayer` works there.
