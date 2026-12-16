@@ -11,7 +11,7 @@ return {
 	open = "Mở",
 	save = "Lưu",
 	unsaved = "Thay đổi chưa lưu",
-	saved = "Đã lưu · {name}",
+	saved = "Đã lưu: {name}",
 	memory = "Trong bộ nhớ",
 	setMain = "Đặt làm chính",
 	main = "Tệp chính",

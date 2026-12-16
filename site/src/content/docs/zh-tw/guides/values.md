@@ -19,7 +19,7 @@ story.variablesState.speed = ink.float(3)
 story:EvaluateFunction("half", ink.float(3))
 ```
 
-與官方執行階段相同，整數為 32 位元，溢位時會繞回；浮點數會捨入到 32 位元。
+與官方執行階段相同，整數為 32 位元，溢位時會繞回，浮點數會捨入到 32 位元。
 
 ## 清單
 

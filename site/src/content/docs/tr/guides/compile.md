@@ -11,7 +11,7 @@ local story = assert(compiler:Compile())
 local json = story:ToJson()
 ```
 
-`Compile`, oynatılmaya hazır bir [`Story`](../../reference/story/) döndürür. `ToJson`, derlenmiş hikâyeyi resmî derleyicinin biçiminde döndürür; böylece diğer ink çalışma zamanları da onu yükleyebilir.
+`Compile`, oynatılmaya hazır bir [`Story`](../../reference/story/) döndürür. `ToJson`, derlenmiş hikâyeyi resmî derleyicinin biçiminde döndürür. Böylece diğer ink çalışma zamanları da onu yükleyebilir.
 
 Tüm ayarlar [API başvurusunda](../../reference/compiler/#compileroptions) yer alır.
 

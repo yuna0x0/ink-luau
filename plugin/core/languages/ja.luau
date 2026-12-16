@@ -11,7 +11,7 @@ return {
 	open = "開く",
 	save = "保存",
 	unsaved = "未保存の変更",
-	saved = "保存済み · {name}",
+	saved = "保存済み: {name}",
 	memory = "メモリ内",
 	setMain = "メインに設定",
 	main = "メイン",

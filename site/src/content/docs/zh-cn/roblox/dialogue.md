@@ -17,7 +17,7 @@ The ferry leaves soon. # speaker: Captain
 
 ## 音效、动画和镜头
 
-每一行出现时，`onLine` 会收到该行文本和它的标签；每个字符出现时，`onType` 会收到该字符：
+每一行出现时，`onLine` 会收到该行文本和它的标签。每个字符出现时，`onType` 会收到该字符：
 
 ```luau
 DialogueView.new({

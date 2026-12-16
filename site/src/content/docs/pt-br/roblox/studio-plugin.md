@@ -14,7 +14,7 @@ sidebar:
 ## Escrever uma história
 
 - Experimente o exemplo, clique em **Novo** para criar uma história ou em **Importar** para selecionar arquivos `.ink` em UTF-8. Selecione juntos o arquivo principal e todos os arquivos que ele inclui. Os nomes de arquivo não podem se repetir, mesmo em pastas diferentes.
-- O plugin começa com `main.ink`, se houver; caso contrário, com o primeiro arquivo. Para mudar isso, selecione uma aba e clique em **Tornar principal**.
+- O plugin começa com `main.ink`, se houver. Caso contrário, começa com o primeiro arquivo. Para mudar isso, selecione uma aba e clique em **Tornar principal**.
 - Clique em uma sugestão para inseri-la e em uma mensagem na parte inferior para ir até a linha dela. A linha e a coluna do cursor ficam no canto inferior.
 
 ## Prévia

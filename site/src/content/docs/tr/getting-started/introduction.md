@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-[ink](https://www.inklestudios.com/ink/), inkle'ın seçenekli hikâyeler için geliştirdiği bir betik dilidir. Hikâye; dallarını, değişkenlerini ve mantığını da içeren bir metin dosyasıdır:
+[ink](https://www.inklestudios.com/ink/), inkle'ın seçenekli hikâyeler için geliştirdiği bir betik dilidir. Hikâye, dallarını, değişkenlerini ve mantığını da içeren bir metin dosyasıdır:
 
 ```ink
 The last ferry of the day waits at the pier.

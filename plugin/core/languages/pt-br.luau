@@ -11,7 +11,7 @@ return {
 	open = "Abrir",
 	save = "Salvar",
 	unsaved = "Alterações não salvas",
-	saved = "Salvo · {name}",
+	saved = "Salvo: {name}",
 	memory = "Na memória",
 	setMain = "Tornar principal",
 	main = "Principal",

@@ -16,7 +16,7 @@ Question from the owner: can the editor panel reuse an existing tree-sitter gram
 ## Approaches
 
 1. **Translate WebAssembly to Luau.** `SovereignSatellite/Spider` (AGPL-3.0) supersedes `Wasynth` (GPL-3.0). Open: whether the generated code contains parts under those licences, its size, and its speed while typing.
-2. **Port the tree-sitter runtime to Luau.** Parse tables are generated from the grammar; the C scanner is ported by hand. `parser.c`, `lexer.c`, `stack.c`, `subtree.c` and `query.c` alone are about 330 KB of C. Open: effort and speed.
+2. **Port the tree-sitter runtime to Luau.** Parse tables are generated from the grammar. The C scanner is ported by hand. `parser.c`, `lexer.c`, `stack.c`, `subtree.c` and `query.c` alone are about 330 KB of C. Open: effort and speed.
 3. **Use the ink parser from stage 3.** It exists anyway, carries no extra licence, and accepts exactly what the compiler accepts. Open: keeping highlighting stable while a line is incomplete, and speed on large files.
 
 ## Measurements for tracker item 14

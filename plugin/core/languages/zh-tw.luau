@@ -11,7 +11,7 @@ return {
 	open = "開啟",
 	save = "儲存",
 	unsaved = "未儲存的變更",
-	saved = "已儲存 · {name}",
+	saved = "已儲存：{name}",
 	memory = "僅在記憶體中",
 	setMain = "設為主檔案",
 	main = "主檔案",

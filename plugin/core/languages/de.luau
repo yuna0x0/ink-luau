@@ -11,7 +11,7 @@ return {
 	open = "Öffnen",
 	save = "Speichern",
 	unsaved = "Nicht gespeicherte Änderungen",
-	saved = "Gespeichert · {name}",
+	saved = "Gespeichert: {name}",
 	memory = "Im Speicher",
 	setMain = "Als Hauptdatei",
 	main = "Hauptdatei",

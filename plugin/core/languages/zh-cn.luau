@@ -11,7 +11,7 @@ return {
 	open = "打开",
 	save = "保存",
 	unsaved = "未保存的更改",
-	saved = "已保存 · {name}",
+	saved = "已保存：{name}",
 	memory = "仅在内存中",
 	setMain = "设为主文件",
 	main = "主文件",

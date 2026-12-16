@@ -9,7 +9,7 @@ Start every task by reading `agent/README.md`.
 - Every public member has a comment in the source. The API reference of the site is generated from them.
 - Reference source: `inkle/ink` at the commit in `agent/knowledge/upstream.md`. Port from the C# source, and check behaviour against the official compiler and runtime.
 - Licences: read `agent/rules/sources.md` before opening or copying third-party code.
-- Writing: English, no em-dashes, neutral wording, nothing that identifies a person. The README is for users only; internals go in `agent/` or here.
+- Writing: English, no em-dashes, neutral wording, nothing that identifies a person. The README is for users only. Internals go in `agent/` or here.
 - Commits follow the owner's global instructions: their identity, no AI attribution lines. Commit, push, publish or create a remote only when the owner asks.
 - No Codeberg repository or mirror for this project.
 - State what was and was not verified. Record decisions in `agent/decisions/` and keep session notes local.

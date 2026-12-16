@@ -11,7 +11,7 @@ return {
 	open = "Aç",
 	save = "Kaydet",
 	unsaved = "Kaydedilmemiş değişiklikler",
-	saved = "Kaydedildi · {name}",
+	saved = "Kaydedildi: {name}",
 	memory = "Bellekte",
 	setMain = "Ana dosya yap",
 	main = "Ana dosya",

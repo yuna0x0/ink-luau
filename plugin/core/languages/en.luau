@@ -11,7 +11,7 @@ return {
 	open = "Open",
 	save = "Save to place",
 	unsaved = "Unsaved changes",
-	saved = "Saved · {name}",
+	saved = "Saved: {name}",
 	memory = "In memory",
 	setMain = "Set main",
 	main = "Main",

@@ -2,8 +2,8 @@
 
 -- ink stores numbers as .NET 32-bit integers and 32-bit floats. Luau numbers
 -- are 64-bit floats, so every arithmetic result is brought back to one of the
--- two types here. Both types are plain Luau numbers; which one a number is has
--- to be tracked by the caller.
+-- two types here. Both types are plain Luau numbers. The caller has to track
+-- which one a number is.
 
 local Numbers = {}
 

@@ -131,7 +131,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		currentDiagnostic = index
 		local prefix = if #items > 1 then `{index}/{#items}   ` else ""
 		notify(
-			`{prefix}{Language.term(d.severity)}   {d.file} · {d.line}    {d.message}`,
+			`{prefix}{Language.term(d.severity)}   {d.file}:{d.line}    {d.message}`,
 			if d.severity == "Error" then "error" else "warning"
 		)
 	end

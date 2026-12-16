@@ -36,7 +36,7 @@ story:BindExternalFunction("give", function(item)
 end)
 ```
 
-Fonksiyon argümanları doğrudan alır; sayı, metin, boole değeri veya liste döndürebilir. Hikâye bir adımın ortasında olduğu için fonksiyon yield yapmamalıdır.
+Fonksiyon argümanları doğrudan alır ve sayı, metin, boole değeri veya liste döndürebilir. Hikâye bir adımın ortasında olduğu için fonksiyon yield yapmamalıdır.
 
 ### Etkisi olmayan fonksiyonlar
 

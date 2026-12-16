@@ -2,7 +2,7 @@
 
 **Ported version: ink 1.2.1 plus one commit, `4011b8c0a01828c61dd2331613c1038a3a5f294b` (2026-11-16).** Story format 21 (accepts 18 and later), save format 10 (accepts 8 and later).
 
-This file is the source of truth for the ported commit. `README.md` and `CHANGELOG.md` repeat it for users; change all three together.
+This file is the source of truth for the ported commit. `README.md` and `CHANGELOG.md` repeat it for users. Change all three together.
 
 ## Moving to a newer commit
 

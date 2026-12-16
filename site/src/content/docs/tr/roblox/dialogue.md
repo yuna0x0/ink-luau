@@ -1,11 +1,11 @@
 ---
 title: Diyalog kutusu
-description: Turları DialogueView ile gösterin; sesler, animasyonlar ve kameralar ekleyin.
+description: Turları DialogueView ile gösterin, sesler, animasyonlar ve kameralar ekleyin.
 sidebar:
   order: 3
 ---
 
-`DialogueView`, bir turun satırlarını birbiri ardına, ardından seçeneklerini gösterir. Fare, dokunma, klavye ve oyun kumandasıyla çalışır; telefonlara, tabletlere, bilgisayarlara ve televizyonlara uyum sağlar. Modülü kopyalayın ve oyununuza uyacak şekilde değiştirin.
+`DialogueView`, bir turun satırlarını birbiri ardına, ardından seçeneklerini gösterir. Fare, dokunma, klavye ve oyun kumandasıyla çalışır. Telefonlara, tabletlere, bilgisayarlara ve televizyonlara uyum sağlar. Modülü kopyalayın ve oyununuza uyacak şekilde değiştirin.
 
 ## Konuşanlar
 

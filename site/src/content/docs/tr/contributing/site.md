@@ -23,7 +23,7 @@ pnpm dev
 ## Sayfalar
 
 - Kılavuzlar `site/src/content/docs` içindedir.
-- `reference` içindeki sayfalar; `src`, `roblox` ve `index.d.ts` içindeki türlerden ve yorumlardan `tools/reference.mjs` tarafından yazılır. Sayfayı değil, oradaki yorumu değiştirin. Sayfaları yeniden yazmak için `pnpm prepare-files` komutunu çalıştırın.
+- `reference` içindeki sayfaları `tools/reference.mjs` yazar. Bunun için `src`, `roblox` ve `index.d.ts` içindeki türleri ve yorumları kullanır. Sayfayı değil, oradaki yorumu değiştirin. Sayfaları yeniden yazmak için `pnpm prepare-files` komutunu çalıştırın.
 - Diğer sayfalara `../../guides/play/` gibi göreli adreslerle bağlantı verin.
 
 ## Çeviriler

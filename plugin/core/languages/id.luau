@@ -11,7 +11,7 @@ return {
 	open = "Buka",
 	save = "Simpan",
 	unsaved = "Perubahan belum disimpan",
-	saved = "Tersimpan · {name}",
+	saved = "Tersimpan: {name}",
 	memory = "Di memori",
 	setMain = "Jadikan utama",
 	main = "Utama",

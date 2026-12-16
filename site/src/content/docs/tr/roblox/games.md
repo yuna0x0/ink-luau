@@ -82,7 +82,7 @@ Sunucu her dakika, oyuncu ayrıldığında ve sunucu kapandığında kaydeder. B
 
 ## Sınırlar ve denetimler
 
-- Derlenmiş hikâye ve durum sunucuda kalır. İstemci yalnızca turunun numarasını ve bir seçeneğin dizinini gönderebilir; bunu ortalama olarak saniyede en fazla 5 kez, kısa sürede art arda ise en fazla 10 kez yapabilir.
+- Derlenmiş hikâye ve durum sunucuda kalır. İstemci yalnızca turunun numarasını ve bir seçeneğin dizinini gönderebilir. Bunu ortalama olarak saniyede en fazla 5 kez, kısa sürede art arda ise en fazla 10 kez yapabilir.
 - Tüm hikâyeler birlikte kare başına en fazla yaklaşık 4 milisaniye kullanır.
 - Bir tur, 2 saniyelik çalışmadan veya 500 satırdan sonra durur. Hikâye o zaman son turuna döner ve nedeni `onError` alır.
 - Oyuncunun yazdığı metin, hikâye onu başkalarına göstermeden önce Roblox'un metin filtresinden geçmelidir.

@@ -9,7 +9,7 @@ A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative 
 
 Compile ink source directly in Luau, load story JSON from inklecate or Inky, write and play stories in the Studio plugin, or run them in a multiplayer Roblox game with saves and a dialogue UI.
 
-**[Documentation](https://ink-luau.yuna0x0.com)** · **[Playground](https://ink-luau.yuna0x0.com/playground/)**
+**[Documentation](https://ink-luau.yuna0x0.com)** | **[Playground](https://ink-luau.yuna0x0.com/playground/)**
 
 Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/ink/commit/4011b8c0a01828c61dd2331613c1038a3a5f294b)). Story format 21 (18 and later can be loaded), save format 10.
 

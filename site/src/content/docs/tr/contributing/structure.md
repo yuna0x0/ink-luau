@@ -34,4 +34,4 @@ sidebar:
 
 ## Kararlar
 
-`agent/decisions`; API, sayı türleri, düzenleyici ve Roblox katmanı gibi her büyük karar için numaralı bir kayıt içerir. Değişen bir karar için yeni bir kayıt eklenir.
+`agent/decisions` klasöründe her büyük karar için numaralı bir kayıt vardır, örneğin API, sayı türleri, düzenleyici ve Roblox katmanı için. Değişen bir karar için yeni bir kayıt eklenir.

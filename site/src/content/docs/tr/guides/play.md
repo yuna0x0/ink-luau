@@ -59,7 +59,7 @@ local story = ink.Story.new(json)
 story.state:LoadJson(saved)
 ```
 
-Kayıt; değişkenleri, ziyaret sayılarını, flow'ları ve mevcut seçenekleri içerir, hikâyenin kendisini içermez. Geçersiz bir kayıt hata verir ve durumu olduğu gibi bırakır.
+Kayıt, değişkenleri, ziyaret sayılarını, flow'ları ve mevcut seçenekleri içerir, hikâyenin kendisini içermez. Geçersiz bir kayıt hata verir ve durumu olduğu gibi bırakır.
 
 :::caution
 Yalnızca kendi depolama alanınızdan gelen kayıtları yükleyin. Bir kayıt, hikâyenin herhangi bir değişkenini ayarlayabilir.

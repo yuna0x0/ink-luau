@@ -11,7 +11,7 @@ return {
 	open = "열기",
 	save = "저장",
 	unsaved = "저장되지 않은 변경 사항",
-	saved = "저장됨 · {name}",
+	saved = "저장됨: {name}",
 	memory = "메모리에 있음",
 	setMain = "메인으로 설정",
 	main = "메인",
