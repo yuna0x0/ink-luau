@@ -85,10 +85,13 @@ local function compile(text: string, options: Options): Story.Story
 	return Story.fromContainer(root.container, ListDefinitions.new(program.lists))
 end
 
+-- A compiler for one ink source. It does nothing until `Compile` is called.
 function Compiler.new(source: string, options: Options?): Compiler
 	return setmetatable({ _source = source, _options = options or ({} :: Options) }, metatable)
 end
 
+-- Compiles the source and returns the story, ready to play. An error in the source
+-- is raised. With an `errorHandler` it is reported there and the result is nil.
 function methods.Compile(self: Compiler): Story.Story?
 	local handler = self._options.errorHandler
 	if not handler then

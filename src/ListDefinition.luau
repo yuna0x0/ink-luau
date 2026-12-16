@@ -8,10 +8,12 @@ local OrderedMap = require("./OrderedMap")
 export type InkListItem = {
 	read originName: string,
 	read itemName: string,
+	-- The name with its LIST: "LIST.item"
 	read fullName: string,
 	read value: number,
 }
 
+-- A LIST with its items by name
 export type ListDefinition = {
 	name: string,
 	items: OrderedMap.OrderedMap<string, InkListItem>,

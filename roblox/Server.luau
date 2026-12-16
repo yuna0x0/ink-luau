@@ -328,6 +328,7 @@ function methods.Stop(self: Server, player: Player)
 	end
 end
 
+-- Whether the player is in a conversation.
 function methods.IsTalking(self: Server, player: Player): boolean
 	local entry = self._entries[player]
 	return entry ~= nil and entry.talking

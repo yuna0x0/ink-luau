@@ -31,6 +31,7 @@ function Localisation.getTranslator(): Translator
 	return (LocalizationService :: any):GetTranslatorForPlayer(player)
 end
 
+-- The translation of a line or a choice, or its own text if there is none.
 function Localisation.translate(translator: Translator?, item: Item): string
 	local key = Tags.find(item.tags, "loc")
 	if not translator or not key then

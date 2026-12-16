@@ -51,6 +51,7 @@ export type InkList = {
 	Equals: (self: InkList, other: any) -> boolean,
 	SetInitialOriginNames: (self: InkList, names: { string }?) -> (),
 
+	-- The LISTs that the items are from
 	origins: { ListDefinition }?,
 	_items: OrderedMap.OrderedMap<string, InkListItem>,
 	_originNames: { string }?,
@@ -81,6 +82,7 @@ end
 
 local InkList = {}
 
+-- Whether a value is an ink list.
 function InkList.is(value: any): boolean
 	return type(value) == "table" and getmetatable(value) == metatable
 end
@@ -147,15 +149,18 @@ function InkList.fromItem(item: InkListItem?): InkList
 	return list
 end
 
+-- The number of items
 function getters.Count(self: InkList): number
 	return #self._items.keys
 end
 
+-- The item of a list that has only one. Otherwise the one added first
 function getters.singleItem(self: InkList): InkListItem?
 	local key = self._items.keys[1]
 	return if key then self._items.values[key] else nil
 end
 
+-- The item with the highest value
 function getters.maxItem(self: InkList): InkListItem?
 	local max: InkListItem? = getters.singleItem(self)
 	for _, key in self._items.keys do
@@ -167,6 +172,7 @@ function getters.maxItem(self: InkList): InkListItem?
 	return max
 end
 
+-- The item with the lowest value
 function getters.minItem(self: InkList): InkListItem?
 	local min: InkListItem? = getters.singleItem(self)
 	for _, key in self._items.keys do
@@ -200,6 +206,7 @@ function getters.orderedItems(self: InkList): { InkListItem }
 	return ordered
 end
 
+-- The items of its LISTs that are not in this list, like LIST_INVERT
 function getters.inverse(self: InkList): InkList
 	local list = empty()
 	for _, origin in self.origins or {} do
@@ -213,6 +220,7 @@ function getters.inverse(self: InkList): InkList
 	return list
 end
 
+-- All items of its LISTs, like LIST_ALL
 function getters.all(self: InkList): InkList
 	local list = empty()
 	for _, origin in self.origins or {} do
@@ -236,6 +244,7 @@ function getters.originNames(self: InkList): { string }?
 	return self._originNames
 end
 
+-- The LIST of the item with the highest value
 function getters.originOfMaxItem(self: InkList): ListDefinition?
 	local max = self.maxItem
 	for _, origin in self.origins or {} do
@@ -246,6 +255,7 @@ function getters.originOfMaxItem(self: InkList): ListDefinition?
 	return nil
 end
 
+-- Sets the LISTs of an empty list by name.
 function methods.SetInitialOriginNames(self: InkList, names: { string }?)
 	self._originNames = if names then table.clone(names) else nil
 end
@@ -298,14 +308,17 @@ function methods.AddItem(self: InkList, item: InkListItem | string, story: any?)
 	end
 end
 
+-- Removes an item, if the list has it.
 function methods.RemoveItem(self: InkList, item: InkListItem)
 	OrderedMap.remove(self._items, item.fullName)
 end
 
+-- Whether this list has an item.
 function methods.ContainsItem(self: InkList, item: InkListItem): boolean
 	return self._items.values[item.fullName] ~= nil
 end
 
+-- Whether this list has an item of this name, without the name of its LIST.
 function methods.ContainsItemNamed(self: InkList, itemName: string): boolean
 	for _, key in self._items.keys do
 		if self._items.values[key].itemName == itemName then
@@ -331,6 +344,7 @@ function methods.Contains(self: InkList, other: InkList | string): boolean
 	return true
 end
 
+-- Whether the lists have an item in common.
 function methods.HasIntersection(self: InkList, other: InkList): boolean
 	for _, key in self._items.keys do
 		if other._items.values[key] ~= nil then
@@ -340,6 +354,7 @@ function methods.HasIntersection(self: InkList, other: InkList): boolean
 	return false
 end
 
+-- A new list with the items of both.
 function methods.Union(self: InkList, other: InkList): InkList
 	local union = InkList.copy(self)
 	for _, key in other._items.keys do
@@ -348,6 +363,7 @@ function methods.Union(self: InkList, other: InkList): InkList
 	return union
 end
 
+-- A new list with the items that are in both.
 function methods.Intersect(self: InkList, other: InkList): InkList
 	local intersection = empty()
 	for _, key in self._items.keys do
@@ -358,6 +374,7 @@ function methods.Intersect(self: InkList, other: InkList): InkList
 	return intersection
 end
 
+-- A new list without the items of the other one.
 function methods.Without(self: InkList, other: InkList): InkList
 	local result = InkList.copy(self)
 	for _, key in other._items.keys do
@@ -370,6 +387,7 @@ local function bounds(list: InkList): (number, number)
 	return (list.minItem :: InkListItem).value, (list.maxItem :: InkListItem).value
 end
 
+-- Whether every item has a higher value than all items of the other list.
 function methods.GreaterThan(self: InkList, other: InkList): boolean
 	if #self._items.keys == 0 then
 		return false
@@ -381,6 +399,7 @@ function methods.GreaterThan(self: InkList, other: InkList): boolean
 	return min > otherMax
 end
 
+-- Whether the lowest and the highest value are at least those of the other list.
 function methods.GreaterThanOrEquals(self: InkList, other: InkList): boolean
 	if #self._items.keys == 0 then
 		return false
@@ -392,6 +411,7 @@ function methods.GreaterThanOrEquals(self: InkList, other: InkList): boolean
 	return min >= otherMin and max >= otherMax
 end
 
+-- Whether every item has a lower value than all items of the other list.
 function methods.LessThan(self: InkList, other: InkList): boolean
 	if #other._items.keys == 0 then
 		return false
@@ -403,6 +423,7 @@ function methods.LessThan(self: InkList, other: InkList): boolean
 	return max < otherMin
 end
 
+-- Whether the lowest and the highest value are at most those of the other list.
 function methods.LessThanOrEquals(self: InkList, other: InkList): boolean
 	if #other._items.keys == 0 then
 		return false
@@ -414,10 +435,12 @@ function methods.LessThanOrEquals(self: InkList, other: InkList): boolean
 	return max <= otherMax and min <= otherMin
 end
 
+-- A new list with the item of the highest value.
 function methods.MaxAsList(self: InkList): InkList
 	return InkList.fromItem(self.maxItem)
 end
 
+-- A new list with the item of the lowest value.
 function methods.MinAsList(self: InkList): InkList
 	return InkList.fromItem(self.minItem)
 end

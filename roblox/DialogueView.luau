@@ -15,7 +15,9 @@ local Session = require(script.Parent.core.Session)
 local Tags = require(script.Parent.core.Tags)
 
 export type Options = {
+	-- Usually the `PlayerGui`
 	parent: Instance,
+	-- The player made a choice. Send its `index` to the server.
 	onChoose: (index: number) -> (),
 	-- The last line was closed and there are no choices.
 	onClose: (() -> ())?,
@@ -382,6 +384,7 @@ local function completeLine(self: DialogueView)
 	end
 end
 
+-- Creates the interface, hidden until the first turn.
 function DialogueView.new(options: Options): DialogueView
 	local gui = make("ScreenGui", options.parent, {
 		DisplayOrder = 10,
@@ -576,6 +579,7 @@ function DialogueView.new(options: Options): DialogueView
 	return self
 end
 
+-- Shows the lines of a turn one after the other, then its choices.
 function methods.Show(self: DialogueView, turn: Session.Turn)
 	for _, child in self._choices:GetChildren() do
 		if child:IsA("GuiButton") then
@@ -623,6 +627,7 @@ function methods.Next(self: DialogueView)
 	end
 end
 
+-- Makes a choice, as a click on it does.
 function methods.Choose(self: DialogueView, index: number)
 	local turn = self._turn
 	if turn and self._choosing and turn.choices[index] then
@@ -634,6 +639,7 @@ function methods.Choose(self: DialogueView, index: number)
 	end
 end
 
+-- Closes the dialogue box.
 function methods.Hide(self: DialogueView)
 	self._turn = nil
 	self._typed = nil
@@ -654,6 +660,7 @@ function methods.Hide(self: DialogueView)
 	end
 end
 
+-- Removes the interface and its connections.
 function methods.Destroy(self: DialogueView)
 	for _, connection in self._connections do
 		connection:Disconnect()

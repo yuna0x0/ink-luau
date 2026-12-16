@@ -4,8 +4,11 @@
 -- the next choices or the end of the content. The work is spread over several
 -- calls of `step`, so a long or endless turn does not hold up the game.
 
+-- A line of text with its tags
 export type Line = { text: string, tags: { string } }
+-- A choice. `index` is the value to send back.
 export type Choice = { index: number, text: string, tags: { string } }
+-- The lines up to the next choices, and these choices
 export type Turn = { id: number, lines: { Line }, choices: { Choice } }
 export type Saved = { state: string, lines: { Line } }
 export type Event = "turn" | "stopped" | "failed"

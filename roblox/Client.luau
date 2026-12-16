@@ -55,6 +55,7 @@ function methods.Choose(self: Client, index: number)
 	end
 end
 
+-- Stops listening to the server.
 function methods.Disconnect(self: Client)
 	self._connection:Disconnect()
 end

@@ -6,11 +6,18 @@ local Source = {}
 
 export type Location = { file: string?, line: number }
 export type Line = { file: string?, line: number, text: string }
+-- "Author" is for the TODO notes in a story.
 export type Severity = "Error" | "Warning" | "Author"
 export type Options = {
+	-- The name of the main file in messages
 	sourceFilename: string?,
+	-- Record visits to all knots, stitches, choices and gathers, also when the
+	-- story never asks for them
 	countAllVisits: boolean?,
+	-- Gets the errors, warnings and TODO notes
 	errorHandler: ((message: string, severity: Severity) -> ())?,
+	-- Finds and reads the files of INCLUDE. `ResolveInkFilename` returns a path
+	-- or key, and `LoadInkFileContents` the ink source for it.
 	fileHandler: {
 		ResolveInkFilename: (self: any, name: string) -> string,
 		LoadInkFileContents: (self: any, filename: string) -> string,

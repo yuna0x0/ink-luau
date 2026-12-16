@@ -33,10 +33,13 @@ export type Choice = {
 	-- The position of the choice in `story.currentChoices`, for
 	-- `story:ChooseChoiceIndex`.
 	index: number,
+	-- The tags written in the choice, nil when there are none.
 	tags: { string }?,
 	-- Where in the story the choice was written.
 	sourcePath: string,
+	-- Always false for the choices in `story.currentChoices`.
 	isInvisibleDefault: boolean,
+	-- The content that follows the choice.
 	targetPath: Path.Path,
 	threadAtGeneration: CallStack.Thread?,
 	originalThreadIndex: number,
@@ -71,12 +74,19 @@ export type StoryState = {
 	VisitCountAtPathString: (self: StoryState, path: string) -> number,
 	ForceEnd: (self: StoryState) -> (),
 
+	-- `LoadJson` has loaded a state.
 	onDidLoadState: (() -> ())?,
+	-- Starts at -1, and goes up with each choice and each `ChoosePathString`.
 	currentTurnIndex: number,
+	-- The seed of RANDOM and shuffles. Set it for repeatable results.
 	storySeed: number,
+	-- The last random number, which is part of the next one
 	previousRandom: number,
+	-- Whether the content ended with `-> DONE` or `-> END`
 	didSafeExit: boolean,
+	-- See `Story.currentErrors`.
 	currentErrors: { string }?,
+	-- See `Story.currentWarnings`.
 	currentWarnings: { string }?,
 	evaluationStack: { Object },
 	divertedPointer: Pointer,
@@ -275,6 +285,9 @@ end
 
 -- Visit counts -------------------------------------------------------------
 
+-- How often a knot or stitch was visited, by its path ("knot.stitch"). The
+-- compiler records this only for places that the story asks for, unless
+-- `countAllVisits` is set.
 function methods.VisitCountAtPathString(self: StoryState, pathString: string): number
 	local patch = self._patch
 	if patch then
@@ -353,6 +366,7 @@ function StoryState.cleanWhitespace(text: string): string
 	return string.match(text, "^ ?(.-) ?$") :: string
 end
 
+-- See `Story.currentText`.
 function getters.currentText(self: StoryState): string
 	local cached = self._text
 	if cached then
@@ -378,6 +392,7 @@ function getters.currentText(self: StoryState): string
 	return text
 end
 
+-- See `Story.currentTags`.
 function getters.currentTags(self: StoryState): { string }
 	local cached = self._tags
 	if cached then
@@ -842,10 +857,12 @@ function StoryState.removeFlow(self: StoryState, flowName: string)
 	end
 end
 
+-- See `Story.currentFlowName`.
 function getters.currentFlowName(self: StoryState): string
 	return self._currentFlow.name
 end
 
+-- See `Story.currentFlowIsDefaultFlow`.
 function getters.currentFlowIsDefaultFlow(self: StoryState): boolean
 	return self._currentFlow.name == DEFAULT_FLOW_NAME
 end
@@ -865,16 +882,18 @@ end
 
 -- Other properties ---------------------------------------------------------
 
+-- How many tunnels and functions the story is in, counting its main content
 function getters.callstackDepth(self: StoryState): number
 	return #CallStack.elements(self._currentFlow.callStack)
 end
 
+-- The position in the story, or nil when there is no more content
 function getters.currentPathString(self: StoryState): string?
 	local path = Objects.pointerPath(StoryState.currentPointer(self))
 	return if path then path.componentsString else nil
 end
 
--- Where the story was before it ended.
+-- The position before the current one. After the end of the story, where it ended
 function getters.previousPathString(self: StoryState): string?
 	local path = Objects.pointerPath(StoryState.previousPointer(self))
 	return if path then path.componentsString else nil

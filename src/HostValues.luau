@@ -19,10 +19,12 @@ export type TypedNumber = { read inkType: "Int" | "Float", read value: number }
 
 local HostValues = {}
 
+-- Makes a number an ink float, also a whole one.
 function HostValues.float(value: number): TypedNumber
 	return table.freeze({ inkType = "Float" :: "Float", value = Numbers.toFloat(value) })
 end
 
+-- Makes a number an ink integer. The part after the point is dropped.
 function HostValues.int(value: number): TypedNumber
 	return table.freeze({ inkType = "Int" :: "Int", value = Numbers.floatToInt(value) })
 end

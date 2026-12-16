@@ -59,20 +59,32 @@ export type Story = {
 	read mainContentContainer: Container,
 
 	-- Event handlers, to be set by the game
+
+	-- Gets the errors and warnings of the story. Without it, `Continue` raises
+	-- an error for them.
 	onError: ErrorHandler?,
+	-- A line is complete, or `ContinueAsync` reached the end of one.
 	onDidContinue: (() -> ())?,
+	-- `ChooseChoiceIndex` is about to make a choice.
 	onMakeChoice: ((choice: Choice) -> ())?,
+	-- `EvaluateFunction` is about to call a function of the story.
 	onEvaluateFunction: ((functionName: string, arguments: { any }) -> ())?,
+	-- `EvaluateFunction` is done, with the printed text and the return value.
 	onCompleteEvaluateFunction: ((
 		functionName: string,
 		arguments: { any },
 		textOutput: string,
 		result: any
 	) -> ())?,
+	-- `ChoosePathString` is about to move the story.
 	onChoosePathString: ((path: string, arguments: { any }) -> ())?,
 
+	-- Whether an EXTERNAL function that is not bound uses the ink function of
+	-- the same name. Default: false.
 	allowExternalFunctionFallbacks: boolean,
+	-- The progress of the player, to save and load it
 	state: StoryState,
+	-- The LISTs declared in the story
 	listDefinitions: ListDefinitions.ListDefinitions,
 
 	Continue: (self: Story) -> string,
@@ -210,6 +222,7 @@ function Story.fromContainer(container: Container, lists: ListDefinitions.ListDe
 	return story
 end
 
+-- A story from the JSON of the ink compiler, of this one or the official one.
 function Story.new(json: string): Story
 	local root = SimpleJson.parseObject(json).values
 
@@ -254,10 +267,12 @@ end
 
 -- Properties ---------------------------------------------------------------
 
+-- The root of the compiled story, for tools that inspect it
 function getters.mainContentContainer(self: Story): Container
 	return self._mainContentContainer
 end
 
+-- Whether there is another line to get with `Continue`
 function getters.canContinue(self: Story): boolean
 	return StoryState.canContinue(self.state)
 end
@@ -268,6 +283,7 @@ function getters.currentText(self: Story): string
 	return self.state.currentText
 end
 
+-- The tags of the line from the last `Continue`, without the `#`
 function getters.currentTags(self: Story): { string }
 	assertNotInAsync(self, "call currentTags since it's a work in progress")
 	return self.state.currentTags
@@ -287,30 +303,37 @@ function getters.currentChoices(self: Story): { Choice }
 	return choices
 end
 
+-- Errors that were not given to `onError`
 function getters.currentErrors(self: Story): { string }?
 	return self.state.currentErrors
 end
 
+-- Warnings that were not given to `onError`
 function getters.currentWarnings(self: Story): { string }?
 	return self.state.currentWarnings
 end
 
+-- Whether `currentErrors` has any
 function getters.hasError(self: Story): boolean
 	return StoryState.hasError(self.state)
 end
 
+-- Whether `currentWarnings` has any
 function getters.hasWarning(self: Story): boolean
 	return StoryState.hasWarning(self.state)
 end
 
+-- The name of the current flow, `DEFAULT_FLOW` at first
 function getters.currentFlowName(self: Story): string
 	return self.state.currentFlowName
 end
 
+-- Whether the story is in the flow that it started with
 function getters.currentFlowIsDefaultFlow(self: Story): boolean
 	return self.state.currentFlowIsDefaultFlow
 end
 
+-- The names of the flows in use, without the default flow
 function getters.aliveFlowNames(self: Story): { string }
 	return self.state.aliveFlowNames
 end
@@ -1438,6 +1461,7 @@ end
 
 -- Functions ----------------------------------------------------------------
 
+-- Whether the story has a function, or a knot, of this name.
 function methods.HasFunction(self: Story, functionName: string): boolean
 	return knotWithName(self, functionName) ~= nil
 end
@@ -1493,6 +1517,8 @@ function methods.BindExternalFunction(
 	self._externals[functionName] = { call = call, lookaheadSafe = lookaheadSafe == true }
 end
 
+-- Removes the Luau function of an EXTERNAL declaration. Raises an error if none
+-- is bound.
 function methods.UnbindExternalFunction(self: Story, functionName: string)
 	assertNotInAsync(self, "unbind an external a function")
 	if self._externals[functionName] == nil then
@@ -1560,6 +1586,7 @@ function methods.ObserveVariable(self: Story, variableName: string, observer: Va
 	self._variableObservers[variableName] = observers
 end
 
+-- Calls one function for changes of several global variables.
 function methods.ObserveVariables(
 	self: Story,
 	variableNames: { string },
@@ -1570,8 +1597,8 @@ function methods.ObserveVariables(
 	end
 end
 
--- Without a variable name, the observer is removed from all variables. Without
--- an observer, all observers of the variable are removed.
+-- Stops calling an observer. Without a variable name, it is removed from all
+-- variables. Without an observer, all observers of the variable are removed.
 function methods.RemoveVariableObserver(
 	self: Story,
 	observer: VariableObserver?,
@@ -1641,8 +1668,9 @@ end
 
 -- Flows --------------------------------------------------------------------
 
--- Flows are separate positions in the same story, with their own output and
--- choices, that share its variables. A flow is created when it is first used.
+-- Goes to another flow. Flows are separate positions in the same story, with
+-- their own output and choices, that share its variables. A flow is created when
+-- it is first used.
 function methods.SwitchFlow(self: Story, flowName: string)
 	assertNotInAsync(self, "switch flow")
 	if self._asyncSaving then
@@ -1651,10 +1679,13 @@ function methods.SwitchFlow(self: Story, flowName: string)
 	StoryState.switchFlow(self.state, flowName)
 end
 
+-- Goes back to the flow that the story started with.
 function methods.SwitchToDefaultFlow(self: Story)
 	StoryState.switchToDefaultFlow(self.state)
 end
 
+-- Removes a flow with its position and choices. If it is the current one, the
+-- story goes back to the default flow, which cannot be removed.
 function methods.RemoveFlow(self: Story, flowName: string)
 	StoryState.removeFlow(self.state, flowName)
 end
@@ -1677,6 +1708,7 @@ function methods.CopyStateForBackgroundThreadSave(self: Story): StoryState
 	return stateToSave
 end
 
+-- Ends a save that `CopyStateForBackgroundThreadSave` started.
 function methods.BackgroundSaveComplete(self: Story)
 	-- When there is a snapshot, the changes are applied once it is dealt with.
 	if self._stateSnapshotAtLastNewline == nil then
