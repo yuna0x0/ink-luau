@@ -2,6 +2,8 @@
 
 local harness = require("./harness")
 local Editor = require("../plugin/core/Editor")
+local Logo = require("../plugin/core/Logo")
+local Palette = require("../plugin/core/Palette")
 local Project = require("../plugin/core/Project")
 local Preview = require("../plugin/core/Preview")
 
@@ -22,6 +24,58 @@ return function(ink: any, t: harness.Harness)
 		local edited = Editor.scan("== west\n* <b>&\n~ temp x = {t}", doc)
 		t.equal(edited.rows[2], doc.rows[2])
 		t.equal(edited.rows[3] ~= doc.rows[3], true)
+	end)
+	t.test("editor: syntax roles become theme colors", function()
+		local row = Editor.scan('= pier # color="knot"').rows[1]
+		local text = Editor.color(row.rich, { knot = "112233" })
+		t.equal(text, '<font color="#112233">= pier # color=&quot;knot&quot;</font>')
+	end)
+	t.test("theme: text is readable on the editor surfaces", function()
+		local function luminance(hex: string): number
+			local sum = 0
+			for i, weight in { 0.2126, 0.7152, 0.0722 } do
+				local v = (tonumber(string.sub(hex, i * 2 - 1, i * 2), 16) :: number) / 255
+				sum += weight * (if v <= 0.04045 then v / 12.92 else ((v + 0.055) / 1.055) ^ 2.4)
+			end
+			return sum
+		end
+		-- ScriptBackground, ScriptEditorCurrentLine and MainBackground in Studio 0.751.
+		local surfaces = {
+			{ Palette.dark, { "202227", "353741", "191A1F" } },
+			{ Palette.light, { "FFFFFF", "EEEFF1" } },
+		}
+		for _, entry in surfaces do
+			local palette: any, backgrounds: any = entry[1], entry[2]
+			local colors = table.clone(palette.syntax)
+			for _, name in { "muted", "dim", "success", "warning", "error" } do
+				colors[name] = palette[name]
+			end
+			for name, color in colors do
+				for _, background in backgrounds do
+					local a, b = luminance(color), luminance(background)
+					local ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+					if ratio < 4.5 then
+						error(`{name} {color} on {background}: {ratio}`)
+					end
+				end
+			end
+		end
+	end)
+	t.test("theme: logo pixels use the given colors", function()
+		local size = Logo.size
+		local pixels = Logo.pixels({ 242, 242, 242 }, { 51, 51, 51 })
+		t.equal(buffer.len(pixels), size * size * 4)
+		local function at(x: number, y: number): string
+			local offset = (y * size + x) * 4
+			local parts = {}
+			for i = 0, 3 do
+				table.insert(parts, buffer.readu8(pixels, offset + i))
+			end
+			return table.concat(parts, ",")
+		end
+		t.equal(at(0, 0), "242,242,242,0")
+		t.equal(at(32, 20), "242,242,242,255")
+		t.equal(at(54, 18), "51,51,51,255")
 	end)
 	t.test("editor: block comment edits propagate", function()
 		local doc = Editor.scan("/* note\nVAR hidden = 1\n*/\n= pier")

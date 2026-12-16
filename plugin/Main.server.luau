@@ -4,8 +4,16 @@ if not game:GetService("RunService"):IsEdit() then
 	return
 end
 
+local Theme = require(script.Parent.Theme)
+
+-- Uploaded copies of the square logo without its background. The ribbon does
+-- not draw an EditableImage (Studio 0.751), so it cannot use Logo.luau.
+local function icon(): string
+	return if Theme.dark then "rbxassetid://120091394388067" else "rbxassetid://109737400525900"
+end
+
 local toolbar = plugin:CreateToolbar("ink")
-local button = toolbar:CreateButton("InkEditor", "Open the ink story editor", "", "ink")
+local button = toolbar:CreateButton("InkEditor", "Open the ink story editor", icon(), "ink")
 button.ClickableWhenViewportHidden = true
 local widget = plugin:CreateDockWidgetPluginGuiAsync(
 	"InkStoryEditor",
@@ -23,7 +31,11 @@ local function sync()
 end
 widget:GetPropertyChangedSignal("Enabled"):Connect(sync)
 sync()
+local theme = Theme.changed(function()
+	button.Icon = icon()
+end)
 plugin.Unloading:Connect(function()
+	theme:Disconnect()
 	dispose()
 	widget:Destroy()
 end)

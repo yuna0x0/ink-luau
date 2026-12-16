@@ -2,14 +2,13 @@
 
 local Preview = require(script.Parent.core.Preview)
 local UI = require(script.Parent.UI)
-local c = UI.color
 local px = UDim2.fromOffset
 
 return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
-	local bar = UI.frame(parent, "Tabs", px(0, 0), UDim2.new(1, 0, 0, 40), c.panel)
+	local bar = UI.frame(parent, "Tabs", px(0, 0), UDim2.new(1, 0, 0, 40), "panel")
 	local play = UI.button(bar, "Play", "Play", px(8, 4), px(48, 32), "flat")
 	local state = UI.button(bar, "State", "State", px(60, 4), px(56, 32), "flat")
-	local active = UI.frame(bar, "Selected", px(12, 38), px(40, 2), c.active)
+	local active = UI.frame(bar, "Selected", px(12, 38), px(40, 2), "accent")
 	local back = UI.button(bar, "Back", "Back", UDim2.new(1, -132, 0, 5), px(55, 30))
 	local restart = UI.button(bar, "Restart", "Restart", UDim2.new(1, -72, 0, 5), px(65, 30))
 	local scroll = UI.scroll(parent, "Transcript", px(0, 41), UDim2.new(1, 0, 1, -41))
@@ -36,7 +35,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 		control.LayoutOrder = order
 		control.AutomaticSize = Enum.AutomaticSize.Y
 	end
-	local function paragraph(text: string, color: Color3, size: number, font: Enum.Font?)
+	local function paragraph(text: string, color: string, size: number, font: Enum.Font?)
 		local label =
 			UI.text(scroll, "Line", text, px(0, 0), UDim2.fromScale(1, 0), color, font, size)
 		label.TextTruncate = Enum.TextTruncate.None
@@ -47,20 +46,20 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 	local function inspect(current: Preview.Session)
 		for i, field in Preview.inspect(current) do
 			if i == 1 then
-				paragraph("STORY", c.dim, 12, Enum.Font.GothamBold)
+				paragraph("STORY", "dim", 12, Enum.Font.GothamBold)
 			elseif i == 5 then
-				paragraph("VARIABLES", c.dim, 12, Enum.Font.GothamBold)
+				paragraph("VARIABLES", "dim", 12, Enum.Font.GothamBold)
 			end
-			local row = UI.frame(scroll, "Field", px(0, 0), UDim2.new(1, 0, 0, 24), c.panel)
+			local row = UI.frame(scroll, "Field", px(0, 0), UDim2.new(1, 0, 0, 24), "panel")
 			row.BackgroundTransparency = 1
-			local name = UI.text(row, "Key", field[1], px(0, 0), UDim2.new(0.45, 0, 0, 22), c.muted)
+			local name = UI.text(row, "Key", field[1], px(0, 0), UDim2.new(0.45, 0, 0, 22), "muted")
 			local value = UI.text(
 				row,
 				"Value",
 				field[2],
 				UDim2.fromScale(0.45, 0),
 				UDim2.new(0.55, 0, 0, 22),
-				c.success,
+				"success",
 				Enum.Font.Code,
 				16
 			)
@@ -76,17 +75,17 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 		UI.clear(scroll)
 		order = 0
 		active.Position = px(if inspecting then 68 else 12, 38)
-		play.TextColor3 = if inspecting then c.muted else c.active
-		state.TextColor3 = if inspecting then c.active else c.muted
+		UI.paint(play, "TextColor3", if inspecting then "muted" else "accent")
+		UI.paint(state, "TextColor3", if inspecting then "accent" else "muted")
 		local current = session
 		back.Visible = current ~= nil and #current.path > 0
 		restart.Visible = current ~= nil
 		if not current then
-			paragraph(empty, c.muted, 15)
+			paragraph(empty, "muted", 15)
 			return
 		end
 		if current.busy then
-			paragraph("Playing…", c.muted, 15)
+			paragraph("Playing…", "muted", 15)
 			return
 		end
 		if inspecting and not current.failure then
@@ -97,23 +96,23 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 					local choice = string.sub(line.text, 1, #"›") == "›"
 					paragraph(
 						line.text,
-						if choice then c.active else c.text,
+						if choice then "accent" else "text",
 						if choice then 15 else 18
 					)
 				end
 				if #line.tags > 0 then
-					paragraph("# " .. table.concat(line.tags, "   # "), c.muted, 14, Enum.Font.Code)
+					paragraph("# " .. table.concat(line.tags, "   # "), "muted", 14, Enum.Font.Code)
 				end
 			end
 			for _, warning in current.warnings do
-				paragraph(warning, c.active, 14)
+				paragraph(warning, "warning", 14)
 			end
 			if current.failure then
-				paragraph(current.failure, c.error, 14)
+				paragraph(current.failure, "error", 14)
 			else
 				local choices = current.story.currentChoices
 				if #choices > 0 then
-					paragraph("CHOICES", c.dim, 12, Enum.Font.GothamBold)
+					paragraph("CHOICES", "dim", 12, Enum.Font.GothamBold)
 					for _, choice in choices do
 						local button = UI.button(
 							scroll,
@@ -140,7 +139,7 @@ return function(parent: Frame, onReplay: ({ Preview.Step }) -> ())
 						end)
 					end
 				else
-					paragraph("End of story", c.muted, 14)
+					paragraph("End of story", "muted", 14)
 				end
 			end
 		end

@@ -10,6 +10,20 @@ The editor overlays a multiline text box with escaped rich text and line markers
 
 After 280 ms without a change the compiler checks the whole project. It supplies file and line diagnostics. An edit invalidates pending work and the previous compiled output. Save compiles immediately if necessary.
 
+## Theme and logo
+
+- Surfaces, controls and the accent use `settings().Studio.Theme:GetColor()`. `plugin/Theme.luau` maps role names to Studio colors. `plugin/core/Palette.luau` supplies the remaining text and syntax colors for light and dark. The tests require a contrast of 4.5:1 for these against the editor, current line and panel colors of Studio 0.751.
+- Each object stores its role names as attributes. `ThemeChanged` recolors the existing objects, so the draft, caret, open file and preview stay as they are. Highlighted rows store syntax roles and take their colors when painted.
+- The theme counts as dark when `MainBackground` is dark. The logo for dark backgrounds is used then.
+- `plugin/core/LogoData.luau` holds the square mark without its background as 64×64 pixels. `node tools/logo.mjs` generates it from `assets/branding` with rsvg-convert and ImageMagick. The header draws it through an `EditableImage` and shows the text "ink" if that fails.
+- The ribbon does not draw an `EditableImage`. `IconContent` accepts it and reads back `Object`, but the default icon stays. Tested with 32 and 64 pixel images, set at once and after 8 seconds, next to a `rbxasset://` icon that was drawn. The button uses uploaded images instead. With the owner's approval `ink-luau-icon-dark.svg` and `ink-luau-icon-light.svg` were uploaded to their Roblox account as 128 pixel PNGs:
+
+  | Theme | Decal | Image, used by `Main.server.luau` |
+  | --- | --- | --- |
+  | Dark | 134474471668907 | 120091394388067 |
+  | Light | 112081984464462 | 109737400525900 |
+- Do not set `Studio.Theme` from a plugin script. In Studio 0.751 on macOS this ended the process with `UIContext::requireUIContext not on UI thread`.
+
 ## Project format
 
 - Import reads only the selected files. Open accepts a saved project or selected source `StringValue` instances. Include paths resolve by filename within that selection. Reject duplicates and invalid UTF-8. Normalize newlines and remove a leading UTF-8 BOM.

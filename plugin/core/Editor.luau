@@ -11,16 +11,6 @@ export type Document = { rows: { Row }, longest: number, offsets: { number } }
 export type Completion = { start: number, stop: number, items: { Symbol } }
 
 local word = "[%w_\128-\255]"
-local colors = {
-	comment = "#8592A7",
-	knot = "#77DDCA",
-	choice = "#F6BC75",
-	tag = "#A6B5FB",
-	keyword = "#D1A6FC",
-	variable = "#88C7FF",
-	divert = "#77DDCA",
-	string = "#EDC58C",
-}
 local escapes =
 	{ ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }
 local function escape(text: string): string
@@ -40,9 +30,9 @@ local function lex(line: string, block: boolean): Row
 	local result: Row = { text = line, rich = "", block = block, nextBlock = false }
 	local rich: { string } = {}
 	local pos = 1
-	local function span(last: number, color: string?)
+	local function span(last: number, role: string?)
 		local text = escape(string.sub(line, pos, last))
-		table.insert(rich, if color then `<font color="{color}">{text}</font>` else text)
+		table.insert(rich, if role then `<font color="{role}">{text}</font>` else text)
 		pos = last + 1
 	end
 	local first = string.find(line, "%S")
@@ -55,9 +45,9 @@ local function lex(line: string, block: boolean): Row
 		if block or pair == "/*" then
 			local close = string.find(line, "*/", if block then pos else pos + 2, true)
 			block = close == nil
-			span(if close then close + 1 else #line, colors.comment)
+			span(if close then close + 1 else #line, "comment")
 		elseif pair == "//" then
-			span(#line, colors.comment)
+			span(#line, "comment")
 		elseif ch == "\\" then
 			span(pos + 1)
 		elseif pos == first and ch == "=" then
@@ -74,31 +64,31 @@ local function lex(line: string, block: boolean): Row
 				}
 			end
 			local comment = string.find(line, "/[/*]", pos)
-			span(if comment then comment - 1 else #line, colors.knot)
+			span(if comment then comment - 1 else #line, "knot")
 		elseif pair == "->" or pair == "<-" or pair == "<>" then
 			local _, last = string.find(line, "^..%s*" .. word .. "*", pos)
-			span(last or pos + 1, colors.divert)
+			span(last or pos + 1, "divert")
 		elseif pos == first and string.find(ch, "[+*%-]") then
 			local _, last, identifier = string.find(line, "^[+*%-%s]+%((" .. word .. "+)%)", pos)
 			if identifier then
 				result.symbol = { name = identifier, kind = "Label" }
 			end
-			span(last or pos, colors.choice)
+			span(last or pos, "choice")
 		elseif pos == first and ch == "~" then
 			logic = true
 			local temp = string.match(line, "^~%s*temp%s+(" .. word .. "+)", pos)
 			if temp then
 				result.symbol = { name = temp, kind = "Temporary" }
 			end
-			span(pos, colors.keyword)
+			span(pos, "keyword")
 		elseif ch == "#" then
 			tag = true
-			span(pos, colors.tag)
+			span(pos, "tag")
 		elseif ch == "{" or ch == "}" then
 			depth = math.max(0, depth + (if ch == "{" then 1 else -1))
-			span(pos, colors.keyword)
+			span(pos, "keyword")
 		elseif (logic or depth > 0) and ch == '"' then
-			span(string.find(line, '"', pos + 1, true) or #line, colors.string)
+			span(string.find(line, '"', pos + 1, true) or #line, "string")
 		elseif string.find(ch, word) then
 			local token = string.match(line, "^" .. word .. "+", pos) :: string
 			local kind = keywords[token]
@@ -108,20 +98,30 @@ local function lex(line: string, block: boolean): Row
 					result.symbol = { name = id, kind = kind }
 				end
 				logic = true
-				span(pos + #token - 1, colors.keyword)
+				span(pos + #token - 1, "keyword")
 			else
 				span(
 					pos + #token - 1,
-					if depth > 0 or logic then colors.variable elseif tag then colors.tag else nil
+					if depth > 0 or logic then "variable" elseif tag then "tag" else nil
 				)
 			end
 		else
-			span(pos, if tag then colors.tag else nil)
+			span(pos, if tag then "tag" else nil)
 		end
 	end
 	result.rich = table.concat(rich)
 	result.nextBlock = block
 	return result
+end
+
+-- Rows name syntax roles instead of colors, so a theme change needs no rescan.
+-- Quotes in the source are escaped, so the pattern only matches markup.
+function Editor.color(rich: string, syntax: { [string]: string }): string
+	return (
+		string.gsub(rich, 'color="(%l+)"', function(role)
+			return `color="#{syntax[role]}"`
+		end)
+	)
 end
 
 function Editor.scan(text: string, previous: Document?): Document

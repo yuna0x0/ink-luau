@@ -1,26 +1,25 @@
 --!strict
 
+local Theme = require(script.Parent.Theme)
+
 local UI = {}
-local function rgb(hex: string): Color3
-	return Color3.fromHex(hex)
+
+-- Colors are passed as Theme role names. The role is kept as an attribute on
+-- the object, so that a theme change can recolor everything in place.
+function UI.paint(object: Instance, property: string, role: string)
+	if object:GetAttribute(property) ~= role then
+		object:SetAttribute(property, role);
+		(object :: any)[property] = Theme.color(role)
+	end
 end
-UI.color = {
-	canvas = rgb("181B22"),
-	panel = rgb("20242D"),
-	strip = rgb("252A35"),
-	line = rgb("343A48"),
-	text = rgb("ECEDF2"),
-	muted = rgb("A4AFC3"),
-	dim = rgb("79869C"),
-	active = rgb("FFB78F"),
-	ink = rgb("352018"),
-	success = rgb("77DDCA"),
-	error = rgb("FF989C"),
-	problem = rgb("472933"),
-	selected = rgb("343B49"),
-	action = rgb("42322E"),
-}
-local c = UI.color
+
+function UI.recolor(root: Instance)
+	for _, object in root:GetDescendants() do
+		for property, role in object:GetAttributes() do
+			(object :: any)[property] = Theme.color(role :: any)
+		end
+	end
+end
 
 function UI.make(kind: string, parent: Instance, props: { [string]: any }): any
 	local object: any = Instance.new(kind)
@@ -29,13 +28,17 @@ function UI.make(kind: string, parent: Instance, props: { [string]: any }): any
 		object.BorderSizePixel = 0
 	end
 	for k, v in props do
-		object[k] = v
+		if type(v) == "string" and string.find(k, "Color") then
+			UI.paint(object, k, v)
+		else
+			object[k] = v
+		end
 	end
 	object.Parent = parent
 	return object
 end
 
-function UI.frame(parent: Instance, name: string, pos: UDim2, size: UDim2, color: Color3): Frame
+function UI.frame(parent: Instance, name: string, pos: UDim2, size: UDim2, color: string): Frame
 	return UI.make("Frame", parent, {
 		Name = name,
 		Position = pos,
@@ -51,7 +54,7 @@ function UI.text(
 	caption: string,
 	pos: UDim2,
 	size: UDim2,
-	color: Color3?,
+	color: string?,
 	font: Enum.Font?,
 	height: number?
 ): TextLabel
@@ -60,7 +63,7 @@ function UI.text(
 		Text = caption,
 		Position = pos,
 		Size = size,
-		TextColor3 = color or c.text,
+		TextColor3 = color or "text",
 		TextSize = height or 14,
 		Font = font or Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -78,7 +81,7 @@ function UI.button(
 ): TextButton
 	local primary = style == "primary"
 	local choice = style == "choice"
-	local normal = if primary then c.active elseif choice then c.action else c.strip
+	local normal = if primary then "primary" else "button"
 	local button = UI.make("TextButton", parent, {
 		Name = name,
 		Text = caption,
@@ -90,16 +93,16 @@ function UI.button(
 		TextWrapped = choice,
 		BackgroundColor3 = normal,
 		BackgroundTransparency = if style == "flat" then 1 else 0,
-		TextColor3 = if primary then c.ink elseif choice then c.active else c.text,
+		TextColor3 = if primary then "primaryText" elseif choice then "accent" else "text",
 	})
 	UI.make("UICorner", button, { CornerRadius = UDim.new(0, 5) })
 	button.MouseEnter:Connect(function()
 		button.BackgroundTransparency = 0
-		button.BackgroundColor3 = normal:Lerp(Color3.new(1, 1, 1), 0.09)
+		UI.paint(button, "BackgroundColor3", normal .. "Hover")
 	end)
 	button.MouseLeave:Connect(function()
 		button.BackgroundTransparency = if style == "flat" then 1 else 0
-		button.BackgroundColor3 = normal
+		UI.paint(button, "BackgroundColor3", normal)
 	end)
 	return button
 end
@@ -111,7 +114,7 @@ function UI.scroll(parent: Instance, name: string, pos: UDim2, size: UDim2): Scr
 		Size = size,
 		CanvasSize = UDim2.fromOffset(0, 0),
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = c.dim,
+		ScrollBarImageColor3 = "dim",
 		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
 	})
 end

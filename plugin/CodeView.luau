@@ -2,8 +2,8 @@
 
 local TextService = game:GetService("TextService")
 local Editor = require(script.Parent.core.Editor)
+local Theme = require(script.Parent.Theme)
 local UI = require(script.Parent.UI)
-local c = UI.color
 local px = UDim2.fromOffset
 local font = Enum.Font.Code
 local size = 17
@@ -18,7 +18,7 @@ local pad = 12
 
 return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 	local scroll = UI.scroll(parent, "Editor", px(0, 0), UDim2.fromScale(1, 1))
-	local backdrop = UI.frame(scroll, "CurrentLine", px(0, 0), px(0, lineHeight), c.strip)
+	local backdrop = UI.frame(scroll, "CurrentLine", px(0, 0), px(0, lineHeight), "currentLine")
 	local overlay = UI.make("Frame", scroll, { Name = "Highlight", Size = UDim2.fromScale(1, 1) })
 	local box: TextBox = UI.make("TextBox", scroll, {
 		Name = "Source",
@@ -30,18 +30,18 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTransparency = 1,
-		TextColor3 = c.text,
+		TextColor3 = "text",
 		Position = px(gutter, pad),
 		ZIndex = 3,
 	})
-	local caret = UI.frame(scroll, "Cursor", px(0, 0), px(2, lineHeight), c.text)
+	local caret = UI.frame(scroll, "Cursor", px(0, 0), px(2, lineHeight), "text")
 	caret.ZIndex = 4
 	caret.Visible = false
-	local menu = UI.frame(parent, "Completions", px(0, 0), px(200, 0), c.strip)
+	local menu = UI.frame(parent, "Completions", px(0, 0), px(200, 0), "panel")
 	menu.ZIndex = 8
 	menu.Visible = false
 	UI.make("UICorner", menu, { CornerRadius = UDim.new(0, 5) })
-	UI.make("UIStroke", menu, { Color = c.line })
+	UI.make("UIStroke", menu, { Color = "line" })
 	local doc = Editor.scan("")
 	local symbols: { Editor.Symbol } = {}
 	local diagnostics: { [number]: string } = {}
@@ -65,7 +65,7 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 						"",
 						px(0, 0),
 						px(gutter - 15, lineHeight),
-						c.dim,
+						"dim",
 						font,
 						14
 					)
@@ -76,31 +76,31 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 						"",
 						px(0, 0),
 						px(0, lineHeight),
-						c.text,
+						"text",
 						font,
 						size
 					)
 					text.RichText = true
 					text.TextTruncate = Enum.TextTruncate.None
 					local mark =
-						UI.frame(overlay, "Diagnostic", px(0, 0), px(3, lineHeight), c.error)
+						UI.frame(overlay, "Diagnostic", px(0, 0), px(3, lineHeight), "error")
 					view = { number = number, text = text, mark = mark }
 					rows[i] = view
 				end
 				local y = pad + (index - 1) * lineHeight
 				local severity = diagnostics[index]
-				local tint = if severity == "Error" then c.error else c.active
+				local tint = if severity == "Error" then "error" else "warning"
 				view.number.Visible = true
-				view.number.TextColor3 = if severity then tint else c.dim
+				UI.paint(view.number, "TextColor3", if severity then tint else "dim")
 				view.number.Position = px(0, y)
 				view.number.Text = tostring(index)
 				view.mark.Visible = severity ~= nil
-				view.mark.BackgroundColor3 = tint
+				UI.paint(view.mark, "BackgroundColor3", tint)
 				view.mark.Position = px(0, y)
 				view.text.Visible = true
 				view.text.Position = px(gutter, y)
 				view.text.Size = px(box.Size.X.Offset, lineHeight)
-				view.text.Text = row.rich
+				view.text.Text = Editor.color(row.rich, Theme.syntax)
 			elseif view then
 				view.number.Visible = false
 				view.mark.Visible = false
@@ -183,9 +183,9 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 		for i, item in options.items do
 			local button =
 				UI.button(menu, "Suggestion", "", px(4, 4 + (i - 1) * 27), px(214, 27), "flat")
-			UI.text(button, "Name", item.name, px(7, 0), px(123, 27), c.text, font, 15)
+			UI.text(button, "Name", item.name, px(7, 0), px(123, 27), "text", font, 15)
 			local kind =
-				UI.text(button, "Type", item.kind, px(130, 0), px(77, 27), c.muted, nil, 12)
+				UI.text(button, "Type", item.kind, px(130, 0), px(77, 27), "muted", nil, 12)
 			kind.TextXAlignment = Enum.TextXAlignment.Right
 			button.MouseButton1Down:Connect(function()
 				insert(item)
@@ -253,6 +253,7 @@ return function(parent: Frame, onChange: (string, Editor.Document) -> ())
 			diagnostics = items
 			paint()
 		end,
+		recolor = paint,
 		jump = function(line: number)
 			task.defer(function()
 				if not box.Parent then
