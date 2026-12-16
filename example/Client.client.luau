@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+local StarterPlayer = game:GetService("StarterPlayer")
 local Workspace = game:GetService("Workspace")
 
 local InkRoblox = ReplicatedStorage:WaitForChild("InkRoblox")
@@ -39,12 +40,13 @@ local function perform(line: Client.Line)
 	end
 end
 
--- The controls of Roblox for keyboard, gamepad and touch
-local playerScripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
-local controls = (require(playerScripts:WaitForChild("PlayerModule")) :: any):GetControls()
+-- The controls of Roblox to walk and jump, for keyboard, gamepad and touch
+local movement = StarterPlayer:WaitForChild("PlayerModule")
+	:WaitForChild("InputContexts")
+	:WaitForChild("CharacterContext") :: InputContext
 
 local function setTalking(talking: boolean)
-	controls:Enable(not talking)
+	movement.Enabled = not talking
 	ProximityPromptService.Enabled = not talking
 	GuiService.TouchControlsEnabled = not talking
 	-- The backpack of Roblox is where the dialogue box is.

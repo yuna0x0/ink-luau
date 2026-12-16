@@ -1,0 +1,12 @@
+{
+	"name": "StarterPlayer",
+	"tree": {
+		"$className": "StarterPlayer",
+		"$properties": {
+			"AvatarJointUpgrade": "Enabled",
+			"CameraMaxZoomDistance": 128,
+			"CharacterBreakJointsOnDeath": false,
+			"CharacterUseJumpPower": false
+		}
+	}
+}

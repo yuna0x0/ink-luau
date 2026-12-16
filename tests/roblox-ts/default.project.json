@@ -1,7 +1,7 @@
 {
 	"name": "ink-roblox-ts-tests",
 	"tree": {
-		"$className": "DataModel",
+		"$path": "place",
 		"ReplicatedStorage": {
 			"rbxts_include": {
 				"$path": "include",

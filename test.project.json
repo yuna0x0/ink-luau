@@ -1,7 +1,7 @@
 {
 	"name": "ink-tests",
 	"tree": {
-		"$className": "DataModel",
+		"$path": "place",
 		"ReplicatedStorage": {
 			"ink": {
 				"$path": "src"

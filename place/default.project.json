@@ -1,0 +1,92 @@
+{
+	"name": "place",
+	"tree": {
+		"$className": "DataModel",
+		"Chat": {
+			"$properties": {
+				"BubbleChatEnabled": true
+			}
+		},
+		"Lighting": {
+			"$properties": {
+				"Ambient": [
+					0.27451,
+					0.27451,
+					0.27451
+				],
+				"Brightness": 3,
+				"EnvironmentDiffuseScale": 1,
+				"EnvironmentSpecularScale": 1,
+				"GeographicLatitude": 0,
+				"GlobalShadows": true,
+				"LightingStyle": "Soft",
+				"OutdoorAmbient": [
+					0.27451,
+					0.27451,
+					0.27451
+				],
+				"Outlines": false,
+				"PrioritizeLightingQuality": true,
+				"ShadowSoftness": 0.2,
+				"Technology": "ShadowMap",
+				"TimeOfDay": "14:30:00"
+			},
+			"Sky": {
+				"$className": "Sky",
+				"$properties": {
+					"MoonTextureId": "rbxassetid://6444320592",
+					"SkyboxBk": "rbxassetid://6444884337",
+					"SkyboxDn": "rbxassetid://6444884785",
+					"SkyboxFt": "rbxassetid://6444884337",
+					"SkyboxLf": "rbxassetid://6444884337",
+					"SkyboxRt": "rbxassetid://6444884337",
+					"SkyboxUp": "rbxassetid://6412503613",
+					"SunAngularSize": 11,
+					"SunTextureId": "rbxassetid://6196665106"
+				}
+			}
+		},
+		"MaterialService": {
+			"$properties": {
+				"Use2022Materials": true
+			}
+		},
+		"Players": {
+			"$properties": {
+				"RespawnTime": 3
+			}
+		},
+		"SoundService": {
+			"$properties": {
+				"DefaultListenerLocation": "Camera",
+				"RespectFilteringEnabled": true
+			}
+		},
+		"StarterGui": {
+			"$properties": {
+				"ScreenOrientation": "Sensor"
+			}
+		},
+		"TextChatService": {
+			"$properties": {
+				"ChatVersion": "TextChatService"
+			}
+		},
+		"Workspace": {
+			"$properties": {
+				"PlayerCharacterDestroyBehavior": "Enabled",
+				"PlayerScriptsUseInputActionSystem": "Enabled",
+				"SignalBehavior": "Deferred",
+				"StreamOutBehavior": "Opportunistic",
+				"StreamingEnabled": true,
+				"StreamingIntegrityMode": "PauseOutsideLoadedArea",
+				"UseNewLuauTypeSolver": "Enabled"
+			}
+		},
+		"VoiceChatService": {
+			"$properties": {
+				"UseAudioApi": "Enabled"
+			}
+		}
+	}
+}

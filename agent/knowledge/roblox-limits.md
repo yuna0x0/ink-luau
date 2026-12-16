@@ -28,3 +28,5 @@ Tested with a local plugin in Studio 0.751:
 - `StudioDeviceSimulatorService` changes the simulated device from the command bar, also during a test. Studio keeps the device after a restart.
 - A `ScrollingFrame` with `ScrollBarThickness` 0 still draws a thin line if its content is as high as the frame. `ScrollBarImageTransparency` hides it.
 - Scripts in `StarterPlayerScripts` can start before the modules next to them are copied. Use `WaitForChild`.
+- With `Workspace.PlayerScriptsUseInputActionSystem` enabled, as in a new Baseplate, the player scripts are in `StarterPlayer.PlayerModule` instead of `PlayerScripts`, and `GetControls` does not exist. `InputContexts.CharacterContext.Enabled` turns walking and jumping off. Without the setting, `PlayerModule:GetControls()` is the way.
+- With deferred signals, a `RemoteFunction` callback can run before the handler of a `RemoteEvent` that was fired earlier.

@@ -10,6 +10,7 @@ const run = (command, cwd = project) => execSync(command, { cwd, stdio: "inherit
 try {
 	cpSync("tests/roblox-ts", project, { recursive: true });
 	cpSync("tests/data/stories.luau", `${project}/stories.luau`);
+	cpSync("place", `${project}/place`, { recursive: true });
 	run(`pnpm pack --out ${project}/ink.tgz`, ".");
 	run("npm install --offline --cache .npm --ignore-scripts --no-audit --no-fund ./ink.tgz");
 	symlinkSync(resolve("node_modules/@rbxts"), `${project}/node_modules/@rbxts`, "junction");

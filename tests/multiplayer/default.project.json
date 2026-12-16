@@ -1,7 +1,7 @@
 {
 	"name": "ink multiplayer test",
 	"tree": {
-		"$className": "DataModel",
+		"$path": "../../place",
 		"LocalizationService": {
 			"Story": { "$path": "strings.csv" }
 		},
@@ -18,7 +18,9 @@
 			"InkMultiplayerTest": { "$className": "Folder" }
 		},
 		"StarterPlayer": {
+			"$path": "../../place/starterplayer.project.json",
 			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
 				"Client": { "$path": "Client.client.luau" }
 			}
 		}

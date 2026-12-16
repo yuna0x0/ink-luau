@@ -2,7 +2,7 @@
 	"name": "ink example",
 	"syncRules": [{ "pattern": "*.ink", "use": "text", "suffix": ".ink" }],
 	"tree": {
-		"$className": "DataModel",
+		"$path": "place",
 		"LocalizationService": {
 			"Story": { "$path": "example/strings.csv" }
 		},
@@ -21,7 +21,9 @@
 			"ferry": { "$path": "example/ferry.ink" }
 		},
 		"StarterPlayer": {
+			"$path": "place/starterplayer.project.json",
 			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
 				"Client": { "$path": "example/Client.client.luau" },
 				"SpeakerCamera": { "$path": "example/SpeakerCamera.luau" }
 			}

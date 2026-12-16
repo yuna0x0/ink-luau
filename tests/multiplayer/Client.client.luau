@@ -172,6 +172,11 @@ local report = ReplicatedStorage:WaitForChild("InkTest") :: RemoteFunction
 report.OnClientInvoke = function(what: string)
 	local passed = 0
 	local failures = {}
+	-- With deferred signals this can run before the event of the first turn.
+	local deadline = os.clock() + 5
+	while #turns == 0 and os.clock() < deadline do
+		task.wait()
+	end
 	local ok, problem = pcall(tests[what], function(name: string, result: boolean)
 		if result then
 			passed += 1

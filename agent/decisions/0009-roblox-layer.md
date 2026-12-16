@@ -42,7 +42,13 @@ The layer is a model file for now. A Wally, pesde or npm package and roblox-ts t
 
 `example.project.json` is a pier with two characters. The story asks the game for coins and for items by name: `pay`, `has`, `give` and `take`. The inventory of the game is the only record of the ticket, so the story and the game cannot disagree. Only items listed in `Items.luau` can be given. Coins and items of the example are not saved between sessions.
 
-The camera moves to the speaker with a longer lens, black bars and a blurred background. Players are hidden on that client meanwhile. The movement controls of Roblox are off until the conversation ends. With reduced motion it changes without a movement.
+The camera moves to the speaker with a longer lens, black bars and a blurred background. Players are hidden on that client meanwhile. The `CharacterContext` of the player scripts is disabled until the conversation ends, so the player cannot walk or jump. With reduced motion it changes without a movement.
+
+## Settings of the places
+
+`rojo build` writes only the settings that a project names. Studio gives every other setting its oldest value for compatibility: the legacy chat, lighting without shadows, immediate signals, no streaming and the former player scripts. `place/` holds the settings of a new Baseplate, and all places of this repository use it: the example, the test place, the multiplayer test and the roblox-ts test. `place/starterplayer.project.json` is separate, because the places add scripts to `StarterPlayer`.
+
+The values come from the Baseplate of Studio 0.751 (2026-12-16). To compare them again, start a multiplayer test in a new Baseplate and in a place of this repository. Studio writes a full copy of each to `Documents/Roblox/server.rbxl`, including settings that scripts cannot read. Left out: the maximum number of players, which belongs to a published game, and the light effects of the Baseplate, because the example sets its own light.
 
 ## Dialogue view
 
