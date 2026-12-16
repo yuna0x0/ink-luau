@@ -1,0 +1,8 @@
+overrides:
+  # 8.2 needs a newer Markdown package than Starlight 0.43 uses.
+  "@astrojs/mdx": 8.1.6
+
+# Both work without their install scripts.
+allowBuilds:
+  esbuild: false
+  workerd: false

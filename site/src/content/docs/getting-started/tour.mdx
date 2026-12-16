@@ -1,0 +1,97 @@
+---
+title: A tour of ink
+description: The parts of the ink language, with examples to edit and play.
+sidebar:
+  order: 4
+---
+
+import Playground from '../../../components/Playground.astro';
+
+A short overview of the language. The full description is in inkle's [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md). All of it applies to this port.
+
+Press **Play** in an example, then change the story.
+
+## Choices
+
+A line that starts with `*` is a choice. Text in `[ ]` is shown only in the choice, not after it. A `+` makes a choice that stays after it was made. A `-` gathers the branches again.
+
+<Playground
+	code={`The harbour is quiet.
+* [Call out] "Hello?" Nobody answers.
+* Look[ around] at the boats. They are tied up.
+- You sit down and wait.
+-> END`}
+/>
+
+## Knots and diverts
+
+A knot is a named part of the story, written as `=== name ===`. A divert, `-> name`, goes there. `= name` inside a knot is a stitch, with the address `knot.stitch`. `-> END` ends the story.
+
+<Playground
+	code={`-> street
+
+=== street ===
+You are in the street.
++ [Enter the shop] -> shop
++ [Go home] -> END
+
+=== shop ===
+The shop smells of paper.
++ [Leave] -> street
+`}
+/>
+
+## Variables and conditions
+
+`VAR` declares a global variable, which the game can also read and set. Lines with `~` run logic, and `{ }` prints a value or chooses text. A condition in `{ }` after the `*` hides a choice.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+The cellar is {lamp: bright|dark}.
++ {not lamp} [Light the lamp]
+	~ lamp = true
+	-> cellar
++ {lamp} [Read the note]
+	"Feed the cat," it says.
+	-> END
+`}
+/>
+
+## Text that changes
+
+`{a|b|c}` shows the next text each time and stays at the last one. `{&a|b}` starts again, and `{~a|b}` is random. The name of a knot is the number of times that it was visited.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tick.|Tock.} {It is early.|Time passes.|It is late.}
++ {clock < 5} [Wait] -> clock
++ [Sleep] You waited {clock} times.
+	-> END
+`}
+/>
+
+## Tags
+
+`# text` after a line or in a choice is a tag. The player does not see it. The game reads it, for example to show who speaks or to play an animation. The playground shows tags behind their lines.
+
+<Playground
+	code={`Ahoy! # speaker: Captain # anim: wave
+* [Wave back # anim: wave]
+- Fair winds! # speaker: Captain
+-> END`}
+/>
+
+## More
+
+- `{ }` over several lines for longer conditions
+- Functions, tunnels (`-> name ->`) and threads (`<- name`)
+- `LIST` for states and sets of things
+- `INCLUDE` to split a story into files
+- `EXTERNAL` to [call the game](../../guides/game/)
+
+The [playground](../../playground/) has examples of some of them.

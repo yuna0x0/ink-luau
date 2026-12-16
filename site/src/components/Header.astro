@@ -1,0 +1,117 @@
+---
+// From the site of Luau, https://github.com/luau-lang/site. See
+// THIRD-PARTY-NOTICES.md.
+
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { link } from '../links';
+
+const { id, hasSidebar } = Astro.locals.starlightRoute;
+const isPlayground = id === 'playground';
+const isReference = id.startsWith('reference/');
+const isLearn = id !== '' && !isPlayground && !isReference;
+const links = [
+	{ label: 'Learn', href: link('getting-started/introduction/'), isCurrent: isLearn },
+	{ label: 'API', href: link('reference/ink/'), isCurrent: isReference },
+	{ label: 'Playground', href: link('playground/'), isCurrent: isPlayground },
+];
+---
+
+<div class:list={['header', { 'has-menu': hasSidebar }]}>
+	<div class="title-wrapper sl-flex"><SiteTitle /></div>
+	<nav class="print:hidden nav-links" aria-label="Primary">
+		{
+			links.map(({ label, href, isCurrent }) => (
+				<a href={href} aria-current={isCurrent ? 'page' : undefined}>
+					{label}
+				</a>
+			))
+		}
+	</nav>
+	<div class="sl-flex print:hidden search"><Search /></div>
+	<div class="sl-hidden md:sl-flex print:hidden right-group">
+		<div class="sl-flex social-icons"><SocialIcons /></div>
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+<style>
+	@layer starlight.core {
+		.header {
+			display: flex;
+			gap: var(--sl-nav-gap);
+			justify-content: space-between;
+			align-items: center;
+			height: 100%;
+		}
+
+		.title-wrapper {
+			/* Keep long titles off the search and menu buttons, without cutting the
+			   focus ring of the link. */
+			overflow: clip;
+			padding: 0.25rem;
+			margin: -0.25rem;
+			min-width: 0;
+		}
+
+		.nav-links {
+			display: flex;
+		}
+
+		.right-group,
+		.social-icons,
+		.nav-links {
+			gap: 1rem;
+			align-items: center;
+		}
+
+		.nav-links a {
+			color: var(--sl-color-gray-2);
+			text-decoration: none;
+			font-weight: 500;
+		}
+
+		.nav-links a:is(:hover, [aria-current='page']) {
+			color: var(--sl-color-white);
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 0.35em;
+		}
+
+		.social-icons::after {
+			content: '';
+			height: 2rem;
+			border-inline-end: 1px solid var(--sl-color-gray-5);
+		}
+
+		/* On small screens, pages with a sidebar have these links in their menu.
+		   The others make room for them. */
+		@media (max-width: 49.99rem) {
+			.has-menu .nav-links,
+			.header:not(.has-menu) .title-wrapper :global(.site-title span) {
+				display: none;
+			}
+		}
+
+		@media (min-width: 50rem) {
+			.title-wrapper {
+				min-width: calc(var(--sl-sidebar-width) - 2 * var(--sl-nav-pad-x));
+			}
+
+			.search {
+				flex: 1;
+				justify-content: flex-end;
+			}
+		}
+
+		@media (min-width: 50rem) and (max-width: 64rem) {
+			.title-wrapper {
+				min-width: 0;
+			}
+		}
+	}
+</style>

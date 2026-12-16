@@ -1,0 +1,9 @@
+/.astro/
+/.cache/
+/dist/
+/node_modules/
+# Written by tools/prepare.mjs
+/public/engine/
+/public/licences.txt
+/src/content/docs/reference/
+/.wrangler/

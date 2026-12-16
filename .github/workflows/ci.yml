@@ -21,7 +21,7 @@ jobs:
         uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
 
       - name: Check formatting
-        run: stylua --check src tests tools/lune plugin roblox example
+        run: stylua --check src tests tools/lune plugin roblox example site/src
 
       - name: Lint
         run: selene src tests tools/lune plugin/core roblox/core
@@ -70,3 +70,31 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm test:roblox-ts
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: site/package.json
+          run_install: false
+
+      - name: Build the documentation site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Test the playground and the links
+        run: pnpm test

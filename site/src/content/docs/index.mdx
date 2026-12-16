@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: A community-made port of ink, inkle's narrative scripting language, to Luau, for Roblox and standalone Luau runtimes.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink for Luau and Roblox"
+hero:
+  title: Write stories in ink, play them in Luau
+  tagline: A community-made port of ink, inkle's narrative scripting language, to Luau. It runs in Roblox and in standalone Luau runtimes such as Lune.
+  image:
+    dark: ../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Get started
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Open the playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '../../components/Playground.astro';
+import ferry from '../../playground/examples/ferry.ink?raw';
+
+## Try it
+
+Edit the story on the left and play it on the right. It is compiled and played by this library, in your browser.
+
+<Playground code={ferry} />
+
+## What is included
+
+<CardGrid>
+	<Card title="Compiler" icon="seti:config">
+		Compiles ink source to the JSON format of the official compiler, in Luau. See [Compile a
+		story](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Plays stories with choices, variables, lists, tunnels, threads, flows and saves. The names are those
+		of ink's C# runtime. See [Play a story](guides/play/).
+	</Card>
+	<Card title="Studio plugin" icon="pencil">
+		An ink editor for Roblox Studio with a live preview, in 15 languages. See [Studio
+		plugin](roblox/studio-plugin/).
+	</Card>
+	<Card title="Roblox layer" icon="puzzle">
+		Runs a story for each player on the server, with saves, a dialogue box and translations. See [Roblox
+		games](roblox/games/).
+	</Card>
+</CardGrid>

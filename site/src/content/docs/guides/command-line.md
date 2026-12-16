@@ -1,0 +1,34 @@
+---
+title: Command line
+description: Compile stories and collect texts for translation with Lune.
+sidebar:
+  order: 5
+---
+
+The repository has two commands for [Lune](https://lune-org.github.io/docs). Run them in the folder of the repository after `rokit install`.
+
+## compile
+
+Compiles an ink file to JSON.
+
+```sh
+lune run tools/lune/compile ferry.ink
+lune run tools/lune/compile -c -o story.json ferry.ink
+```
+
+| Option | Meaning |
+| --- | --- |
+| `-o PATH` | The output file. Default: the name of the input with `.json` added |
+| `-c`, `--count-all-visits` | Count visits to all knots, stitches, choices and gathers |
+
+`INCLUDE` is relative to the folder of the main file and cannot leave it.
+
+## strings
+
+Collects the texts of a compiled story in a table for Roblox's localisation.
+
+```sh
+lune run tools/lune/strings story.ink.json strings.csv
+```
+
+Run it again after a change to the story: it keeps the translations in the file. See [Translations](../../roblox/translations/).

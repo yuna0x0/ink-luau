@@ -1,0 +1,160 @@
+---
+// The footer is from the site of Luau, https://github.com/luau-lang/site. See
+// THIRD-PARTY-NOTICES.md.
+
+import Default from '@astrojs/starlight/components/PageFrame.astro';
+import { Image } from 'astro:assets';
+import cat from '../assets/blob-cat.svg';
+import { link } from '../links';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+const repository = 'https://github.com/yuna0x0/ink-luau';
+const sections = [
+	{
+		title: 'Learn',
+		links: [
+			{ label: 'Introduction', href: link('getting-started/introduction/') },
+			{ label: 'A tour of ink', href: link('getting-started/tour/') },
+			{ label: 'Playground', href: link('playground/') },
+		],
+	},
+	{
+		title: 'Use',
+		links: [
+			{ label: 'Play a story', href: link('guides/play/') },
+			{ label: 'Roblox games', href: link('roblox/games/') },
+			{ label: 'API reference', href: link('reference/ink/') },
+		],
+	},
+	{
+		title: 'Project',
+		links: [
+			{ label: 'GitHub', href: repository },
+			{ label: 'Issues', href: `${repository}/issues` },
+			{ label: 'Contributing', href: link('contributing/setup/') },
+			{ label: 'Licences', href: link('licences.txt') },
+		],
+	},
+];
+---
+
+<Default>
+	<slot name="header" slot="header" />
+	<slot name="sidebar" slot="sidebar" />
+	<slot />
+</Default>
+{
+	!hasSidebar && (
+		<footer class="footer print:hidden">
+			<div class="footer-content">
+				<div class="footer-intro">
+					<p class="footer-title">ink-luau</p>
+					<p>A community-made port of ink to Luau, under the MIT licence.</p>
+					<p>
+						Not affiliated with or endorsed by inkle, Roblox or the Luau team. Luau is a trademark of
+						Roblox Corporation.
+					</p>
+				</div>
+				<nav class="footer-sitemap" aria-label="Footer">
+					{sections.map((section) => (
+						<div>
+							<h2>{section.title}</h2>
+							<ul>
+								{section.links.map(({ label, href }) => (
+									<li>
+										<a href={href}>{label}</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+				</nav>
+			</div>
+			<div class="footer-meta">
+				<Image src={cat} alt="A blob cat that holds the ink-luau logo" width="40" height="36" />
+				<a href={`${repository}/issues/new`}>Report a problem with this site</a>
+			</div>
+		</footer>
+	)
+}
+
+<style>
+	@layer starlight.core {
+		.footer {
+			border-top: 1px solid var(--sl-color-hairline-shade);
+			padding: 3rem var(--sl-nav-pad-x) 1.25rem;
+			background-color: var(--sl-color-bg-nav);
+			font-size: var(--sl-text-sm);
+		}
+
+		.footer-content {
+			display: grid;
+			gap: 2.5rem;
+			width: min(100%, 72rem);
+			margin-inline: auto;
+		}
+
+		.footer-meta {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			width: min(100%, 72rem);
+			margin: 3rem auto 0;
+			border-top: 1px solid var(--sl-color-hairline-shade);
+			padding-top: 1.25rem;
+		}
+
+		.footer-intro {
+			max-width: 24rem;
+			color: var(--sl-color-gray-3);
+		}
+
+		.footer-intro p + p {
+			margin-top: 0.75rem;
+		}
+
+		.footer-intro .footer-title {
+			color: var(--sl-color-white);
+			font-size: 1.35rem;
+			font-weight: 750;
+		}
+
+		.footer-sitemap {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+			gap: 2rem 1.5rem;
+		}
+
+		h2 {
+			margin-bottom: 1rem;
+			color: var(--sl-color-white);
+			font-size: 1rem;
+			font-weight: 700;
+		}
+
+		ul {
+			display: grid;
+			gap: 0.65rem;
+			padding: 0;
+			list-style: none;
+		}
+
+		a {
+			color: var(--sl-color-gray-3);
+			text-decoration: none;
+		}
+
+		a:hover {
+			color: var(--sl-color-white);
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		@media (min-width: 50rem) {
+			.footer-content {
+				grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+				gap: 4rem;
+			}
+		}
+	}
+</style>

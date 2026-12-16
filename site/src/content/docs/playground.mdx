@@ -1,0 +1,24 @@
+---
+title: Playground
+description: Edit and play an ink story in the browser.
+template: splash
+---
+
+import Playground from '../../components/Playground.astro';
+import ferry from '../../playground/examples/ferry.ink?raw';
+import weave from '../../playground/examples/weave.ink?raw';
+import shuffle from '../../playground/examples/shuffle.ink?raw';
+import lists from '../../playground/examples/lists.ink?raw';
+import tunnels from '../../playground/examples/tunnels.ink?raw';
+
+export const examples = {
+	'Choices and variables': ferry,
+	'Choices and gathers': weave,
+	'Changing text': shuffle,
+	Lists: lists,
+	'Tunnels and functions': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+The story restarts with the same choices after an edit. **Copy link** makes an address that contains the story. Stories are compiled and played in your browser and are not sent to a server. External functions use their fallback in ink, and `INCLUDE` is not available here.

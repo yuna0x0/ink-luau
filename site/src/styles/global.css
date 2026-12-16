@@ -1,0 +1,116 @@
+/* From the site of Luau, https://github.com/luau-lang/site, with the colours of
+   this project. See THIRD-PARTY-NOTICES.md. */
+
+@layer base, starlight, theme, components, utilities;
+
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme {
+	--font-sans: 'Inter Variable', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+	/* The colours of the logo are 100, 400, 500 and 700. */
+	--color-gray-50: #fafafa;
+	--color-gray-100: #f2f2f2;
+	--color-gray-200: #e4e4e4;
+	--color-gray-300: #cfcfcf;
+	--color-gray-400: #a6a6a6;
+	--color-gray-500: #6b6b6b;
+	--color-gray-600: #4f4f4f;
+	--color-gray-700: #333333;
+	--color-gray-800: #262626;
+	--color-gray-900: #191919;
+	--color-gray-950: #111111;
+
+	--color-accent-50: var(--color-gray-50);
+	--color-accent-100: var(--color-gray-100);
+	--color-accent-200: var(--color-gray-200);
+	--color-accent-300: var(--color-gray-300);
+	--color-accent-400: var(--color-gray-400);
+	--color-accent-500: var(--color-gray-500);
+	--color-accent-600: var(--color-gray-600);
+	--color-accent-700: var(--color-gray-700);
+	--color-accent-800: var(--color-gray-800);
+	--color-accent-900: var(--color-gray-900);
+	--color-accent-950: var(--color-gray-950);
+}
+
+:root {
+	--sl-color-accent-low: var(--color-gray-700);
+	--sl-color-accent: var(--color-gray-100);
+	--sl-color-accent-high: var(--color-gray-100);
+	--sl-color-text-accent: var(--color-gray-100);
+	--sl-color-text-invert: var(--color-gray-700);
+	--sl-color-bg: var(--color-gray-950);
+	--sl-color-bg-nav: var(--color-gray-950);
+	--sl-color-bg-sidebar: var(--color-gray-950);
+	--sl-color-hairline-shade: var(--color-gray-700);
+
+	/* Syntax colours of the playground, from the Vitesse themes like those of the
+	   code blocks */
+	--ink-keyword: #5fae8a;
+	--ink-name: #93bd78;
+	--ink-string: #d19a8e;
+	--ink-number: #66aaa3;
+	--ink-comment: #8a968a;
+	--ink-tag: #c9a573;
+	--ink-error: #f0938b;
+	--ink-warning: #d9b36c;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: var(--color-gray-200);
+	--sl-color-accent: var(--color-gray-700);
+	--sl-color-accent-high: var(--color-gray-700);
+	--sl-color-text-accent: var(--color-gray-700);
+	--sl-color-text-invert: var(--color-white);
+	--sl-color-bg: var(--color-white);
+	--sl-color-bg-nav: var(--color-gray-100);
+	--sl-color-bg-sidebar: var(--color-gray-50);
+	--sl-color-hairline-shade: var(--color-gray-300);
+
+	--ink-keyword: #1b6a48;
+	--ink-name: #4a7130;
+	--ink-string: #9c4c40;
+	--ink-number: #22646f;
+	--ink-comment: #656e65;
+	--ink-tag: #86591f;
+	--ink-error: #a8261b;
+	--ink-warning: #7a5500;
+}
+
+code {
+	font-variant-ligatures: none;
+}
+
+starlight-toc a[aria-current='true'] {
+	font-weight: bold;
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)),
+.site-title,
+#_top {
+	font-weight: 750;
+}
+
+.site-title {
+	color: var(--sl-color-white);
+}
+
+.pagination-links .link-title {
+	font-size: 1.2em;
+}
+
+/* Cards in the colours of the logo instead of one colour each */
+.card.card {
+	--sl-card-border: var(--sl-color-gray-5);
+	--sl-card-bg: var(--sl-color-gray-6);
+	border-radius: 0.5rem;
+}
+
+/* More room for the page of the playground */
+body:has(ink-playground[data-page]) {
+	--sl-content-width: 84rem;
+}

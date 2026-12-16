@@ -10,6 +10,9 @@ Agent's reading of the licences on 2026-12-16, not legal advice. Check the licen
 | `chromy/ink-proof` | MIT | Conformance cases, with its notice |
 | `smwhr/tinta` | MIT | Reference for a Lua runtime. Add its notice if code is copied |
 | `astrochili/narrator` | MIT | Reference. Its README lists threads, divert targets as variables, string evaluation into variables and parallel flows as unsupported |
+| `luau-lang/site` | MIT | Template of `site/`. Its notice is in `THIRD-PARTY-NOTICES.md`. Do not take over Luau's logo, texts, images or its Builder fonts |
+| `luau-lang/luau` | MIT | Its web build runs the playground. Downloaded by `site/tools/engine.mjs` with a checksum |
+| Blob cat emoji collections | Unclear | None copied. `site/src/assets/blob-cat.svg` was drawn for this project |
 | `vlazed/rink` | No licence file | Do not copy from it |
 | Yarn Spinner GDScript and Unreal | Yarn Spinner Public Licence | Do not read or use. Its terms exclude competing dialogue tools |
 | yarnspinner.dev and its documentation | Site terms give no permission for AI tools to scrape it | Do not fetch |
