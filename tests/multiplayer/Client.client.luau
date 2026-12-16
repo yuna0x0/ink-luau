@@ -64,6 +64,7 @@ end
 tests.view = function(check)
 	local closed = false
 	local shown: { string } = {}
+	local typed = ""
 	local view = DialogueView.new({
 		parent = player:WaitForChild("PlayerGui"),
 		onChoose = function(index)
@@ -74,6 +75,9 @@ tests.view = function(check)
 		end,
 		onLine = function(line)
 			table.insert(shown, line.text)
+		end,
+		onType = function(_, character)
+			typed ..= character
 		end,
 		translate = function(item)
 			local french = LocalizationService:WaitForChild("Story") :: LocalizationTable
@@ -88,6 +92,7 @@ tests.view = function(check)
 	check("types the line", gui.Box.Body.Line.MaxVisibleGraphemes == 0)
 	view:Next()
 	check("completes the line", gui.Box.Body.Line.MaxVisibleGraphemes == -1)
+	check("reports no characters of a completed line", typed == "")
 	check("waits before the choices", not gui.Choices.Visible)
 	task.wait(0.1)
 	check("shows the ▼ after a complete line", gui.Box.Mark.Visible)
@@ -95,6 +100,7 @@ tests.view = function(check)
 	view:Next()
 	check("shows a line without a translation", gui.Box.Body.Line.Text == "Second line.")
 	task.wait(1)
+	check(`reports each character ({typed})`, typed == "Second line.")
 	check("shows the choices after the last line", gui.Choices.Visible)
 	local box, choices = gui.Box, gui.Choices
 	local last = choices.Choice3

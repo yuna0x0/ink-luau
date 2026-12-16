@@ -160,7 +160,7 @@ client = Client.new({
 ```
 
 - Bind a function with `true` as the last argument only if it changes nothing in the game. ink can call such a function before its line is shown.
-- The tag `# speaker: Captain` shows a name above the text. `onLine` of the view receives each line with its tags, for animations, sounds or the camera.
+- The tag `# speaker: Captain` shows a name above the text. `onLine` of the view receives each line with its tags, for animations, sounds or the camera. `onType` receives each character as it appears, for a typing sound.
 - `DialogueView` works with mouse, touch, keyboard and gamepad. It is a sample: copy and change it, or show the turns in a UI of your own.
 - Text that a player typed has to pass Roblox's text filter before the story shows it to others.
 
@@ -181,7 +181,7 @@ translate = function(item)
 end,
 ```
 
-The example place has two characters, a shop, an item in the backpack and a camera that follows the speaker. Build it with `rojo build example.project.json -o example.rbxl`, open it in Studio and press Play.
+The example place has two characters, a shop, an item in the backpack, a typing sound and a camera that follows the speaker. Build it with `rojo build example.project.json -o example.rbxl`, open it in Studio and press Play.
 
 ## roblox-ts
 

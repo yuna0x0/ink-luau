@@ -15,6 +15,7 @@ local Localisation = require(InkRoblox.Localisation)
 local Tags = require(InkRoblox.core.Tags)
 -- Roblox copies the scripts of a player one by one.
 local SpeakerCamera = require(script.Parent:WaitForChild("SpeakerCamera"))
+local TypingSound = require(script.Parent:WaitForChild("TypingSound"))
 
 -- The story names an animation, and the game decides what that is.
 local ANIMATIONS = {
@@ -68,6 +69,7 @@ local view = DialogueView.new({
 	end,
 	onClose = finish,
 	onLine = perform,
+	onType = TypingSound.play,
 	translate = function(item)
 		return Localisation.translate(translator, item)
 	end,

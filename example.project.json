@@ -25,7 +25,8 @@
 			"StarterPlayerScripts": {
 				"$className": "StarterPlayerScripts",
 				"Client": { "$path": "example/Client.client.luau" },
-				"SpeakerCamera": { "$path": "example/SpeakerCamera.luau" }
+				"SpeakerCamera": { "$path": "example/SpeakerCamera.luau" },
+				"TypingSound": { "$path": "example/TypingSound.luau" }
 			}
 		}
 	}

@@ -21,6 +21,9 @@ export type Options = {
 	onClose: (() -> ())?,
 	-- A line appeared. The place for animations, sounds and the camera.
 	onLine: ((line: Session.Line) -> ())?,
+	-- A character of the line appeared, also a space. The place for a typing
+	-- sound. Not called for the rest of a line that the player completes.
+	onType: ((line: Session.Line, character: string) -> ())?,
 	-- Returns the text to show for a line or a choice.
 	translate: ((item: { text: string, tags: { string } }) -> string)?,
 }
@@ -44,6 +47,7 @@ type ViewData = {
 	_line: number,
 	-- Characters shown so far, nil when the line is complete
 	_typed: number?,
+	_characters: { string },
 	_choosing: boolean,
 	_open: boolean,
 	-- Whether a new size is reached with a movement
@@ -353,6 +357,10 @@ local function showLine(self: DialogueView, index: number)
 	else
 		self._typed = 0
 		self._text.MaxVisibleGraphemes = 0
+		self._characters = {}
+		for first, last in utf8.graphemes(self._text.Text) do
+			table.insert(self._characters, string.sub(self._text.Text, first, last))
+		end
 	end
 	self._body.CanvasPosition = Vector2.zero
 	fit(self)
@@ -489,6 +497,7 @@ function DialogueView.new(options: Options): DialogueView
 		_scales = { make("UIScale", box, {}), make("UIScale", choices, {}) },
 		_connections = {},
 		_line = 0,
+		_characters = {},
 		_choosing = false,
 		_open = false,
 		_animated = false,
@@ -538,11 +547,19 @@ function DialogueView.new(options: Options): DialogueView
 		RunService.Heartbeat:Connect(function(seconds)
 			local typed = self._typed
 			if typed then
-				typed += seconds * CHARACTERS_PER_SECOND
+				local characters = self._characters
+				local shown = math.floor(typed)
+				typed = math.min(typed + seconds * CHARACTERS_PER_SECOND, #characters)
 				self._typed = typed
 				self._text.MaxVisibleGraphemes = math.floor(typed)
-				if typed >= (utf8.len(self._text.Text) or 0) then
+				local line = (self._turn :: Session.Turn).lines[self._line]
+				if typed >= #characters then
 					completeLine(self)
+				end
+				if self._options.onType then
+					for index = shown + 1, math.floor(typed) do
+						task.spawn(self._options.onType, line, characters[index])
+					end
 				end
 			end
 			-- The ▼ appears when the line is complete, and moves up and down.

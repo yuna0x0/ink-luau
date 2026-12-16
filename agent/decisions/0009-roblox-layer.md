@@ -44,6 +44,8 @@ The layer is a model file for now. A Wally, pesde or npm package and roblox-ts t
 
 The camera moves to the speaker with a longer lens, black bars and a blurred background. Players are hidden on that client meanwhile. The `CharacterContext` of the player scripts is disabled until the conversation ends, so the player cannot walk or jump. With reduced motion it changes without a movement.
 
+`onType` of the view reports each character as it appears, and the game decides what to play. `example/TypingSound.luau` plays a sound for every third letter, with a pitch for each speaker and a small random change. It uses `rbxasset://sounds/volume_slider.ogg`, which is installed with Roblox, so the example needs no uploaded audio. A completed line and reduced motion show the text at once and make no sound.
+
 ## Settings of the places
 
 `rojo build` writes only the settings that a project names. Studio gives every other setting its oldest value for compatibility: the legacy chat, lighting without shadows, immediate signals, no streaming and the former player scripts. `place/` holds the settings of a new Baseplate, and all places of this repository use it: the example, the test place, the multiplayer test and the roblox-ts test. `place/starterplayer.project.json` is separate, because the places add scripts to `StarterPlayer`.
