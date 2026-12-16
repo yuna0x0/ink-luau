@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/ink-luau-full-logo-black.svg">
-    <img src="assets/branding/ink-luau-full-logo-white.svg" alt="ink-luau" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/yuna0x0/ink-luau/raw/main/assets/branding/ink-luau-full-logo-dark.svg">
+    <img src="https://github.com/yuna0x0/ink-luau/raw/main/assets/branding/ink-luau-full-logo-light.svg" alt="ink-luau" width="480">
   </picture>
 </h1>
 
