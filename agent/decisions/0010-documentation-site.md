@@ -44,4 +44,14 @@ The owner asked for the languages of Roblox Studio, the same 15 as in the [plugi
 
 Cloudflare Pages at [ink-luau.yuna0x0.com](https://ink-luau.yuna0x0.com), requested by the owner. `ink-luau.pages.dev` shows the same site and names the first address as the canonical one. GitHub Pages was considered: it needs no other account, but a paid plan while the repository is private, and it would put the site in a folder. `SITE_URL` sets another address, also one with a folder.
 
-`pnpm run deploy` builds, tests and uploads the site. It needs `wrangler login`. CI builds and tests the site but does not deploy it. wrangler 4 creates new Pages projects as Workers unless `--force` is given. This one was created with `--force`, so that it has a `pages.dev` address, and later commands do not need it.
+The Pages project is connected to the GitHub repository. Cloudflare builds each push to `main` and publishes it, and gives other branches a preview address. The settings are in the dashboard:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `site` |
+| Build command | `pnpm build && pnpm test`, so that a failed test stops the deployment |
+| Output directory | `dist` |
+| Build watch paths | `site/*`, `src/*`, `roblox/*`, `assets/branding/*`, `index.d.ts`, `LICENSE`, `THIRD-PARTY-NOTICES.md` |
+| Node | `site/.node-version` |
+
+Add a path there if the build starts to read other files. `pnpm run deploy` still uploads the site from a computer. It needs `wrangler login`. wrangler 4 creates new Pages projects as Workers unless `--force` is given. This one was created with `--force`, so that it has a `pages.dev` address, and later commands do not need it.
