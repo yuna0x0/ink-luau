@@ -46,6 +46,9 @@ A current Baseplate uses deferred signals, an older place can use immediate ones
 - Save requires a successful compile. Compare the stored entry, files and JSON with the opened revision before updating. Preserve the folder, existing values and other project children. Group the writes into one Studio undo step. Reopen after undo or an outside change.
 - While the editor is open, it shows the ink file that is selected in the Explorer. It loads another project only without unsaved changes. The toolbar button and the plugin action open the editor at the selected file. A double-click opens the file as a script: the plugin closes that document and shows the file in the editor, and asks before it discards changes.
 - An ink file can have the logo or react to a double-click, see [Roblox limits](../knowledge/roblox-limits.md#explorer). The owner chose the double-click on 2026-12-16. The project folder has the logo.
+- The tabs are the open files. `×` only closes a tab. The owner asked for this on 2026-12-16: a first version removed the file from the project, which is not what a code editor does. The list before the tabs shows all files of the project and has Rename and Delete. Delete asks first, and the main file has no Delete.
+- Adding, renaming and deleting a file also changes the `INCLUDE` lines (`plugin/core/Project.luau`). Saving removes the sources of deleted files from the place.
+- A button that confirms a loss, such as Delete or Discard, is red (`danger` in `Palette.luau`), requested by the owner.
 - Drafts live in the widget until the plugin unloads. Save the project and then the place to keep them. The plugin does not write to disk or update the source instances it imported.
 
 ## Preview

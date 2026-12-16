@@ -8,6 +8,9 @@ export type Palette = {
 	success: string,
 	warning: string,
 	error: string,
+	danger: string,
+	dangerHover: string,
+	dangerText: string,
 	syntax: { [string]: string },
 }
 
@@ -17,6 +20,9 @@ local dark: Palette = {
 	success = "77DDCA",
 	warning = "F6BC75",
 	error = "FF989C",
+	danger = "D1242F",
+	dangerHover = "B31B25",
+	dangerText = "FFFFFF",
 	syntax = {
 		comment = "A0A9BD",
 		knot = "77DDCA",
@@ -35,6 +41,9 @@ local light: Palette = {
 	success = "0A6B55",
 	warning = "94480A",
 	error = "BF1D16",
+	danger = "D1242F",
+	dangerHover = "B31B25",
+	dangerText = "FFFFFF",
 	syntax = {
 		comment = "5F6577",
 		knot = "0A6B62",

@@ -250,6 +250,11 @@ function Storage.save(
 		for filename, text in files do
 			putFile(sources, filename, text)
 		end
+		for _, source in sources:GetChildren() do
+			if not files[source.Name] then
+				source.Parent = nil
+			end
+		end
 		put(folder, "Compiled", json)
 		folder:SetAttribute("InkMain", main)
 		mark(folder)

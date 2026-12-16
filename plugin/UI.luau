@@ -79,9 +79,10 @@ function UI.button(
 	size: UDim2,
 	style: string?
 ): TextButton
-	local primary = style == "primary"
 	local choice = style == "choice"
-	local normal = if primary then "primary" else "button"
+	-- The main button, or one for an action that loses something
+	local strong = if style == "primary" or style == "danger" then style else nil
+	local normal = strong or "button"
 	local button = UI.make("TextButton", parent, {
 		Name = name,
 		Text = caption,
@@ -93,7 +94,7 @@ function UI.button(
 		TextWrapped = choice,
 		BackgroundColor3 = normal,
 		BackgroundTransparency = if style == "flat" then 1 else 0,
-		TextColor3 = if primary then "primaryText" elseif choice then "accent" else "text",
+		TextColor3 = if strong then strong .. "Text" elseif choice then "accent" else "text",
 	})
 	UI.make("UICorner", button, { CornerRadius = UDim.new(0, 5) })
 	button.MouseEnter:Connect(function()

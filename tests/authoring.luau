@@ -60,6 +60,8 @@ return function(ink: any, t: harness.Harness)
 					end
 				end
 			end
+			local label, surface = luminance(palette.dangerText), luminance(palette.danger)
+			t.equal((label + 0.05) / (surface + 0.05) >= 4.5, true)
 		end
 	end)
 	t.test("theme: logo pixels use the given colors", function()
@@ -131,6 +133,34 @@ return function(ink: any, t: harness.Harness)
 		files["a.ink"] = "Hello"
 		local valid = Project.compile(ink, files, main)
 		t.equal(ink.Story.new(valid.json):Continue(), "Hello\n")
+	end)
+	t.test("authoring: add, rename and remove files", function()
+		local files: Project.Files = { ["main.ink"] = "INCLUDE a.ink\nHello" }
+		files["a.ink"] = "INCLUDE scenes/b.ink // b.ink\n"
+		files["b.ink"] = "VAR b = 1"
+		local added = Project.add(files, "main.ink", "c.ink")
+		t.equal(added["main.ink"], "INCLUDE a.ink\nINCLUDE c.ink\nHello")
+		t.equal(added["c.ink"], "")
+		t.equal(files["c.ink"], nil)
+		t.equal(Project.add({ m = "Hi" }, "m", "n.ink").m, "INCLUDE n.ink\nHi")
+		local renamed = Project.rename(added, "b.ink", "d.ink")
+		t.equal(renamed["a.ink"], "INCLUDE scenes/d.ink // b.ink\n")
+		t.equal(renamed["d.ink"], "VAR b = 1")
+		t.equal(renamed["b.ink"], nil)
+		t.equal(#Project.compile(ink, renamed, "main.ink").diagnostics, 0)
+		local removed = Project.remove(renamed, "a.ink")
+		t.equal(removed["main.ink"], "INCLUDE c.ink\nHello")
+		t.equal(removed["a.ink"], nil)
+		t.equal(#Project.compile(ink, removed, "main.ink").diagnostics, 0)
+	end)
+	t.test("authoring: names of files", function()
+		local files = { ["a.ink"] = "", ["b.ink"] = "" }
+		t.equal(Project.filename(files, " pier "), "pier.ink")
+		t.equal(Project.filename(files, "Pier.INK"), "Pier.INK")
+		t.equal(Project.filename(files, "a", "a.ink"), "a.ink")
+		for _, name in { "", "  ", ".ink", "a", "x/y", "x\\y", "it's", 'a"b', "a\nb" } do
+			t.equal(pcall(Project.filename, files, name, nil), false)
+		end
 	end)
 	t.test("editor: line and column of the cursor", function()
 		local doc = Editor.scan("-> a\n渡 ferry\n")

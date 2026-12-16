@@ -44,7 +44,11 @@ return function(widget: DockWidgetPluginGui, ink: any)
 	local right =
 		UI.frame(root, "Preview", UDim2.new(0.58, 0, 0, 50), UDim2.new(0.42, 0, 1, -81), "panel")
 	local tabs = UI.frame(left, "FileBar", px(0, 0), UDim2.new(1, 0, 0, 40), "panel")
-	local tabRow = UI.row(tabs, "Row", px(0, 0), UDim2.new(1, -8, 1, 0))
+	local tabRow = UI.row(tabs, "Row", px(6, 0), UDim2.new(1, -14, 1, 0))
+	local list = UI.button(tabRow, "List", "", px(0, 0), px(30, 30), "flat")
+	for i = 0, 2 do
+		UI.frame(list, "Line", px(8, 9 + i * 5), px(14, 2), "muted")
+	end
 	local filesBar = UI.scroll(tabRow, "Files", px(0, 0), UDim2.fromScale(0, 1))
 	UI.fill(filesBar)
 	filesBar.ScrollingDirection = Enum.ScrollingDirection.X
@@ -156,37 +160,262 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		play.update(output.story, nil, path)
 	end
 
-	local function switch(name: string)
+	local switch: (string) -> ()
+	local drawTabs: () -> ()
+	local ask: (string, string, () -> ()) -> ()
+	-- The files that have a tab, and where it is
+	local shown: { [string]: boolean } = {}
+	local places: { [string]: { x: number, width: number } } = {}
+	local last = 0
+
+	local function names(): { string }
+		local list: { string } = {}
+		for filename in files do
+			table.insert(list, filename)
+		end
+		table.sort(list)
+		return list
+	end
+
+	-- The tab to show when the one of `name` goes
+	local function neighbor(name: string): string
+		local found: string? = nil
+		local passed = false
+		for _, filename in names() do
+			if filename == name then
+				passed = true
+			elseif shown[filename] then
+				found = filename
+				if passed then
+					break
+				end
+			end
+		end
+		return found or main
+	end
+
+	-- Only the tab goes. The file stays in the project.
+	local function close(name: string)
+		local next = neighbor(name)
+		shown[name] = nil
+		if name == active then
+			switch(next)
+		else
+			drawTabs()
+		end
+	end
+
+	-- Continues with other files of the same project.
+	local function change(sources: Project.Files, name: string)
+		for filename in docs do
+			if not sources[filename] then
+				docs[filename] = nil
+				shown[filename] = nil
+			end
+		end
+		for filename, text in sources do
+			if files[filename] ~= text or not docs[filename] then
+				docs[filename] = Editor.scan(text)
+			end
+		end
+		files = sources
+		code.symbols(Editor.symbols(docs))
+		result = nil
+		setDirty(true)
+		switch(name)
+		compile(nil)
+	end
+
+	-- A field for a name, in the place of the tab. Without `old`, it adds a file.
+	local function rename(old: string?)
+		local place = old and places[old]
+		local pos = if place then place.x else last
+		local width = math.max(140, if place then place.width else 0)
+		local field: TextBox = UI.make("TextBox", filesBar, {
+			Name = "Rename",
+			Position = px(pos, 4),
+			Size = px(width, 30),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = "currentLine",
+			TextColor3 = "text",
+			PlaceholderColor3 = "dim",
+			PlaceholderText = "story.ink",
+			Text = old or "",
+			TextSize = 13,
+			Font = Enum.Font.GothamMedium,
+			ClearTextOnFocus = false,
+			ClipsDescendants = true,
+			ZIndex = 3,
+		})
+		UI.make("UICorner", field, { CornerRadius = UDim.new(0, 5) })
+		UI.make("UIStroke", field, {
+			Color = "accent",
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		})
+		filesBar.CanvasSize = px(math.max(filesBar.CanvasSize.X.Offset, pos + width + 8), 0)
+		filesBar.CanvasPosition = Vector2.new(math.max(0, pos - 15), 0)
+		field.FocusLost:Connect(function(_, input)
+			local text = field.Text
+			field:Destroy()
+			if not alive then
+				return
+			end
+			local canceled = input and input.KeyCode == Enum.KeyCode.Escape
+			if canceled or text == (old or "") then
+				drawTabs()
+				return
+			end
+			local ok, name = pcall(Project.filename, files, text, old)
+			if not ok then
+				drawTabs()
+				notify(tostring(name), "error")
+			elseif old then
+				local sources = Project.rename(files, old, name)
+				if main == old then
+					main = name
+				end
+				change(sources, name)
+			else
+				change(Project.add(files, main, name), name)
+				-- Later, so that the Enter key does not type a line into the file
+				task.delay(0.1, function()
+					if alive and active == name then
+						code.jump(1)
+					end
+				end)
+			end
+		end)
+		field:CaptureFocus()
+		-- Typing replaces the name and keeps the extension.
+		field.SelectionStart = 1
+		field.CursorPosition = #string.gsub(field.Text, "%.ink$", "") + 1
+	end
+
+	-- All files of the project, also those without a tab
+	local function showFiles()
+		local back = UI.button(root, "FilesBack", "", px(0, 0), UDim2.fromScale(1, 1), "flat")
+		back.ZIndex = 14
+		back.BackgroundTransparency = 1
+		local function hide()
+			back:Destroy()
+		end
+		back.Activated:Connect(hide)
+		local list = names()
+		local height = math.min(#list, 8) * 34 + 8
+		local menu = UI.frame(back, "Files", px(6, 89), px(340, height), "panel")
+		menu.ZIndex = 15
+		menu.Active = true
+		UI.make("UICorner", menu, { CornerRadius = UDim.new(0, 7) })
+		UI.make("UIStroke", menu, { Color = "line" })
+		local scroll = UI.scroll(menu, "List", px(4, 4), UDim2.new(1, -8, 1, -8))
+		scroll.CanvasSize = px(0, #list * 34)
+		for i, filename in list do
+			local row = UI.row(scroll, "Row", px(0, (i - 1) * 34), UDim2.new(1, -6, 0, 34))
+			local file = UI.button(row, "File", filename, px(0, 0), px(0, 30), "flat")
+			UI.fill(file)
+			UI.make("UIPadding", file, { PaddingLeft = UDim.new(0, 8) })
+			file.TextXAlignment = Enum.TextXAlignment.Left
+			file.TextTruncate = Enum.TextTruncate.AtEnd
+			UI.paint(file, "TextColor3", if filename == active then "accent" else "text")
+			file.Activated:Connect(function()
+				hide()
+				switch(filename)
+			end)
+			local edit = UI.fit(row, "Rename", Language.text("rename"), 28, "flat")
+			UI.paint(edit, "TextColor3", "muted")
+			edit.Activated:Connect(function()
+				hide()
+				if filename ~= active then
+					switch(filename)
+				end
+				rename(filename)
+			end)
+			-- Another file has to become the main file before this one can go.
+			if filename ~= main then
+				local delete = UI.fit(row, "Delete", Language.text("delete"), 28, "flat")
+				UI.paint(delete, "TextColor3", "error")
+				delete.Activated:Connect(function()
+					hide()
+					local question = Language.text("deleteTitle", { name = filename })
+					ask(question, Language.text("delete"), function()
+						local next = if filename == active then neighbor(filename) else active
+						change(Project.remove(files, filename), next)
+					end)
+				end)
+			end
+		end
+	end
+	list.Activated:Connect(showFiles)
+
+	local clicked, clickedAt = "", 0
+	function drawTabs()
+		UI.clear(filesBar)
+		table.clear(places)
+		local count = 0
+		for _ in shown do
+			count += 1
+		end
+		local pos = 2
+		for _, filename in names() do
+			if not shown[filename] then
+				continue
+			end
+			local closable = count > 1
+			local width = math.clamp(#filename * 8 + 24, 80, 200) + (if closable then 18 else 0)
+			local button = UI.button(filesBar, "File", filename, px(pos, 3), px(width, 32), "flat")
+			button.TextTruncate = Enum.TextTruncate.AtEnd
+			UI.paint(button, "TextColor3", if filename == active then "text" else "muted")
+			if closable then
+				UI.make("UIPadding", button, { PaddingRight = UDim.new(0, 20) })
+				local cross =
+					UI.button(filesBar, "Close", "×", px(pos + width - 25, 9), px(20, 20), "flat")
+				cross.ZIndex = 2
+				cross.TextSize = 16
+				UI.paint(cross, "TextColor3", "muted")
+				cross.Activated:Connect(function()
+					close(filename)
+				end)
+			end
+			-- A double-click renames. The first click replaces the buttons.
+			button.Activated:Connect(function()
+				if clicked == filename and os.clock() - clickedAt < 0.4 then
+					clicked = ""
+					button.Visible = false
+					rename(filename)
+					return
+				end
+				clicked, clickedAt = filename, os.clock()
+				if filename ~= active then
+					switch(filename)
+				end
+			end)
+			if filename == active then
+				UI.frame(filesBar, "Selected", px(pos + 7, 37), px(width - 14, 2), "accent")
+			end
+			places[filename] = { x = pos, width = width }
+			pos += width + 4
+		end
+		last = pos
+		local add = UI.button(filesBar, "Add", "+", px(pos, 5), px(28, 28), "flat")
+		add.TextSize = 18
+		UI.paint(add, "TextColor3", "muted")
+		add.Activated:Connect(function()
+			add.Visible = false
+			rename(nil)
+		end)
+		filesBar.CanvasSize = px(pos + 34, 0)
+		local place = places[active]
+		filesBar.CanvasPosition = Vector2.new(if place then math.max(0, place.x - 15) else 0, 0)
+		entry.Text = Language.text(if active == main then "main" else "setMain")
+		UI.paint(entry, "TextColor3", if active == main then "success" else "text")
+	end
+	function switch(name: string)
 		active = name
+		shown[name] = true
 		code.show(files[name], docs[name])
 		showPosition(1, 1)
 		markers()
-		UI.clear(filesBar)
-		local names = {}
-		for filename in files do
-			table.insert(names, filename)
-		end
-		table.sort(names)
-		local pos = 6
-		local selected = 0
-		for _, filename in names do
-			local width = math.clamp(#filename * 8 + 24, 80, 200)
-			local button = UI.button(filesBar, "File", filename, px(pos, 3), px(width, 32), "flat")
-			button.TextTruncate = Enum.TextTruncate.AtEnd
-			UI.paint(button, "TextColor3", if filename == name then "text" else "muted")
-			button.Activated:Connect(function()
-				switch(filename)
-			end)
-			if filename == name then
-				selected = pos
-				UI.frame(filesBar, "Selected", px(pos + 7, 37), px(width - 14, 2), "accent")
-			end
-			pos += width + 4
-		end
-		filesBar.CanvasSize = px(pos, 0)
-		filesBar.CanvasPosition = Vector2.new(math.max(0, selected - 15), 0)
-		entry.Text = Language.text(if name == main then "main" else "setMain")
-		UI.paint(entry, "TextColor3", if name == main then "success" else "text")
+		drawTabs()
 	end
 	local function load(
 		sources: Project.Files,
@@ -195,9 +424,10 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		file: string?
 	)
 		files, main, project = sources, filename, folder
-		docs = {}
+		docs, shown = {}, {}
 		for name, text in files do
 			docs[name] = Editor.scan(text)
+			shown[name] = true
 		end
 		code.symbols(Editor.symbols(docs))
 		result = nil
@@ -213,35 +443,33 @@ return function(widget: DockWidgetPluginGui, ink: any)
 	overlay.ZIndex = 20
 	local modal = UI.frame(overlay, "Dialog", UDim2.new(0.5, -169, 0.5, -64), px(338, 128), "panel")
 	UI.make("UICorner", modal, { CornerRadius = UDim.new(0, 9) })
-	local title = UI.text(
-		modal,
-		"Title",
-		Language.text("discardTitle"),
-		px(19, 12),
-		px(306, 44),
-		"text",
-		Enum.Font.GothamMedium,
-		18
-	)
+	local title =
+		UI.text(modal, "Title", "", px(19, 12), px(306, 44), "text", Enum.Font.GothamMedium, 18)
 	title.TextWrapped = true
 	local answers = UI.row(modal, "Answers", px(18, 75), UDim2.new(1, -36, 0, 34))
 	UI.fill(UI.make("Frame", answers, { Name = "Space" }))
 	local cancel = UI.fit(answers, "Cancel", Language.text("cancel"), 34, "flat")
-	local discard = UI.fit(answers, "Discard", Language.text("discard"), 34, "primary")
+	local accept = UI.fit(answers, "Accept", "", 34, "danger")
 	local pending: (() -> ())? = nil
-	local function replace(action: () -> ())
-		if not dirty then
-			action()
-			return
-		end
+	-- Asks before an action that loses something.
+	function ask(question: string, answer: string, action: () -> ())
+		title.Text = question
+		accept.Text = answer
 		pending = action
 		overlay.Visible = true
+	end
+	local function replace(action: () -> ())
+		if dirty then
+			ask(Language.text("discardTitle"), Language.text("discard"), action)
+		else
+			action()
+		end
 	end
 	cancel.Activated:Connect(function()
 		pending = nil
 		overlay.Visible = false
 	end)
-	discard.Activated:Connect(function()
+	accept.Activated:Connect(function()
 		local action = pending
 		pending = nil
 		overlay.Visible = false
@@ -285,7 +513,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		end
 		main = active
 		setDirty(true)
-		switch(active)
+		drawTabs()
 		compile({})
 	end)
 	save.Activated:Connect(function()
