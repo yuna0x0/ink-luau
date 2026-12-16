@@ -42,7 +42,7 @@ The layer is a model file for now. A Wally, pesde or npm package and roblox-ts t
 
 `example.project.json` is a pier with two characters. The story asks the game for coins and for items by name: `pay`, `has`, `give` and `take`. The inventory of the game is the only record of the ticket, so the story and the game cannot disagree. Only items listed in `Items.luau` can be given. Coins and items of the example are not saved between sessions.
 
-The camera moves to the speaker with a longer lens, black bars and a blurred background. Players are hidden on that client meanwhile. With reduced motion it changes without a movement.
+The camera moves to the speaker with a longer lens, black bars and a blurred background. Players are hidden on that client meanwhile. The movement controls of Roblox are off until the conversation ends. With reduced motion it changes without a movement.
 
 ## Dialogue view
 

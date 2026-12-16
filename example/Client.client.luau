@@ -39,7 +39,12 @@ local function perform(line: Client.Line)
 	end
 end
 
+-- The controls of Roblox for keyboard, gamepad and touch
+local playerScripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
+local controls = (require(playerScripts:WaitForChild("PlayerModule")) :: any):GetControls()
+
 local function setTalking(talking: boolean)
+	controls:Enable(not talking)
 	ProximityPromptService.Enabled = not talking
 	GuiService.TouchControlsEnabled = not talking
 	-- The backpack of Roblox is where the dialogue box is.
