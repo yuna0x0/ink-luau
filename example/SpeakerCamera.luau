@@ -72,29 +72,59 @@ local function animate(object: Instance, info: TweenInfo, goal: { [string]: any 
 end
 
 -- Only this client hides the players. The scripts of the default camera set the
--- same property, so it is set in each frame.
+-- transparency too, so it is set in each frame.
 local hiding: RBXScriptConnection? = nil
-local paused: { [any]: boolean } = {}
+-- Things that stay visible on a transparent part, with the value to restore
+local switched: { [any]: { name: string, value: any } } = {}
+local DRAWN = {
+	"Beam",
+	"Fire",
+	"Highlight",
+	"LayerCollector",
+	"Light",
+	"ParticleEmitter",
+	"Smoke",
+	"Sparkles",
+	"Trail",
+}
+
+local function switch(object: any, name: string, value: any)
+	if object[name] ~= value then
+		switched[object] = { name = name, value = object[name] }
+		object[name] = value
+	end
+end
+
+local function hide(object: any)
+	if object:IsA("BasePart") or object:IsA("Decal") then
+		object.LocalTransparencyModifier = 1
+	elseif object:IsA("Humanoid") then
+		-- The name above the head
+		switch(object, "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None)
+	else
+		for _, class in DRAWN do
+			if object:IsA(class) then
+				switch(object, "Enabled", false)
+				return
+			end
+		end
+	end
+end
+
+local function eachPart(action: (object: any) -> ())
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			for _, object in player.Character:GetDescendants() do
+				action(object)
+			end
+		end
+	end
+end
 
 local function hidePlayers()
-	hiding = hiding
-		or RunService.PreRender:Connect(function()
-			for _, player in Players:GetPlayers() do
-				local descendants = if player.Character
-					then player.Character:GetDescendants()
-					else {}
-				for _, object: any in descendants do
-					if object:IsA("BasePart") or object:IsA("Decal") then
-						object.LocalTransparencyModifier = 1
-					elseif
-						(object:IsA("ParticleEmitter") or object:IsA("Light")) and object.Enabled
-					then
-						paused[object] = true
-						object.Enabled = false
-					end
-				end
-			end
-		end)
+	hiding = hiding or RunService.PreRender:Connect(function()
+		eachPart(hide)
+	end)
 end
 
 local function showPlayers()
@@ -102,18 +132,15 @@ local function showPlayers()
 		hiding:Disconnect()
 		hiding = nil
 	end
-	for _, player in Players:GetPlayers() do
-		local descendants = if player.Character then player.Character:GetDescendants() else {}
-		for _, object: any in descendants do
-			if object:IsA("BasePart") or object:IsA("Decal") then
-				object.LocalTransparencyModifier = 0
-			end
+	eachPart(function(object)
+		if object:IsA("BasePart") or object:IsA("Decal") then
+			object.LocalTransparencyModifier = 0
 		end
+	end)
+	for object, before in switched do
+		object[before.name] = before.value
 	end
-	for object in paused do
-		object.Enabled = true
-	end
-	table.clear(paused)
+	table.clear(switched)
 end
 
 local function setEffects(on: boolean)
