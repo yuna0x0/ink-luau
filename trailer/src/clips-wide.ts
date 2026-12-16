@@ -1,0 +1,9 @@
+export { default as hello } from "../clips/wide/hello.mp4";
+export { default as bay } from "../clips/wide/bay.mp4";
+export { default as write } from "../clips/wide/write.mp4";
+export { default as near } from "../clips/wide/near.mp4";
+export { default as header } from "../clips/wide/header.png";
+export { default as play } from "../clips/wide/play.mp4";
+export { default as clerk } from "../clips/wide/clerk.mp4";
+export { default as ticket } from "../clips/wide/ticket.mp4";
+export { default as cheer } from "../clips/wide/cheer.mp4";

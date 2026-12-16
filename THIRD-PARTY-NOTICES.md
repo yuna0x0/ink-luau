@@ -88,3 +88,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Cat Meowing
+
+`trailer/sounds/cat-meow.mp3` is [Cat Meowing](https://freesound.org/people/lextrack/sounds/333916/) by lextrack, published under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It is only used in the trailer.
