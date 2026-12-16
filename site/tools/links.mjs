@@ -28,12 +28,18 @@ for (const locale of Object.keys(languages)) {
 		["roblox/dialogue/", [], 2],
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
-		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], 7],
+		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], 1],
 		["roblox/games/", [urls.demo, urls.downloads + "Ferry.rbxl", urls.downloads + "InkRoblox.rbxm"], 0],
 	]) {
 		const file = prefix + path + "index.html";
 		const html = text.get(file) ?? "";
 		for (const url of targets) if (!html.includes(`href="${url}"`)) problems.push(`${file} is missing ${url}`);
+		if (path === "roblox/studio-plugin/") {
+			if (!html.includes('data-shot="editor"')) problems.push(`${file} is missing the editor preview`);
+			for (const id of ["install", "open-or-create-a-project", "save-and-recover-a-project"]) {
+				if (!html.includes(` id="${id}"`)) problems.push(`${file} is missing #${id}`);
+			}
+		}
 		if (targets.includes(urls.npm)) {
 			const plain = html.replace(/<[^>]*>/g, "");
 			if (!plain.includes("npm install @yuna0x0/ink-luau")) problems.push(`${file} is missing the npm command`);

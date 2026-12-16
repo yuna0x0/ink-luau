@@ -10,94 +10,42 @@ import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalacja
 
-### 1. Roblox Creator Store
+Zainstaluj ink-luau z <a href={creatorStore}>Roblox Creator Store</a>. W Studio wybierz **Plugins > ink**.
 
-1. Otwórz ink-luau w <a href={creatorStore}>Roblox Creator Store</a>. W Studio na stronie wtyczki wybierz **Zainstaluj**.
-2. W trybie edycji otwórz **ink** na pasku narzędzi Plugins.
+<details>
+<summary>Instalacja z pliku</summary>
 
-### 2. Instalacja lokalna
+Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
 
-1. Pobierz [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) lub zbuduj wtyczkę z kodu źródłowego poleceniem `rojo build plugin.project.json -o InkStudio.rbxm`.
-2. Skopiuj `InkStudio.rbxm` do lokalnego folderu Plugins w Studio i uruchom Studio ponownie.
-3. W trybie edycji otwórz **ink** na pasku narzędzi Plugins.
-
-## Otwórz lub utwórz projekt
-
-Jeśli żaden projekt nie jest otwarty, wybierz działanie pod kotem lub w menu **Projekt**. Ikona koła zębatego pozwala osobno ustawić rozmiar tekstu interfejsu i kodu.
-
-<Screenshot name="editor-welcome" alt="Opcje projektu pod kotem ink" />
-
-- Wybierz **Projekt > Nowy projekt** i nadaj projektowi nazwę, aby zacząć od pustego pliku `main.ink`. Aby wypróbować historię, wybierz **Projekt > Otwórz przykład**.
-- Opcja **Projekt > Otwórz projekt** wyświetla projekty zapisane w tym miejscu. Przed zmianą projektu edytor prosi o potwierdzenie. Możesz też wybrać folder projektu w Explorerze i otworzyć **ink** z paska wtyczek.
-- Wybierz **Projekt > Importuj projekt**, aby wczytać pliki `.ink` w kodowaniu UTF-8. Kliknij **Wybierz projekt** i zaznacz plik główny wraz ze wszystkimi dołączanymi plikami. Nazwy muszą być unikatowe. Sprawdź w podglądzie plik główny i błędy. **Importuj** otwiera osobną kopię pod nazwą **Bez tytułu**.
-- W oknie Explorer zaznacz obiekty `StringValue` z tekstem źródłowym poza `InkStories` i wybierz **Projekt > Importuj zaznaczone źródła**.
-- Po imporcie plikiem głównym jest `main.ink`, a jeśli go nie ma, pierwszy plik. Aby to zmienić, kliknij plik w panelu bocznym prawym przyciskiem myszy i wybierz **Ustaw jako główny**.
-
-## Pisanie historii
-
-<Screenshot name="editor" alt="Edytor ink w Roblox Studio, z historią po lewej i jej podglądem po prawej" />
-
-- Kliknij prawym przyciskiem myszy nazwę projektu w panelu bocznym i wybierz **Zmień nazwę projektu** lub **Zamknij projekt**. Oba polecenia znajdziesz też w menu **Projekt**. Symbol `*` obok nazwy projektu oznacza, że zmiana nazwy nie została jeszcze zapisana.
-- Przycisk **+** w panelu bocznym dodaje plik do bieżącego projektu. Wpisz nazwę bez `.ink`. Edytor doda rozszerzenie i wiersz `INCLUDE` w pliku głównym. Nazwa Unicode wraz z rozszerzeniem może zająć do 100 bajtów UTF-8.
-- Filtruj pliki w panelu bocznym. Kliknij nazwę, by otworzyć plik, lub najedź na nią, by zmienić nazwę albo usunąć plik. Edytor zaktualizuje odwołania. Przy usuwaniu pliku głównego wybierz inny. Usunięcie ostatniego pliku zamyka projekt i zachowuje zapisaną kopię.
-- Przeciągaj karty, by zmienić ich kolejność. Zamknij kartę środkowym przyciskiem myszy lub przyciskiem **×**. Zmiany pozostają w projekcie nawet po zamknięciu wszystkich kart. Pliki otworzysz ponownie w panelu bocznym. Przyciski w dolnych rogach przełączają panel boczny i podgląd. Po zamknięciu wszystkich kart wybierz **Nowy plik** pod kotem.
-- Symbol `*` oznacza zmienione pliki na kartach i w panelu bocznym. Kliknij licznik z `*` obok filtra plików, aby wyświetlić tylko zmienione pliki, także zamknięte. Kliknij ponownie, aby wyłączyć filtr.
-
-<Screenshot name="editor-project" alt="Menu projektu i gwiazdka przy niezapisanej nazwie" />
-
-<Screenshot name="editor-files" alt="Lista plików projektu z przyciskami Zmień nazwę i Usuń" />
-
-- W sekcji **Konspekt** przejdź do knot, stitch lub funkcji. Kliknij prawym przyciskiem myszy include lub divert i wybierz **Przejdź do definicji**.
-- Przeciągnij, aby zaznaczyć tekst, lub kliknij numer wiersza, aby zaznaczyć cały wiersz. Użyj Ctrl lub Cmd z X, C lub V, aby korzystać ze schowka systemowego. Menu **Edycja** zawiera polecenia cofania, ponawiania, komentowania i zmiany wcięć. Pasek stanu pokazuje liczbę zaznaczonych punktów kodowych Unicode wraz ze znakami końca wiersza.
-- Lupa wyszukuje tekst w bieżącym pliku. **Aa** rozróżnia wielkość liter ASCII, a **ab** wyszukuje całe wyrazy. Strzałka pokazuje przyciski **Zamień** i **Wszystko**.
-- Kliknij podpowiedź, by ją wstawić, lub błąd albo ostrzeżenie na dole, by przejść do danego wiersza. Wiersz i kolumnę kursora widać w dolnym rogu.
-
-<Screenshot name="editor-search" alt="Wyszukiwanie i zamiana z wyróżnionymi wynikami w bieżącym pliku" />
-
-<Screenshot name="editor-suggestion" alt="Podpowiedź nazwy knota po divercie" />
-
-W **File > Customize Shortcuts** przypisz skróty do poleceń **Otwórz edytor ink**, **ink | Otwórz projekt**, **ink | Zapisz projekt w miejscu**, **ink | Zapisz plik w miejscu**, **ink | Zamknij kartę**, **ink | Znajdź** i **ink | Zamień**. Dwa ostatnie wymagają otwartego pliku.
+</details>
 
 ## Podgląd
 
-Podgląd odświeża się po przerwie w pisaniu i zachowuje dotychczasowe wybory.
+Wybierz **Projekt > Otwórz przykład**, aby wypróbować historię o promie bez uruchamiania gry w Studio.
 
-- W zakładce **Graj** wybierz opcję, aby kontynuować. Każdy tag `#` pojawia się obok odpowiedniego wiersza lub opcji.
-- **Wstecz** wraca do wcześniejszego wyboru.
-- **Stan** pokazuje zmienne.
+1. Na karcie **Graj** wybierz **Show a ticket**.
+2. Otwórz kartę **Stan**. Wartość zmiennej `tickets` spada z 2 do 1.
+3. Wróć na kartę **Graj** i wybierz **Wstecz**, aby sprawdzić drugą opcję.
 
-<Screenshot name="editor-state" alt="Karta Stan z turą, ścieżką i zmiennymi historii" />
+## Otwórz lub utwórz projekt
 
-Podgląd nie ma funkcji gry. Funkcja `EXTERNAL` używa swojej [funkcji zastępczej w ink](../../guides/game/#external-functions).
+Jeden projekt ink to jedna historia zapisana w jednym lub kilku plikach `.ink`.
+
+- **Nowy projekt** tworzy pusty plik `main.ink`.
+- **Importuj projekt** kopiuje historię z komputera. Zaznacz plik główny wraz ze wszystkimi dołączonymi plikami.
+- **Otwórz projekt** wczytuje historię zapisaną w tym miejscu.
+
+Zacznij wiersz od `*`, aby [dać graczowi wybór](../../getting-started/tour/#choices).
+
+<Screenshot name="editor" alt="Edytor ink w Roblox Studio, z historią po lewej i jej podglądem po prawej" />
 
 ## Zapisz i odzyskaj projekt
 
-**Zapisz projekt w miejscu** zapisuje wszystkie pliki źródłowe, także zamknięte, w `ServerStorage.InkStories`. Następnie zapisz miejsce w Studio. Pliki na dysku się nie zmieniają. Jeśli kompilacja się nie powiedzie, gra może nadal używać ostatniej poprawnie skompilowanej wersji, o ile istnieje.
+1. Wybierz **Zapisz projekt w miejscu**, aby zapisać wszystkie pliki w `ServerStorage.InkStories`.
+2. Przed zamknięciem **zapisz miejsce w Studio**.
 
-Po pierwszym zapisie projektu kliknij plik lub kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**. Kompilacja używa tego pliku oraz pozostałych plików zapisanych w miejscu. Inne zmiany zachowują gwiazdki. Aby zmienić nazwy, usunąć pliki lub zmienić plik główny, zapisz cały projekt.
+Po pierwszym zapisie projektu kliknij kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**, aby zapisać tylko ten plik.
 
-Polecenie **Zapisz projekt w miejscu** zmienia nazwę istniejącego folderu projektu. Zaktualizuj skrypty, które szukają go pod starą nazwą.
+Brakuje zmian? Sprawdź **Projekt > Szkice lokalne** na tym samym urządzeniu. Przywrócony szkic otworzy się jako osobna kopia.
 
-W Explorerze kliknij dwukrotnie plik ink typu `ModuleScript` w `Sources`, aby otworzyć cały projekt na tym pliku. Studio może poprosić o zgodę na tworzenie skryptów. Jeśli widzisz tylko foldery, wybierz **Projekt > Otwórz projekt**.
-
-Studio może na chwilę wyświetlić kartę skryptu. Zmiany na tej karcie nie wpływają na historię. Aby pominąć tę kartę, otwórz projekt w **ink** i wybierz plik na pasku bocznym.
-
-Studio może się zamknąć bez ostrzeżenia, jeśli zmienił się tylko szkic. Wtyczka tworzy na tym urządzeniu kopię wszystkich plików zmienionego projektu. Każde konto Roblox może przechowywać do 8 szkiców na identyfikator miejsca. Wybierz **Projekt > Szkice lokalne**, by przywrócić osobną kopię. Miejsca bez ID mają wspólną listę szkiców. Awaria lub błąd tworzenia kopii może spowodować utratę ostatnich zmian.
-
-## Użycie historii w grze
-
-Zastąp `Ferry` w przykładzie nazwą folderu projektu.
-
-`Stories.read` zwraca skompilowaną historię projektu dla [`Server`](../games/) albo dla `ink.Story.new`.
-
-```luau
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
-
-local Stories = require(ReplicatedStorage.InkRoblox.Stories)
-local json = Stories.read(ServerStorage.InkStories["Ferry"])
-```
-
-## Język
-
-Wtyczka używa języka Studio (**File > Studio Settings**, **Language**): niemieckiego, angielskiego, hiszpańskiego, francuskiego, indonezyjskiego, włoskiego, japońskiego, koreańskiego, polskiego, brazylijskiego portugalskiego, tajskiego, tureckiego, wietnamskiego oraz chińskiego uproszczonego i tradycyjnego. Przy innych językach teksty są po angielsku. Po zmianie języka uruchom Studio ponownie. Komunikaty kompilatora ink są po angielsku.
+Dzięki [InkRoblox](../games/) każdy gracz może przejść historię własną drogą.

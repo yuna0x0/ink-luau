@@ -10,94 +10,42 @@ import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalasi
 
-### 1. Roblox Creator Store
+Instal ink-luau dari <a href={creatorStore}>Roblox Creator Store</a>. Di Studio, pilih **Plugins > ink**.
 
-1. Buka ink-luau di <a href={creatorStore}>Roblox Creator Store</a>. Di Studio, pilih **Instal** pada halaman plugin.
-2. Dalam mode edit, buka **ink** di toolbar Plugins.
+<details>
+<summary>Instal dari file</summary>
 
-### 2. Instalasi lokal
+Salin [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) ke folder Plugins lokal Studio, lalu mulai ulang Studio.
 
-1. Unduh [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) atau buat plugin dari kode sumber dengan `rojo build plugin.project.json -o InkStudio.rbxm`.
-2. Salin `InkStudio.rbxm` ke folder Plugins lokal Studio dan mulai ulang Studio.
-3. Dalam mode edit, buka **ink** di toolbar Plugins.
-
-## Buka atau buat proyek
-
-Jika tidak ada proyek yang terbuka, pilih tindakan di bawah gambar kucing atau di menu **Proyek**. Gunakan ikon roda gigi untuk mengatur ukuran teks antarmuka dan kode secara terpisah.
-
-<Screenshot name="editor-welcome" alt="Tindakan proyek di bawah kucing ink" />
-
-- Pilih **Proyek > Proyek baru** dan beri nama proyek untuk memulai dengan file `main.ink` kosong. Untuk mencoba cerita, pilih **Proyek > Buka contoh**.
-- Pilih **Proyek > Buka proyek** untuk melihat proyek yang tersimpan di tempat ini. Editor meminta konfirmasi sebelum beralih proyek. Anda juga dapat memilih folder proyek di Explorer dan membuka **ink** dari bilah alat Plugins.
-- Gunakan **Proyek > Impor proyek** untuk mengimpor file `.ink` dalam UTF-8. Klik **Pilih proyek**, lalu pilih file utama dan semua file yang disertakan sekaligus. Nama file harus unik. Periksa file utama dan kesalahan di pratinjau. Klik **Impor** untuk membuka salinan terpisah bernama **Tanpa judul**.
-- Di Explorer, pilih `StringValue` berisi teks sumber di luar `InkStories` lalu pilih **Proyek > Impor sumber terpilih**.
-- Saat impor, editor menggunakan `main.ink` sebagai file utama jika ada. Jika tidak, editor menggunakan file pertama. Untuk mengubahnya, klik kanan file di bilah samping dan pilih **Jadikan utama**.
-
-## Menulis cerita
-
-<Screenshot name="editor" alt="Editor ink di Roblox Studio, dengan cerita di kiri dan pratinjaunya di kanan" />
-
-- Klik kanan nama proyek di bilah samping, lalu pilih **Ganti nama proyek** atau **Tutup proyek**. Kedua perintah ini juga ada di menu **Proyek**. Tanda `*` di samping nama proyek menunjukkan bahwa perubahan nama belum disimpan.
-- Gunakan **+** di bilah samping untuk menambahkan file ke proyek saat ini. Ketik nama tanpa `.ink`. Editor menambahkan ekstensi dan baris `INCLUDE` di file utama. Nama Unicode dibatasi hingga 100 bita UTF-8 termasuk ekstensi.
-- Filter file di bilah samping. Klik nama untuk membuka file atau arahkan kursor ke nama untuk mengganti nama atau menghapus file. Referensi ikut diperbarui. Jika menghapus file utama, pilih penggantinya. Menghapus file terakhir menutup proyek tanpa mengubah salinan yang tersimpan.
-- Seret tab untuk mengubah urutan. Klik tab dengan tombol tengah mouse atau klik **×** untuk menutupnya. Meski semua tab ditutup, perubahan tetap ada di proyek. Buka lagi file dari bilah samping. Tombol di sudut bawah menampilkan atau menyembunyikan bilah samping dan pratinjau. Saat semua tab ditutup, pilih **File baru** di bawah kucing.
-- Tanda `*` menandai file yang diubah di tab dan bilah samping. Klik angka bertanda `*` di sebelah filter file untuk melihat hanya file yang diubah, termasuk yang ditutup. Klik lagi untuk menghapus filter.
-
-<Screenshot name="editor-project" alt="Menu proyek dan tanda bintang di samping nama yang belum disimpan" />
-
-<Screenshot name="editor-files" alt="Daftar file sebuah proyek, dengan Ganti nama dan Hapus" />
-
-- Gunakan **Struktur** untuk menuju knot, stitch, atau fungsi. Klik kanan pada include atau divert lalu pilih **Ke definisi**.
-- Seret untuk memilih teks atau klik nomor baris untuk memilih seluruh baris. Gunakan Ctrl atau Cmd dengan X, C, atau V untuk papan klip sistem. Menu **Edit** menyediakan perintah urungkan, ulangi, komentar, dan inden. Bilah status menghitung titik kode Unicode yang dipilih, termasuk baris baru.
-- Klik kaca pembesar untuk mencari di berkas aktif. **Aa** membedakan huruf besar dan kecil ASCII, sedangkan **ab** mencari kata utuh. Klik panah untuk menampilkan **Ganti** dan **Semua**.
-- Klik saran untuk menyisipkannya atau klik kesalahan atau peringatan di bawah untuk menuju barisnya. Baris dan kolom kursor terlihat di sudut bawah.
-
-<Screenshot name="editor-search" alt="Pencarian dan penggantian dengan hasil yang disorot di berkas aktif" />
-
-<Screenshot name="editor-suggestion" alt="Saran nama knot setelah sebuah divert" />
-
-Di **File > Customize Shortcuts**, tetapkan pintasan untuk **Buka editor ink**, **ink | Buka proyek**, **ink | Simpan proyek ke place**, **ink | Simpan file ke tempat**, **ink | Tutup tab**, **ink | Cari**, dan **ink | Ganti**. Dua perintah terakhir memerlukan file yang terbuka.
+</details>
 
 ## Pratinjau
 
-Pratinjau diperbarui setelah Anda berhenti mengetik sejenak dan mempertahankan pilihan yang sudah dibuat.
+Pilih **Proyek > Buka contoh** untuk mencoba cerita tentang kapal feri tanpa menjalankan game di Studio.
 
-- Di tab **Mainkan**, pilih opsi untuk melanjutkan. Setiap tag `#` muncul di samping baris atau pilihan yang terkait.
-- **Kembali** membawa Anda ke pilihan sebelumnya.
-- **Status** menampilkan variabel.
+1. Di tab **Mainkan**, pilih **Show a ticket**.
+2. Buka tab **Status**. Nilai `tickets` berkurang dari 2 menjadi 1.
+3. Kembali ke tab **Mainkan**, lalu pilih **Kembali** untuk mencoba pilihan lainnya.
 
-<Screenshot name="editor-state" alt="Tab Status dengan giliran, jalur, dan variabel cerita" />
+## Buka atau buat proyek
 
-Pratinjau tidak memiliki fungsi-fungsi game. Fungsi `EXTERNAL` memakai [fungsi cadangannya di ink](../../guides/game/#external-functions).
+Satu proyek ink berisi satu cerita yang terdiri dari satu atau beberapa file `.ink`.
+
+- **Proyek baru** membuat file `main.ink` kosong.
+- **Impor proyek** menyalin cerita dari komputer. Pilih file utama beserta semua file yang disertakan sekaligus.
+- **Buka proyek** membuka cerita yang tersimpan di place ini.
+
+Awali baris dengan `*` untuk [memberi pemain pilihan](../../getting-started/tour/#choices).
+
+<Screenshot name="editor" alt="Editor ink di Roblox Studio, dengan cerita di kiri dan pratinjaunya di kanan" />
 
 ## Simpan dan pulihkan proyek
 
-**Simpan proyek ke place** menulis semua file sumber, termasuk yang ditutup, ke `ServerStorage.InkStories`. Kemudian simpan tempat di Studio. File di disk tidak berubah. Jika kompilasi gagal, game masih dapat menggunakan hasil kompilasi terakhir yang berhasil, jika ada.
+1. Pilih **Simpan proyek ke place** untuk menyimpan semua file di `ServerStorage.InkStories`.
+2. **Simpan place di Studio** sebelum menutupnya.
 
-Setelah menyimpan proyek pertama kali, klik kanan file atau tab dan pilih **Simpan file ke tempat**. Kompilasi memakai file itu dan file lain yang sudah disimpan di tempat. Perubahan lain tetap bertanda bintang. Simpan seluruh proyek untuk menerapkan perubahan nama, penghapusan, atau pergantian file utama.
+Setelah proyek disimpan pertama kali, klik kanan tab lalu pilih **Simpan file ke tempat** untuk menyimpan file itu saja.
 
-**Simpan proyek ke place** mengganti nama folder proyek yang ada. Perbarui skrip yang mencari folder dengan nama lama.
+Ada perubahan yang hilang? Periksa **Proyek > Draf lokal** di perangkat yang sama. Saat dipulihkan, draf terbuka sebagai salinan terpisah.
 
-Di Explorer, klik dua kali `ModuleScript` ink di bawah `Sources` untuk membuka seluruh proyek pada file itu. Studio mungkin meminta izin untuk membuat skrip. Jika hanya ada folder, gunakan **Proyek > Buka proyek**.
-
-Studio mungkin menampilkan tab skrip sebentar. Perubahan di tab itu tidak memengaruhi cerita. Agar tab itu tidak muncul, buka proyek di **ink** dan pilih file di bilah sisi.
-
-Studio bisa ditutup tanpa peringatan jika hanya draf yang berubah. Plugin mencadangkan semua file proyek yang diubah di perangkat ini. Setiap akun Roblox dapat menyimpan hingga 8 draf per ID tempat. Gunakan **Proyek > Draf lokal** untuk memulihkan salinan terpisah. Tempat tanpa ID berbagi daftar draf. Jika Studio berhenti mendadak atau pencadangan gagal, perubahan terbaru bisa hilang.
-
-## Menggunakan cerita dalam game
-
-Ganti `Ferry` pada contoh dengan nama folder proyek.
-
-`Stories.read` mengembalikan cerita terkompilasi dari sebuah proyek, untuk [`Server`](../games/) atau untuk `ink.Story.new`.
-
-```luau
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
-
-local Stories = require(ReplicatedStorage.InkRoblox.Stories)
-local json = Stories.read(ServerStorage.InkStories["Ferry"])
-```
-
-## Bahasa
-
-Plugin memakai bahasa Studio (**File > Studio Settings**, **Language**): Jerman, Inggris, Spanyol, Prancis, Indonesia, Italia, Jepang, Korea, Polandia, Portugis Brasil, Thai, Turki, Vietnam, serta Tionghoa Sederhana dan Tradisional. Untuk bahasa lain, plugin tampil dalam bahasa Inggris. Mulai ulang Studio setelah mengubahnya. Pesan dari kompiler ink berbahasa Inggris.
+Dengan [InkRoblox](../games/), setiap pemain dapat mengikuti alur ceritanya sendiri.
