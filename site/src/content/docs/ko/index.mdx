@@ -1,0 +1,49 @@
+---
+title: ink-luau
+description: 커뮤니티에서 inkle의 내러티브 스크립트 언어 ink를 Luau로 이식했습니다. Roblox와 독립 실행형 Luau 런타임에서 사용할 수 있습니다.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: Luau와 Roblox를 위한 ink"
+hero:
+  title: ink로 스토리를 쓰고 Luau로 플레이하세요
+  tagline: 커뮤니티에서 inkle의 내러티브 스크립트 언어 ink를 Luau로 이식했습니다. Roblox와 Lune 같은 독립 실행형 Luau 런타임에서 실행됩니다.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: 시작하기
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: 플레이그라운드 열기
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/ko/ferry.ink?raw';
+
+## 사용해 보기
+
+왼쪽에서 스토리를 편집하고 오른쪽에서 플레이하세요. 이 라이브러리가 브라우저에서 스토리를 컴파일하고 플레이합니다.
+
+<Playground code={ferry} />
+
+## 포함된 기능
+
+<CardGrid>
+	<Card title="컴파일러" icon="seti:config">
+		Luau로 작성된 컴파일러가 ink 소스를 공식 컴파일러의 JSON 형식으로 컴파일합니다. [스토리 컴파일하기](guides/compile/)를 참고하세요.
+	</Card>
+	<Card title="런타임" icon="right-caret">
+		선택지, 변수, 목록, tunnel, thread, flow, 저장 데이터가 있는 스토리를 플레이합니다. 이름은 ink의 C# 런타임과 같습니다. [스토리 플레이하기](guides/play/)를 참고하세요.
+	</Card>
+	<Card title="Studio 플러그인" icon="pencil">
+		실시간 미리 보기를 제공하는 Roblox Studio용 ink 편집기이며 15개 언어를 지원합니다. [Studio 플러그인](roblox/studio-plugin/)을 참고하세요.
+	</Card>
+	<Card title="Roblox 레이어" icon="puzzle">
+		서버에서 플레이어마다 스토리를 실행하며 저장 데이터, 대화 상자, 번역을 지원합니다. [Roblox 게임](roblox/games/)을 참고하세요.
+	</Card>
+</CardGrid>

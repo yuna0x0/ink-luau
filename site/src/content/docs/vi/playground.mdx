@@ -1,0 +1,24 @@
+---
+title: Playground
+description: Sửa và chơi một truyện ink trong trình duyệt.
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/vi/ferry.ink?raw';
+import weave from '~/playground/examples/vi/weave.ink?raw';
+import shuffle from '~/playground/examples/vi/shuffle.ink?raw';
+import lists from '~/playground/examples/vi/lists.ink?raw';
+import tunnels from '~/playground/examples/vi/tunnels.ink?raw';
+
+export const examples = {
+	'Lựa chọn và biến': ferry,
+	'Lựa chọn và gather': weave,
+	'Văn bản thay đổi': shuffle,
+	'Danh sách': lists,
+	'Tunnel và hàm': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+Sau khi bạn sửa, truyện bắt đầu lại với các lựa chọn như cũ. **Sao chép liên kết** tạo một địa chỉ có chứa truyện. Truyện được biên dịch và chơi trong trình duyệt của bạn, không được gửi đến máy chủ. Các hàm bên ngoài dùng hàm dự phòng của chúng trong ink, và `INCLUDE` không dùng được ở đây.

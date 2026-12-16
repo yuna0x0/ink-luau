@@ -1,0 +1,24 @@
+---
+title: 試玩區
+description: 在瀏覽器中編輯並試玩 ink 故事。
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/zh-tw/ferry.ink?raw';
+import weave from '~/playground/examples/zh-tw/weave.ink?raw';
+import shuffle from '~/playground/examples/zh-tw/shuffle.ink?raw';
+import lists from '~/playground/examples/zh-tw/lists.ink?raw';
+import tunnels from '~/playground/examples/zh-tw/tunnels.ink?raw';
+
+export const examples = {
+	'選項與變數': ferry,
+	'選項與 gather': weave,
+	'會變化的文字': shuffle,
+	'清單': lists,
+	'tunnel 與函式': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+編輯之後，故事會重新開始，並沿用相同的選擇。**複製連結**會產生包含故事內容的網址。故事在你的瀏覽器中編譯並執行，不會傳送到伺服器。外部函式會使用 ink 中的備用函式，而 `INCLUDE` 在這裡無法使用。

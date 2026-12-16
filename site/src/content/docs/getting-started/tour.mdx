@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-import Playground from '../../../components/Playground.astro';
+import Playground from '~/components/Playground.astro';
 
 A short overview of the language. The full description is in inkle's [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md). All of it applies to this port.
 
@@ -43,7 +43,7 @@ The shop smells of paper.
 
 ## Variables and conditions
 
-`VAR` declares a global variable, which the game can also read and set. Lines with `~` run logic, and `{ }` prints a value or chooses text. A condition in `{ }` after the `*` hides a choice.
+`VAR` declares a global variable, which the game can also read and set. Lines with `~` run logic, and `{ }` prints a value or chooses text. A choice with a condition in `{ }` after the `*` is shown only if the condition is true.
 
 <Playground
 	code={`VAR lamp = false
@@ -70,7 +70,7 @@ The cellar is {lamp: bright|dark}.
 === clock ===
 {&Tick.|Tock.} {It is early.|Time passes.|It is late.}
 + {clock < 5} [Wait] -> clock
-+ [Sleep] You waited {clock} times.
++ [Sleep] Times you waited: {clock - 1}.
 	-> END
 `}
 />

@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: Bản port do cộng đồng thực hiện của ink, ngôn ngữ kịch bản kể chuyện của inkle, sang Luau, dành cho Roblox và các runtime Luau độc lập.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink cho Luau và Roblox"
+hero:
+  title: Viết truyện bằng ink, chơi trong Luau
+  tagline: Bản port do cộng đồng thực hiện của ink, ngôn ngữ kịch bản kể chuyện của inkle, sang Luau. Chạy trong Roblox và trong các runtime Luau độc lập như Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Bắt đầu
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Mở playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/vi/ferry.ink?raw';
+
+## Dùng thử
+
+Sửa truyện ở bên trái và chơi ở bên phải. Truyện được thư viện này biên dịch và chơi trong trình duyệt của bạn.
+
+<Playground code={ferry} />
+
+## Những gì có sẵn
+
+<CardGrid>
+	<Card title="Trình biên dịch" icon="seti:config">
+		Biên dịch mã nguồn ink sang định dạng JSON của trình biên dịch chính thức, bằng Luau. Xem [Biên dịch
+		truyện](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Chơi truyện với lựa chọn, biến, danh sách, tunnel, thread, flow và bản lưu. Các tên gọi giống với
+		runtime C# của ink. Xem [Chơi truyện](guides/play/).
+	</Card>
+	<Card title="Plugin Studio" icon="pencil">
+		Trình soạn ink cho Roblox Studio với chế độ xem trước trực tiếp, bằng 15 ngôn ngữ. Xem [Plugin
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Lớp Roblox" icon="puzzle">
+		Chạy truyện cho từng người chơi trên máy chủ, với bản lưu, hộp thoại và bản dịch. Xem [Trò chơi
+		Roblox](roblox/games/).
+	</Card>
+</CardGrid>

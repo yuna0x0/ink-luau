@@ -1,23 +1,43 @@
 // @ts-check
 
+import { existsSync, readFileSync } from "node:fs";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
+import { headingIds } from "./src/heading-ids.mjs";
 import ink from "./src/ink-grammar.mjs";
+import { languages } from "./src/languages.mjs";
 
 // The address of the published site, with its folder if it has one
-const address = new URL(process.env.SITE_URL ?? "https://ink-luau.pages.dev");
+const address = new URL(process.env.SITE_URL ?? "https://ink-luau.yuna0x0.com");
+
+const texts = Object.fromEntries(
+	Object.values(languages).map(({ lang }) => {
+		const file = new URL(`./src/content/i18n/${lang}.json`, import.meta.url);
+		return [lang, existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}];
+	}),
+);
+
+// A text of src/content/i18n in all languages, for the sidebar
+const translated = (key) => ({
+	label: texts.en[key],
+	translations: Object.fromEntries(Object.entries(texts).map(([lang, text]) => [lang, text[key] ?? texts.en[key]])),
+});
+
+const group = (key, directory) => ({ ...translated(key), items: [{ autogenerate: { directory } }] });
 
 export default defineConfig({
 	site: address.origin,
 	base: address.pathname,
 	trailingSlash: "always",
 	integrations: [
+		headingIds(),
 		starlight({
 			title: "ink-luau",
-			description:
-				"A community-made port of ink, inkle's narrative scripting language, to Luau, for Roblox and standalone Luau runtimes.",
+			description: texts.en["site.description"],
+			defaultLocale: "root",
+			locales: languages,
 			favicon: "/favicon.svg",
 			logo: {
 				dark: "../assets/branding/ink-luau-icon-dark.svg",
@@ -42,12 +62,12 @@ export default defineConfig({
 			social: [{ icon: "github", label: "GitHub", href: "https://github.com/yuna0x0/ink-luau" }],
 			editLink: { baseUrl: "https://github.com/yuna0x0/ink-luau/edit/main/site/" },
 			sidebar: [
-				{ label: "Playground", link: "playground/" },
-				{ label: "Getting started", items: [{ autogenerate: { directory: "getting-started" } }] },
-				{ label: "Guides", items: [{ autogenerate: { directory: "guides" } }] },
-				{ label: "Roblox", items: [{ autogenerate: { directory: "roblox" } }] },
-				{ label: "API reference", items: [{ autogenerate: { directory: "reference" } }] },
-				{ label: "Contributing", items: [{ autogenerate: { directory: "contributing" } }] },
+				{ ...translated("site.playground"), link: "playground/" },
+				group("site.gettingStarted", "getting-started"),
+				group("site.guides", "guides"),
+				group("site.roblox", "roblox"),
+				group("site.reference", "reference"),
+				group("site.contributing", "contributing"),
 			],
 		}),
 	],

@@ -7,7 +7,7 @@ local SimpleJson = load("SimpleJson")
 local MAX_LINES = 500
 
 local diagnostics, turns, problems = {}, {}, {}
-local failure = nil
+local failure, limited = nil, false
 
 local function report(message, severity)
 	local line, text = string.match(message, "^%u+: line (%d+): (.*)")
@@ -31,6 +31,7 @@ local function readTurn()
 			table.insert(lines, { text = text, tags = story.currentTags })
 		end
 		if #lines >= MAX_LINES then
+			limited = true
 			failure = `The story printed {MAX_LINES} lines without a choice.`
 		end
 	end
@@ -107,5 +108,6 @@ write({
 	variables = variables,
 	warnings = problems,
 	failure = failure,
+	limited = limited,
 })
 print(SimpleJson.finish(writer))

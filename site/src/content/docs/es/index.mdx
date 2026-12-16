@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: Un port de ink, el lenguaje de scripting narrativo de inkle, a Luau, hecho por la comunidad, para Roblox y para runtimes de Luau independientes.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink para Luau y Roblox"
+hero:
+  title: Escribe historias en ink y juégalas en Luau
+  tagline: Un port de ink, el lenguaje de scripting narrativo de inkle, a Luau, hecho por la comunidad. Funciona en Roblox y en runtimes de Luau independientes, como Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Primeros pasos
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Abrir el playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/es/ferry.ink?raw';
+
+## Pruébalo
+
+Edita la historia a la izquierda y juégala a la derecha. Esta biblioteca la compila y la ejecuta en tu navegador.
+
+<Playground code={ferry} />
+
+## Qué incluye
+
+<CardGrid>
+	<Card title="Compilador" icon="seti:config">
+		Compila código fuente de ink al formato JSON del compilador oficial, en Luau. Consulta [Compilar una
+		historia](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Ejecuta historias con opciones, variables, listas, tunnels, threads, flows y partidas guardadas. Los
+		nombres son los del runtime de ink en C#. Consulta [Ejecutar una historia](guides/play/).
+	</Card>
+	<Card title="Plugin de Studio" icon="pencil">
+		Un editor de ink para Roblox Studio con vista previa en vivo, en 15 idiomas. Consulta [Plugin de
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Capa de Roblox" icon="puzzle">
+		Ejecuta una historia para cada jugador en el servidor, con partidas guardadas, un cuadro de diálogo y
+		traducciones. Consulta [Juegos de Roblox](roblox/games/).
+	</Card>
+</CardGrid>

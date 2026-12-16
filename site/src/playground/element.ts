@@ -1,10 +1,15 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 
 import type { createEditor } from './editor';
+import type english from '../content/i18n/en.json';
 import { Engine, type Result, type Step } from './engine';
 
 const ADDRESS_PREFIX = '#code/';
 const TYPING_MILLISECONDS = 400;
+
+type Texts = {
+	[Key in keyof typeof english as Key extends `playground.${infer Name}` ? Name : never]: string;
+};
 
 const create = <K extends keyof HTMLElementTagNameMap>(
 	name: K,
@@ -18,6 +23,7 @@ const create = <K extends keyof HTMLElementTagNameMap>(
 };
 
 class InkPlayground extends HTMLElement {
+	private texts!: Texts;
 	private engine!: Engine;
 	private editor?: ReturnType<typeof createEditor>;
 	private source = '';
@@ -34,6 +40,7 @@ class InkPlayground extends HTMLElement {
 
 	connectedCallback() {
 		if (this.engine) return;
+		this.texts = JSON.parse(this.dataset.texts!);
 		this.engine = new Engine(this.dataset.engine!);
 		this.source = this.find('.editor code').textContent ?? '';
 		this.addEventListener('click', (event) => {
@@ -68,7 +75,7 @@ class InkPlayground extends HTMLElement {
 		if (this.editor) return;
 		const parent = this.find('.editor');
 		parent.replaceChildren();
-		this.editor = createEditor(parent, this.source, (text) => {
+		this.editor = createEditor(parent, this.source, this.texts.editor, (text) => {
 			this.source = text;
 			if (this.querySelector('select') && ![...this.find<HTMLSelectElement>('select').options].some((option) => option.value === text)) {
 				this.find<HTMLSelectElement>('select').value = '';
@@ -105,7 +112,7 @@ class InkPlayground extends HTMLElement {
 		for (const name of ['back', 'restart', 'variables']) {
 			this.find(`[data-action="${name}"]`).hidden = false;
 		}
-		this.find('.story').replaceChildren(create('p', 'hint', 'Loading…'));
+		this.find('.story').replaceChildren(create('p', 'hint', this.texts.loading));
 		this.seed = this.newSeed();
 		this.updateButtons();
 		await this.load();
@@ -137,11 +144,11 @@ class InkPlayground extends HTMLElement {
 		const button = this.find('[data-action="share"]');
 		try {
 			await navigator.clipboard.writeText(location.href);
-			button.textContent = 'Link copied';
+			button.textContent = this.texts.linkCopied;
 		} catch {
-			button.textContent = 'Link is in the address bar';
+			button.textContent = this.texts.linkInAddress;
 		}
-		setTimeout(() => (button.textContent = 'Copy link'), 2000);
+		setTimeout(() => (button.textContent = this.texts.copyLink), 2000);
 	}
 
 	private async run(fromPlayer = false) {
@@ -158,11 +165,13 @@ class InkPlayground extends HTMLElement {
 				this.show(result, fromPlayer);
 			} else if (!this.result) {
 				this.find('.story').replaceChildren(
-					create('p', 'hint', 'The story starts when the errors are fixed.'),
+					create('p', 'hint', this.texts.fixErrors),
 				);
 			}
 		} catch (error) {
-			this.find('.story').replaceChildren(create('p', 'failure', (error as Error).message));
+			const { message } = error as Error;
+			const text = message === 'notLoaded' || message === 'endless' ? this.texts[message] : message;
+			this.find('.story').replaceChildren(create('p', 'failure', text));
 		}
 		this.updateButtons();
 	}
@@ -175,8 +184,10 @@ class InkPlayground extends HTMLElement {
 		const list = this.find('.problems');
 		const items = diagnostics.map(({ line, message, severity }) => {
 			const item = document.createElement('li');
-			const label = severity === 'Author' ? 'TODO' : severity;
-			const button = create('button', severity === 'Error' ? '' : 'warning', `Line ${line}: ${label}: ${message}`);
+			const kind = { Author: 'TODO', Error: this.texts.error, Warning: this.texts.warning }[severity];
+			const values: Record<string, string> = { line: String(line), kind, message };
+			const text = this.texts.problem.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+			const button = create('button', severity === 'Error' ? '' : 'warning', text);
 			button.type = 'button';
 			button.addEventListener('click', () => this.editor?.goTo(line));
 			item.append(button);
@@ -205,7 +216,7 @@ class InkPlayground extends HTMLElement {
 			if (choice !== undefined) content.push(create('p', 'made', choice));
 		});
 		result.choices.forEach(({ text, tags }, position) => {
-			const button = create('button', 'choice', text || '(no text)');
+			const button = create('button', 'choice', text || this.texts.noText);
 			button.type = 'button';
 			button.append(...tags.map((tag) => create('span', 'tag', `# ${tag}`)));
 			button.addEventListener('click', () => {
@@ -215,8 +226,9 @@ class InkPlayground extends HTMLElement {
 			});
 			content.push(button);
 		});
-		if (result.failure) content.push(create('p', 'failure', result.failure));
-		else if (result.choices.length === 0) content.push(create('p', 'end', 'End of story'));
+		const failure = result.limited ? this.texts.limit : result.failure;
+		if (failure) content.push(create('p', 'failure', failure));
+		else if (result.choices.length === 0) content.push(create('p', 'end', this.texts.end));
 		story.replaceChildren(...content);
 
 		if (fromPlayer) {
@@ -232,7 +244,7 @@ class InkPlayground extends HTMLElement {
 
 	private showTable(story: HTMLElement, { variables }: Result) {
 		if (variables.length === 0) {
-			story.replaceChildren(create('p', 'hint', 'The story has no global variables.'));
+			story.replaceChildren(create('p', 'hint', this.texts.noVariables));
 			return;
 		}
 		const table = document.createElement('table');
@@ -241,7 +253,7 @@ class InkPlayground extends HTMLElement {
 			const head = create('th', '', name);
 			head.scope = 'row';
 			row.append(head);
-			row.insertCell().textContent = value === '' ? '(empty)' : value;
+			row.insertCell().textContent = value === '' ? this.texts.empty : value;
 		}
 		story.replaceChildren(table);
 	}

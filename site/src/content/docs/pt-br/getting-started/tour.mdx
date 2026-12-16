@@ -1,0 +1,97 @@
+---
+title: Um tour pelo ink
+description: As partes da linguagem ink, com exemplos para editar e jogar.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Uma breve visão geral da linguagem. A descrição completa está em [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md), da inkle. Todo o conteúdo dela vale para este port.
+
+Pressione **Jogar** em um exemplo e depois altere a história.
+
+## Escolhas
+
+Uma linha que começa com `*` é uma escolha. O texto entre `[ ]` só aparece na escolha, não depois dela. Um `+` cria uma escolha que permanece depois de ser feita. Um `-` (gather) volta a unir as ramificações.
+
+<Playground
+	code={`O porto está silencioso.
+* [Você chama alguém] “Olá?” Ninguém responde.
+* Você olha[ em volta] para os barcos. Eles estão amarrados.
+- Você se senta e espera.
+-> END`}
+/>
+
+## Knots e diverts
+
+Um knot é uma parte da história com nome, escrita como `=== name ===`. Um divert, `-> name`, vai até ela. `= name` dentro de um knot é um stitch, com o endereço `knot.stitch`. `-> END` termina a história.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Você está na rua.
++ [Entrar na loja] -> shop
++ [Ir para casa] -> END
+
+=== shop ===
+A loja cheira a papel.
++ [Sair] -> street
+`}
+/>
+
+## Variáveis e condições
+
+`VAR` declara uma variável global, que o jogo também pode ler e definir. As linhas com `~` executam lógica, e `{ }` imprime um valor ou escolhe um texto. Uma condição entre `{ }` depois do `*` oculta uma escolha quando não é atendida.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+O porão está {lamp: iluminado|escuro}.
++ {not lamp} [Acender a lâmpada]
+	~ lamp = true
+	-> cellar
++ {lamp} [Ler o bilhete]
+	“Dê comida ao gato”, diz o bilhete.
+	-> END
+`}
+/>
+
+## Texto que muda
+
+`{a|b|c}` mostra o próximo texto a cada vez e permanece no último. `{&a|b}` recomeça, e `{~a|b}` é aleatório. O nome de um knot é o número de vezes que ele foi visitado.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tique.|Taque.} {É cedo.|O tempo passa.|É tarde.}
++ {clock < 5} [Esperar] -> clock
++ [Dormir] Vezes que você esperou: {clock - 1}.
+	-> END
+`}
+/>
+
+## Tags
+
+`# text` depois de uma linha ou em uma escolha é uma tag. O jogador não a vê. O jogo a lê, por exemplo, para mostrar quem fala ou para reproduzir uma animação. O playground mostra as tags depois das linhas correspondentes.
+
+<Playground
+	code={`Ó de bordo! # speaker: Capitão # anim: wave
+* [Acenar de volta # anim: wave]
+- Bons ventos! # speaker: Capitão
+-> END`}
+/>
+
+## Mais
+
+- `{ }` em várias linhas para condições mais longas
+- Funções, tunnels (`-> name ->`) e threads (`<- name`)
+- `LIST` para estados e conjuntos de coisas
+- `INCLUDE` para dividir uma história em arquivos
+- `EXTERNAL` para [chamar o jogo](../../guides/game/)
+
+O [playground](../../playground/) tem exemplos de alguns deles.

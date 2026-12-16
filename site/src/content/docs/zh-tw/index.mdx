@@ -1,0 +1,49 @@
+---
+title: ink-luau
+description: 由社群製作的 ink 移植版，將 inkle 的敘事腳本語言 ink 帶到 Luau，適用於 Roblox 與獨立的 Luau 執行環境。
+template: splash
+head:
+  - tag: title
+    content: "ink-luau：適用於 Luau 與 Roblox 的 ink"
+hero:
+  title: 用 ink 寫故事，在 Luau 中執行
+  tagline: 由社群製作的移植版，將 inkle 的敘事腳本語言 ink 帶到 Luau。可以在 Roblox 中執行，也可以在 Lune 等獨立的 Luau 執行環境中執行。
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: 開始使用
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: 開啟試玩區
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/zh-tw/ferry.ink?raw';
+
+## 試試看
+
+在左側編輯故事，在右側試玩。故事由這個程式庫在你的瀏覽器中編譯並執行。
+
+<Playground code={ferry} />
+
+## 包含的內容
+
+<CardGrid>
+	<Card title="編譯器" icon="seti:config">
+		以 Luau 將 ink 原始碼編譯成官方編譯器的 JSON 格式。請參閱[編譯故事](guides/compile/)。
+	</Card>
+	<Card title="執行階段" icon="right-caret">
+		執行故事，支援選項、變數、清單、tunnel、thread、flow 與存檔。名稱與 ink 的 C# 執行階段相同。請參閱[執行故事](guides/play/)。
+	</Card>
+	<Card title="Studio 外掛程式" icon="pencil">
+		Roblox Studio 的 ink 編輯器，提供即時預覽，支援 15 種語言。請參閱 [Studio 外掛程式](roblox/studio-plugin/)。
+	</Card>
+	<Card title="Roblox 整合層" icon="puzzle">
+		在伺服器上為每位玩家執行故事，並提供存檔、對話框與翻譯。請參閱 [Roblox 遊戲](roblox/games/)。
+	</Card>
+</CardGrid>

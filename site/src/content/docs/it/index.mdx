@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: Un porting in Luau, realizzato dalla community, di ink, il linguaggio di scripting narrativo di inkle, per Roblox e per i runtime Luau autonomi.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink per Luau e Roblox"
+hero:
+  title: Scrivi storie in ink, giocale in Luau
+  tagline: Un porting in Luau, realizzato dalla community, di ink, il linguaggio di scripting narrativo di inkle. Funziona in Roblox e nei runtime Luau autonomi come Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Inizia
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Apri il playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/it/ferry.ink?raw';
+
+## Provalo
+
+Modifica la storia a sinistra e giocala a destra. È compilata ed eseguita da questa libreria, nel tuo browser.
+
+<Playground code={ferry} />
+
+## Che cosa è incluso
+
+<CardGrid>
+	<Card title="Compilatore" icon="seti:config">
+		Compila il sorgente ink nel formato JSON del compilatore ufficiale, in Luau. Vedi [Compilare una
+		storia](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Esegue storie con scelte, variabili, liste, tunnel, thread, flow e salvataggi. I nomi sono quelli del
+		runtime C# di ink. Vedi [Giocare una storia](guides/play/).
+	</Card>
+	<Card title="Plugin per Studio" icon="pencil">
+		Un editor ink per Roblox Studio con anteprima dal vivo, in 15 lingue. Vedi [Plugin per
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Livello Roblox" icon="puzzle">
+		Esegue una storia per ogni giocatore sul server, con salvataggi, una finestra di dialogo e traduzioni. Vedi
+		[Giochi Roblox](roblox/games/).
+	</Card>
+</CardGrid>

@@ -82,7 +82,7 @@ The server saves every minute, when the player leaves and when the server closes
 
 ## Limits and checks
 
-- The compiled story and the state stay on the server. A client can only send the number of its turn and the index of a choice, at most 5 times per second, with 10 at once.
+- The compiled story and the state stay on the server. A client can only send the number of its turn and the index of a choice, at most 5 times per second on average, with up to 10 in quick succession.
 - All stories together use at most about 4 milliseconds per frame.
 - A turn stops after 2 seconds of work or 500 lines. The story then goes back to its last turn, and `onError` gets the reason.
 - Text that a player typed has to pass Roblox's text filter before the story shows it to others.

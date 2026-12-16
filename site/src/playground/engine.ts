@@ -26,6 +26,8 @@ export interface Result {
 	variables: { name: string; value: string }[];
 	warnings: string[];
 	failure?: string;
+	/** The story printed too many lines. */
+	limited: boolean;
 }
 
 const START_SECONDS = 60;
@@ -39,7 +41,10 @@ export class Engine {
 
 	constructor(private address: string) {}
 
-	/** Resolves to nothing if another run starts before this one is done. */
+	/**
+	 * Resolves to nothing if another run starts before this one is done. Rejects with
+	 * `notLoaded`, `endless` or the message of an unexpected error.
+	 */
 	run(request: Request): Promise<Result | undefined> {
 		this.cancel?.();
 		return new Promise((resolve, reject) => {
@@ -63,10 +68,10 @@ export class Engine {
 				if (data.error) reject(new Error(data.error));
 				else resolve(data.result);
 			};
-			const onError = () => fail('The playground could not be loaded.');
+			const onError = () => fail('notLoaded');
 			// A story can run forever.
 			const timer = setTimeout(
-				() => fail('The story did not stop. Does it have an endless loop?'),
+				() => fail('endless'),
 				(this.started ? RUN_SECONDS : START_SECONDS) * 1000,
 			);
 			this.cancel = () => {

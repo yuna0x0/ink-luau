@@ -22,4 +22,4 @@ Each language is a file in `plugin/core/languages` with the same keys as `en.lua
 - Keep `{name}` in a text: a value replaces it.
 - Terms of ink, such as knot and divert, stay in English.
 
-The tests check that every language has all keys and values. Corrections by native speakers are welcome, because the translations have not been reviewed by any.
+The tests check that every language has all keys and values. The translations were made with AI and have not been reviewed by native speakers. Corrections are welcome.

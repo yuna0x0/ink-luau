@@ -1,7 +1,10 @@
-// Checks that the links between the pages of the built site lead somewhere.
+// Checks that the links between the pages of the built site lead somewhere, and
+// that the headings have the same addresses in all languages.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+import { languages } from "../src/languages.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 const base = process.env.SITE_URL ? new URL(process.env.SITE_URL).pathname.replace(/\/?$/, "/") : "/";
@@ -9,6 +12,8 @@ const pages = readdirSync(dist, { recursive: true })
 	.map((file) => file.replaceAll("\\", "/"))
 	.filter((file) => file.endsWith(".html"));
 const text = new Map(pages.map((file) => [file, readFileSync(new URL(file, dist), "utf8")]));
+
+const headings = (html) => [...html.matchAll(/<h[1-6]\b[^>]*? id="([^"]*)"/g)].map(([, id]) => id).join();
 
 const problems = [];
 let count = 0;
@@ -29,6 +34,12 @@ for (const [file, html] of text) {
 		} else if (target.hash && !text.get(found)?.includes(` id="${decodeURIComponent(target.hash.slice(1))}"`)) {
 			problems.push(`${file}: ${href} has no such heading`);
 		}
+	}
+}
+for (const [file, html] of text) {
+	const [folder, ...rest] = file.split("/");
+	if (folder in languages && headings(html) !== headings(text.get(rest.join("/")) ?? "")) {
+		problems.push(`${file}: the headings have other addresses than in English`);
 	}
 }
 if (problems.length > 0) {

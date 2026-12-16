@@ -1,0 +1,97 @@
+---
+title: Un recorrido por ink
+description: Las partes del lenguaje ink, con ejemplos para editar y jugar.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Un breve resumen del lenguaje. La descripción completa está en [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md), de inkle. Todo su contenido es válido para este port.
+
+Presiona **Jugar** en un ejemplo y luego cambia la historia.
+
+## Opciones
+
+Una línea que empieza con `*` es una opción. El texto entre `[ ]` solo se muestra en la opción, no después de elegirla. Un `+` crea una opción que permanece después de elegirla. Un `-` (gather) vuelve a unir las ramas.
+
+<Playground
+	code={`El puerto está en silencio.
+* [Llamas en voz alta] «¿Hola?» Nadie responde.
+* Miras[ a tu alrededor] los barcos. Están amarrados.
+- Te sientas y esperas.
+-> END`}
+/>
+
+## Knots y diverts
+
+Un knot es una parte de la historia con nombre, que se escribe `=== name ===`. Un divert, `-> name`, salta a ella. `= name` dentro de un knot es un stitch, con la dirección `knot.stitch`. `-> END` termina la historia.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Estás en la calle.
++ [Entrar en la tienda] -> shop
++ [Ir a casa] -> END
+
+=== shop ===
+La tienda huele a papel.
++ [Salir] -> street
+`}
+/>
+
+## Variables y condiciones
+
+`VAR` declara una variable global, que el juego también puede leer y asignar. Las líneas con `~` ejecutan lógica, y `{ }` imprime un valor o elige un texto. Una condición entre `{ }` después del `*` oculta una opción si no se cumple.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+El sótano está {lamp: iluminado|oscuro}.
++ {not lamp} [Encender la lámpara]
+	~ lamp = true
+	-> cellar
++ {lamp} [Leer la nota]
+	«Dale de comer al gato», dice.
+	-> END
+`}
+/>
+
+## Texto que cambia
+
+`{a|b|c}` muestra el siguiente texto cada vez y se queda en el último. `{&a|b}` vuelve a empezar, y `{~a|b}` es aleatorio. El nombre de un knot es el número de veces que se ha visitado.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tic.|Tac.} {Es temprano.|Pasa el tiempo.|Es tarde.}
++ {clock < 5} [Esperar] -> clock
++ [Dormir] Veces que has esperado: {clock - 1}.
+	-> END
+`}
+/>
+
+## Etiquetas
+
+`# text` después de una línea o en una opción es una etiqueta. El jugador no la ve. El juego la lee, por ejemplo, para mostrar quién habla o para reproducir una animación. El playground muestra las etiquetas después de sus líneas.
+
+<Playground
+	code={`¡Ah del barco! # speaker: Capitán # anim: wave
+* [Devolver el saludo # anim: wave]
+- ¡Buenos vientos! # speaker: Capitán
+-> END`}
+/>
+
+## Más
+
+- `{ }` en varias líneas para condiciones más largas
+- Funciones, tunnels (`-> name ->`) y threads (`<- name`)
+- `LIST` para estados y conjuntos de cosas
+- `INCLUDE` para dividir una historia en archivos
+- `EXTERNAL` para [llamar al juego](../../guides/game/)
+
+El [playground](../../playground/) tiene ejemplos de algunos de ellos.

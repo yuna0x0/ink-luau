@@ -1,0 +1,52 @@
+---
+title: ink-luau
+description: Tworzony przez społeczność port ink, języka skryptowego inkle do pisania interaktywnych historii, na Luau, dla Roblox i samodzielnych środowisk Luau.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink dla Luau i Roblox"
+hero:
+  title: Pisz historie w ink, odtwarzaj je w Luau
+  tagline: Tworzony przez społeczność port ink, języka skryptowego inkle do pisania interaktywnych historii, na Luau. Działa w Roblox i w samodzielnych środowiskach Luau, takich jak Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Pierwsze kroki
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Otwórz playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/pl/ferry.ink?raw';
+
+## Wypróbuj
+
+Edytuj historię po lewej i graj w nią po prawej. Ta biblioteka kompiluje ją i odtwarza w Twojej przeglądarce.
+
+<Playground code={ferry} />
+
+## Co zawiera projekt
+
+<CardGrid>
+	<Card title="Kompilator" icon="seti:config">
+		Kompiluje źródło ink do formatu JSON oficjalnego kompilatora, w Luau. Zobacz [Kompilowanie
+		historii](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Odtwarza historie z wyborami, zmiennymi, listami, tunnelami, threadami, flow i zapisami. Nazwy są takie jak w runtimie C# języka ink. Zobacz [Odtwarzanie historii](guides/play/).
+	</Card>
+	<Card title="Wtyczka do Studio" icon="pencil">
+		Edytor ink dla Roblox Studio z podglądem na żywo, w 15 językach. Zobacz [Wtyczka do
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Warstwa Roblox" icon="puzzle">
+		Uruchamia na serwerze historię dla każdego gracza, z zapisami, oknem dialogowym i tłumaczeniami.
+		Zobacz [Gry Roblox](roblox/games/).
+	</Card>
+</CardGrid>

@@ -42,7 +42,12 @@ const theme = EditorView.theme({
 	},
 });
 
-export function createEditor(parent: HTMLElement, doc: string, onChange: (text: string) => void) {
+export function createEditor(
+	parent: HTMLElement,
+	doc: string,
+	label: string,
+	onChange: (text: string) => void,
+) {
 	const view = new EditorView({
 		parent,
 		state: EditorState.create({
@@ -57,9 +62,7 @@ export function createEditor(parent: HTMLElement, doc: string, onChange: (text: 
 				EditorView.lineWrapping,
 				EditorState.tabSize.of(4),
 				keymap.of([indentWithTab]),
-				EditorView.contentAttributes.of({
-					'aria-label': 'Ink source. Press Escape, then Tab, to leave the editor.',
-				}),
+				EditorView.contentAttributes.of({ 'aria-label': label }),
 				EditorView.updateListener.of((update) => {
 					if (update.docChanged) onChange(update.state.doc.toString());
 				}),

@@ -1,0 +1,34 @@
+---
+title: Linha de comando
+description: Compile histórias e colete textos para tradução com o Lune.
+sidebar:
+  order: 5
+---
+
+O repositório tem dois comandos para o [Lune](https://lune-org.github.io/docs). Execute-os na pasta do repositório depois de `rokit install`.
+
+## compile
+
+Compila um arquivo ink para JSON.
+
+```sh
+lune run tools/lune/compile ferry.ink
+lune run tools/lune/compile -c -o story.json ferry.ink
+```
+
+| Opção | Significado |
+| --- | --- |
+| `-o PATH` | O arquivo de saída. Padrão: o nome do arquivo de entrada com `.json` acrescentado |
+| `-c`, `--count-all-visits` | Conta as visitas a todos os knots, stitches, escolhas e gathers |
+
+`INCLUDE` é relativo à pasta do arquivo principal e não pode sair dela.
+
+## strings
+
+Coleta os textos de uma história compilada em uma tabela para a localização do Roblox.
+
+```sh
+lune run tools/lune/strings story.ink.json strings.csv
+```
+
+Execute-o novamente depois de alterar a história: ele mantém as traduções do arquivo. Consulte [Traduções](../../roblox/translations/).

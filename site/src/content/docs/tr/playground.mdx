@@ -1,0 +1,24 @@
+---
+title: Deneme alanı
+description: Bir ink hikâyesini tarayıcıda düzenleyin ve oynayın.
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/tr/ferry.ink?raw';
+import weave from '~/playground/examples/tr/weave.ink?raw';
+import shuffle from '~/playground/examples/tr/shuffle.ink?raw';
+import lists from '~/playground/examples/tr/lists.ink?raw';
+import tunnels from '~/playground/examples/tr/tunnels.ink?raw';
+
+export const examples = {
+	'Seçenekler ve değişkenler': ferry,
+	"Seçenekler ve gather'lar": weave,
+	'Değişen metin': shuffle,
+	'Listeler': lists,
+	"Tunnel'lar ve fonksiyonlar": tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+Hikâye, bir düzenlemeden sonra aynı seçimlerle yeniden başlar. **Bağlantıyı kopyala**, hikâyeyi içeren bir adres oluşturur. Hikâyeler tarayıcınızda derlenip oynatılır ve bir sunucuya gönderilmez. Harici fonksiyonlar ink'teki yedeklerini kullanır; `INCLUDE` burada kullanılamaz.

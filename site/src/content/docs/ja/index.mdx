@@ -1,0 +1,49 @@
+---
+title: ink-luau
+description: inkle の物語用スクリプト言語 ink を、コミュニティが Luau に移植したものです。Roblox と単体の Luau ランタイムで動作します。
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: Luau と Roblox のための ink"
+hero:
+  title: ink でストーリーを書き、Luau でプレイする
+  tagline: inkle の物語用スクリプト言語 ink を、コミュニティが Luau に移植したものです。Roblox と、Lune などの単体の Luau ランタイムで動作します。
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: はじめる
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: プレイグラウンドを開く
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/ja/ferry.ink?raw';
+
+## 試してみる
+
+左側でストーリーを編集し、右側でプレイできます。コンパイルとプレイは、このライブラリがブラウザ内で行います。
+
+<Playground code={ferry} />
+
+## 含まれるもの
+
+<CardGrid>
+	<Card title="コンパイラ" icon="seti:config">
+		Luau で書かれたコンパイラです。ink ソースを公式コンパイラの JSON 形式にコンパイルします。[ストーリーをコンパイルする](guides/compile/)をご覧ください。
+	</Card>
+	<Card title="ランタイム" icon="right-caret">
+		選択肢、変数、リスト、tunnel、thread、flow、セーブデータを使うストーリーをプレイします。名前は ink の C# ランタイムと同じです。[ストーリーをプレイする](guides/play/)をご覧ください。
+	</Card>
+	<Card title="Studio プラグイン" icon="pencil">
+		ライブプレビュー付きの Roblox Studio 用 ink エディタです。15 言語に対応しています。[Studio プラグイン](roblox/studio-plugin/)をご覧ください。
+	</Card>
+	<Card title="Roblox レイヤー" icon="puzzle">
+		プレイヤーごとにサーバーでストーリーを実行します。セーブデータ、会話ボックス、翻訳に対応しています。[Roblox ゲーム](roblox/games/)をご覧ください。
+	</Card>
+</CardGrid>

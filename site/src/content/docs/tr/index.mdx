@@ -1,0 +1,52 @@
+---
+title: ink-luau
+description: inkle'ın hikâye anlatımına yönelik betik dili ink'in, Roblox ve bağımsız Luau çalışma zamanları için topluluk tarafından hazırlanan Luau portu.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: Luau ve Roblox için ink"
+hero:
+  title: Hikâyeleri ink ile yazın, Luau'da oynatın
+  tagline: inkle'ın hikâye anlatımına yönelik betik dili ink'in topluluk tarafından hazırlanan Luau portu. Roblox'ta ve Lune gibi bağımsız Luau çalışma zamanlarında çalışır.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Başlayın
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Deneme alanını açın
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/tr/ferry.ink?raw';
+
+## Deneyin
+
+Hikâyeyi solda düzenleyin, sağda oynayın. Hikâye, tarayıcınızda bu kütüphane tarafından derlenir ve oynatılır.
+
+<Playground code={ferry} />
+
+## Neler içerir?
+
+<CardGrid>
+	<Card title="Derleyici" icon="seti:config">
+		ink kaynağını Luau içinde resmî derleyicinin JSON biçimine derler. Bkz. [Hikâye derleme](guides/compile/).
+	</Card>
+	<Card title="Çalışma zamanı" icon="right-caret">
+		Seçenekler, değişkenler, listeler, tunnel'lar, thread'ler, flow'lar ve kayıtlar içeren hikâyeleri oynatır. Adlar,
+		ink'in C# çalışma zamanındakilerle aynıdır. Bkz. [Hikâye oynatma](guides/play/).
+	</Card>
+	<Card title="Studio eklentisi" icon="pencil">
+		Roblox Studio için canlı önizlemeli, 15 dilde kullanılabilen bir ink düzenleyicisi. Bkz. [Studio
+		eklentisi](roblox/studio-plugin/).
+	</Card>
+	<Card title="Roblox katmanı" icon="puzzle">
+		Sunucuda her oyuncu için bir hikâye çalıştırır; kayıtlar, diyalog kutusu ve çeviriler içerir. Bkz. [Roblox
+		oyunları](roblox/games/).
+	</Card>
+</CardGrid>

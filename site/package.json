@@ -9,7 +9,7 @@
 		"dev": "node tools/prepare.mjs && astro dev",
 		"build": "node tools/prepare.mjs && astro build",
 		"preview": "astro preview",
-		"test": "node tools/test.mjs && node tools/links.mjs",
+		"test": "node tools/translations.mjs && node tools/test.mjs && node tools/links.mjs",
 		"deploy": "pnpm build && pnpm test && wrangler pages deploy --project-name ink-luau --branch main --commit-dirty=true"
 	},
 	"dependencies": {
@@ -26,6 +26,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"astro": "^7.5.1",
 		"codemirror": "^6.0.2",
+		"github-slugger": "^2.0.0",
 		"lz-string": "^1.5.0",
 		"sharp": "^0.35.6",
 		"tailwindcss": "^4.3.5"

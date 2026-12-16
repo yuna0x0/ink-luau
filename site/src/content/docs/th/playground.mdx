@@ -1,0 +1,24 @@
+---
+title: Playground
+description: แก้ไขและเล่นเรื่อง ink ในเบราว์เซอร์
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/th/ferry.ink?raw';
+import weave from '~/playground/examples/th/weave.ink?raw';
+import shuffle from '~/playground/examples/th/shuffle.ink?raw';
+import lists from '~/playground/examples/th/lists.ink?raw';
+import tunnels from '~/playground/examples/th/tunnels.ink?raw';
+
+export const examples = {
+	'ตัวเลือกและตัวแปร': ferry,
+	'ตัวเลือกและ gather': weave,
+	'ข้อความที่เปลี่ยนไป': shuffle,
+	'รายการ': lists,
+	'tunnel และฟังก์ชัน': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+หลังจากแก้ไข เรื่องจะเริ่มใหม่โดยใช้ตัวเลือกเดิม **คัดลอกลิงก์** สร้างที่อยู่ซึ่งมีเรื่องนั้นอยู่ด้วย เรื่องจะคอมไพล์และเล่นในเบราว์เซอร์ของคุณ และไม่ถูกส่งไปยังเซิร์ฟเวอร์ ฟังก์ชันภายนอกใช้ฟังก์ชันสำรองที่เขียนด้วย ink และใช้ `INCLUDE` ที่นี่ไม่ได้

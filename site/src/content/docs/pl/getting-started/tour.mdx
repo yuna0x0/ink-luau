@@ -1,0 +1,97 @@
+---
+title: Przegląd ink
+description: Elementy języka ink z przykładami do edycji i grania.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Krótki przegląd języka. Pełny opis znajduje się w dokumencie [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) firmy inkle. Całość dotyczy także tego portu.
+
+Naciśnij **Graj** w przykładzie, a potem zmień historię.
+
+## Wybory
+
+Wiersz, który zaczyna się od `*`, jest wyborem. Tekst w `[ ]` jest widoczny tylko w wyborze, a nie po nim. `+` tworzy wybór, który pozostaje dostępny po jego dokonaniu. `-` (gather) z powrotem łączy rozgałęzienia.
+
+<Playground
+	code={`W porcie jest cicho.
+* [Wołasz] „Halo?” Nikt nie odpowiada.
+* Patrzysz[ dookoła] na łodzie. Są zacumowane.
+- Siadasz i czekasz.
+-> END`}
+/>
+
+## Knoty i diverty
+
+Knot to nazwana część historii, zapisywana jako `=== name ===`. Divert, `-> name`, przechodzi do niej. `= name` wewnątrz knotu to stitch o adresie `knot.stitch`. `-> END` kończy historię.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Jesteś na ulicy.
++ [Wejdź do sklepu] -> shop
++ [Idź do domu] -> END
+
+=== shop ===
+W sklepie pachnie papierem.
++ [Wyjdź] -> street
+`}
+/>
+
+## Zmienne i warunki
+
+`VAR` deklaruje zmienną globalną, którą gra też może odczytywać i ustawiać. Wiersze z `~` wykonują logikę, a `{ }` wypisuje wartość lub wybiera tekst. Wybór z warunkiem w `{ }` po `*` jest widoczny tylko wtedy, gdy warunek jest spełniony.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+W piwnicy jest {lamp: jasno|ciemno}.
++ {not lamp} [Zapal lampę]
+	~ lamp = true
+	-> cellar
++ {lamp} [Przeczytaj notatkę]
+	„Nakarm kota”, głosi notatka.
+	-> END
+`}
+/>
+
+## Tekst, który się zmienia
+
+`{a|b|c}` za każdym razem pokazuje następny tekst i zatrzymuje się na ostatnim. `{&a|b}` zaczyna od początku, a `{~a|b}` jest losowe. Nazwa knotu to liczba jego odwiedzin.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tik.|Tak.} {Jest wcześnie.|Czas płynie.|Jest późno.}
++ {clock < 5} [Czekaj] -> clock
++ [Idź spać] Liczba odczekanych chwil: {clock - 1}.
+	-> END
+`}
+/>
+
+## Tagi
+
+`# text` po wierszu lub w wyborze to tag. Gracz go nie widzi. Odczytuje go gra, na przykład aby pokazać, kto mówi, albo odtworzyć animację. Playground pokazuje tagi za ich liniami.
+
+<Playground
+	code={`Ahoj! # speaker: Kapitan # anim: wave
+* [Odmachaj # anim: wave]
+- Pomyślnych wiatrów! # speaker: Kapitan
+-> END`}
+/>
+
+## Więcej
+
+- `{ }` w wielu wierszach dla dłuższych warunków
+- Funkcje, tunnele (`-> name ->`) i thready (`<- name`)
+- `LIST` dla stanów i zbiorów rzeczy
+- `INCLUDE`, aby podzielić historię na pliki
+- `EXTERNAL`, aby [wywoływać grę](../../guides/game/)
+
+[Playground](../../playground/) zawiera przykłady niektórych z nich.

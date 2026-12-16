@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: Port buatan komunitas dari ink, bahasa skrip naratif karya inkle, ke Luau, untuk Roblox dan runtime Luau mandiri.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink untuk Luau dan Roblox"
+hero:
+  title: Tulis cerita dengan ink, mainkan di Luau
+  tagline: Port buatan komunitas dari ink, bahasa skrip naratif karya inkle, ke Luau. Berjalan di Roblox dan di runtime Luau mandiri seperti Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Mulai
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Buka playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/id/ferry.ink?raw';
+
+## Coba langsung
+
+Edit cerita di sebelah kiri dan mainkan di sebelah kanan. Cerita dikompilasi dan dimainkan oleh pustaka ini, di browser Anda.
+
+<Playground code={ferry} />
+
+## Yang disertakan
+
+<CardGrid>
+	<Card title="Kompiler" icon="seti:config">
+		Mengompilasi sumber ink ke format JSON kompiler resmi, dengan Luau. Lihat [Mengompilasi
+		cerita](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Memainkan cerita dengan pilihan, variabel, daftar, tunnel, thread, flow, dan data simpanan. Nama-namanya
+		sama dengan runtime C# ink. Lihat [Memainkan cerita](guides/play/).
+	</Card>
+	<Card title="Plugin Studio" icon="pencil">
+		Editor ink untuk Roblox Studio dengan pratinjau langsung, dalam 15 bahasa. Lihat [Plugin
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Lapisan Roblox" icon="puzzle">
+		Menjalankan cerita untuk setiap pemain di server, dengan data simpanan, kotak dialog, dan terjemahan. Lihat [Game
+		Roblox](roblox/games/).
+	</Card>
+</CardGrid>

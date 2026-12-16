@@ -1,10 +1,14 @@
-// Runs the engine of the playground outside the browser.
+// Runs the engine of the playground outside the browser. Run with the name of a
+// folder, such as `ja`, to test the stories of one language.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { runInThisContext } from "node:vm";
+
+import { languages } from "../src/languages.mjs";
+import { storiesOf } from "./stories.mjs";
 
 const file = new URL("../public/engine/engine.js", import.meta.url);
 // The web build looks for these in Node.
@@ -51,25 +55,39 @@ const large = readFileSync(new URL("../../tests/stories/cases/own-expressions/st
 assert.equal((await play(large)).compiled, true);
 
 // Every story on the site has to compile and play without a problem, also when
-// the last choice is made each time.
-const examples = new URL("../src/playground/examples/", import.meta.url);
-const tour = readFileSync(new URL("../src/content/docs/getting-started/tour.mdx", import.meta.url), "utf8");
-const stories = [
-	...readdirSync(examples).map((name) => [name, readFileSync(new URL(name, examples), "utf8")]),
-	...[...tour.matchAll(/code=\{`([^`]*)`\}/g)].map(([, text], at) => [`tour ${at + 1}`, text]),
-];
-for (const [name, text] of stories) {
+// the last choice is made each time. Translations have to play like the English
+// story.
+async function playThrough(name, text, turns) {
+	const shapes = [];
 	for (const pick of ["first", "last"]) {
 		const steps = [];
-		for (let turn = 0; turn < 12; turn++) {
+		for (let turn = 0; turn < turns; turn++) {
 			const result = await play(text, steps);
 			assert.deepEqual([name, result.diagnostics, result.warnings, result.failure], [name, [], [], undefined]);
 			assert.equal(result.turns.length, steps.length + 1, name);
+			shapes.push(`${pick} ${turn + 1}: ${result.turns.at(-1).lines.length} lines, ${result.choices.length} choices`);
 			if (result.choices.length === 0) break;
 			const index = pick === "first" ? 1 : result.choices.length;
 			steps.push({ index, text: result.choices[index - 1].text });
 		}
 	}
+	return shapes;
 }
 
-console.log(`${stories.length} stories play. The engine of the playground works.`);
+const wanted = process.argv[2];
+const english = new Map();
+for (const [name, text] of storiesOf("root")) {
+	if (!wanted) await playThrough(name, text, 12);
+	english.set(name, await playThrough(name, text, 6));
+}
+let count = english.size;
+for (const folder of Object.keys(languages)) {
+	if (folder === "root" || (wanted && folder !== wanted)) continue;
+	for (const [name, text] of storiesOf(folder)) {
+		const label = `${folder}/${name}`;
+		assert.deepEqual(await playThrough(label, text, 6), english.get(name), label);
+		count++;
+	}
+}
+
+console.log(`${count} stories play. The engine of the playground works.`);

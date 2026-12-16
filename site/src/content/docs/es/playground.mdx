@@ -1,0 +1,24 @@
+---
+title: Playground
+description: Edita y juega una historia de ink en el navegador.
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/es/ferry.ink?raw';
+import weave from '~/playground/examples/es/weave.ink?raw';
+import shuffle from '~/playground/examples/es/shuffle.ink?raw';
+import lists from '~/playground/examples/es/lists.ink?raw';
+import tunnels from '~/playground/examples/es/tunnels.ink?raw';
+
+export const examples = {
+	'Opciones y variables': ferry,
+	'Opciones y gathers': weave,
+	'Texto que cambia': shuffle,
+	'Listas': lists,
+	'Tunnels y funciones': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+Después de una edición, la historia se reinicia con las mismas elecciones. **Copiar enlace** crea una dirección que contiene la historia. Las historias se compilan y se ejecutan en tu navegador y no se envían a ningún servidor. Las funciones externas usan su función alternativa en ink, e `INCLUDE` no está disponible aquí.

@@ -1,0 +1,97 @@
+---
+title: Tur ink
+description: Bagian-bagian bahasa ink, dengan contoh untuk diedit dan dimainkan.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Ikhtisar singkat tentang bahasa ink. Penjelasan lengkapnya ada di [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) dari inkle. Semua isinya berlaku untuk port ini.
+
+Tekan **Mainkan** pada sebuah contoh, lalu ubah ceritanya.
+
+## Pilihan
+
+Baris yang diawali `*` adalah pilihan. Teks di dalam `[ ]` hanya ditampilkan pada pilihan, tidak setelahnya. Tanda `+` membuat pilihan yang tetap ada setelah diambil. Tanda `-` (gather) menyatukan kembali cabang-cabangnya.
+
+<Playground
+	code={`Pelabuhan sunyi.
+* [Panggil seseorang] “Halo?” Tidak ada yang menjawab.
+* Lihat[ sekeliling] perahu-perahu itu. Semuanya tertambat.
+- Kamu duduk dan menunggu.
+-> END`}
+/>
+
+## Knot dan divert
+
+Knot adalah bagian cerita yang bernama, ditulis sebagai `=== name ===`. Divert, `-> name`, melompat ke sana. `= name` di dalam knot adalah stitch, dengan alamat `knot.stitch`. `-> END` mengakhiri cerita.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Kamu berada di jalan.
++ [Masuk ke toko] -> shop
++ [Pulang] -> END
+
+=== shop ===
+Toko itu berbau kertas.
++ [Keluar] -> street
+`}
+/>
+
+## Variabel dan kondisi
+
+`VAR` mendeklarasikan variabel global, yang juga dapat dibaca dan diatur oleh game. Baris dengan `~` menjalankan logika, dan `{ }` mencetak nilai atau memilih teks. Kondisi di dalam `{ }` setelah `*` menyembunyikan pilihan jika tidak terpenuhi.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+Ruang bawah tanah itu {lamp: terang|gelap}.
++ {not lamp} [Nyalakan lampu]
+	~ lamp = true
+	-> cellar
++ {lamp} [Baca catatan]
+	“Beri makan kucing,” begitu isinya.
+	-> END
+`}
+/>
+
+## Teks yang berubah
+
+`{a|b|c}` menampilkan teks berikutnya setiap kali dan berhenti di teks terakhir. `{&a|b}` mulai lagi dari awal, dan `{~a|b}` memilih secara acak. Nama knot bernilai jumlah kunjungan ke knot tersebut.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tik.|Tok.} {Hari masih pagi.|Waktu berlalu.|Hari sudah larut.}
++ {clock < 5} [Tunggu] -> clock
++ [Tidur] Kamu menunggu {clock - 1} kali.
+	-> END
+`}
+/>
+
+## Tag
+
+`# text` setelah sebuah baris atau di dalam pilihan adalah tag. Pemain tidak melihatnya. Game membacanya, misalnya untuk menampilkan siapa yang berbicara atau memutar animasi. Playground menampilkan tag di belakang barisnya.
+
+<Playground
+	code={`Ahoi! # speaker: Kapten # anim: wave
+* [Balas lambaian # anim: wave]
+- Semoga anginnya baik! # speaker: Kapten
+-> END`}
+/>
+
+## Lainnya
+
+- `{ }` pada beberapa baris untuk kondisi yang lebih panjang
+- Fungsi, tunnel (`-> name ->`), dan thread (`<- name`)
+- `LIST` untuk status dan kumpulan benda
+- `INCLUDE` untuk membagi cerita menjadi beberapa file
+- `EXTERNAL` untuk [memanggil game](../../guides/game/)
+
+[Playground](../../playground/) memuat contoh untuk beberapa di antaranya.

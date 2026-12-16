@@ -1,0 +1,34 @@
+---
+title: Baris perintah
+description: Kompilasi cerita dan kumpulkan teks untuk diterjemahkan dengan Lune.
+sidebar:
+  order: 5
+---
+
+Repositori memiliki dua perintah untuk [Lune](https://lune-org.github.io/docs). Jalankan keduanya di folder repositori setelah `rokit install`.
+
+## compile
+
+Mengompilasi file ink ke JSON.
+
+```sh
+lune run tools/lune/compile ferry.ink
+lune run tools/lune/compile -c -o story.json ferry.ink
+```
+
+| Opsi | Arti |
+| --- | --- |
+| `-o PATH` | File keluaran. Default: nama file masukan ditambah `.json` |
+| `-c`, `--count-all-visits` | Menghitung kunjungan ke semua knot, stitch, pilihan, dan gather |
+
+`INCLUDE` bersifat relatif terhadap folder file utama dan tidak dapat keluar dari folder itu.
+
+## strings
+
+Mengumpulkan teks dari cerita terkompilasi ke dalam tabel untuk pelokalan Roblox.
+
+```sh
+lune run tools/lune/strings story.ink.json strings.csv
+```
+
+Jalankan lagi setelah cerita berubah: terjemahan yang sudah ada di file tetap dipertahankan. Lihat [Terjemahan](../../roblox/translations/).

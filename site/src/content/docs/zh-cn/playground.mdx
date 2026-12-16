@@ -1,0 +1,24 @@
+---
+title: 演练场
+description: 在浏览器中编辑并试玩 ink 故事。
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/zh-cn/ferry.ink?raw';
+import weave from '~/playground/examples/zh-cn/weave.ink?raw';
+import shuffle from '~/playground/examples/zh-cn/shuffle.ink?raw';
+import lists from '~/playground/examples/zh-cn/lists.ink?raw';
+import tunnels from '~/playground/examples/zh-cn/tunnels.ink?raw';
+
+export const examples = {
+	'选项和变量': ferry,
+	'选项和 gather': weave,
+	'会变化的文本': shuffle,
+	'列表': lists,
+	'tunnel 和函数': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+编辑之后，故事会重新开始，并沿用相同的选择。**复制链接**会生成包含故事内容的网址。故事在你的浏览器中编译和运行，不会发送到服务器。外部函数会使用 ink 中的后备函数，而 `INCLUDE` 在这里不可用。

@@ -5,34 +5,36 @@
 import Default from '@astrojs/starlight/components/PageFrame.astro';
 import { Image } from 'astro:assets';
 import cat from '../assets/blob-cat.svg';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import { link } from '../links';
 
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { t } = Astro.locals;
+const { hasSidebar, locale } = Astro.locals.starlightRoute;
 const repository = 'https://github.com/yuna0x0/ink-luau';
 const sections = [
 	{
-		title: 'Learn',
+		title: t('site.learn'),
 		links: [
-			{ label: 'Introduction', href: link('getting-started/introduction/') },
-			{ label: 'A tour of ink', href: link('getting-started/tour/') },
-			{ label: 'Playground', href: link('playground/') },
+			{ label: t('footer.introduction'), href: link('getting-started/introduction/', locale) },
+			{ label: t('footer.tour'), href: link('getting-started/tour/', locale) },
+			{ label: t('site.playground'), href: link('playground/', locale) },
 		],
 	},
 	{
-		title: 'Use',
+		title: t('footer.use'),
 		links: [
-			{ label: 'Play a story', href: link('guides/play/') },
-			{ label: 'Roblox games', href: link('roblox/games/') },
-			{ label: 'API reference', href: link('reference/ink/') },
+			{ label: t('footer.play'), href: link('guides/play/', locale) },
+			{ label: t('footer.games'), href: link('roblox/games/', locale) },
+			{ label: t('site.reference'), href: link('reference/ink/', locale) },
 		],
 	},
 	{
-		title: 'Project',
+		title: t('footer.project'),
 		links: [
 			{ label: 'GitHub', href: repository },
-			{ label: 'Issues', href: `${repository}/issues` },
-			{ label: 'Contributing', href: link('contributing/setup/') },
-			{ label: 'Licences', href: link('licences.txt') },
+			{ label: t('footer.issues'), href: `${repository}/issues` },
+			{ label: t('site.contributing'), href: link('contributing/setup/', locale) },
+			{ label: t('footer.licences'), href: link('licences.txt') },
 		],
 	},
 ];
@@ -49,11 +51,8 @@ const sections = [
 			<div class="footer-content">
 				<div class="footer-intro">
 					<p class="footer-title">ink-luau</p>
-					<p>A community-made port of ink to Luau, under the MIT licence.</p>
-					<p>
-						Not affiliated with or endorsed by inkle, Roblox or the Luau team. Luau is a trademark of
-						Roblox Corporation.
-					</p>
+					<p>{t('footer.about')}</p>
+					<p>{t('footer.disclaimer')}</p>
 				</div>
 				<nav class="footer-sitemap" aria-label="Footer">
 					{sections.map((section) => (
@@ -71,8 +70,9 @@ const sections = [
 				</nav>
 			</div>
 			<div class="footer-meta">
-				<Image src={cat} alt="A blob cat that holds the ink-luau logo" width="40" height="36" />
-				<a href={`${repository}/issues/new`}>Report a problem with this site</a>
+				<Image src={cat} alt={t('footer.cat')} width="40" height="36" />
+				<a href={`${repository}/issues/new`}>{t('footer.report')}</a>
+				<div class="footer-language"><LanguageSelect /></div>
 			</div>
 		</footer>
 	)
@@ -102,6 +102,10 @@ const sections = [
 			margin: 3rem auto 0;
 			border-top: 1px solid var(--sl-color-hairline-shade);
 			padding-top: 1.25rem;
+		}
+
+		.footer-language {
+			margin-inline-start: auto;
 		}
 
 		.footer-intro {

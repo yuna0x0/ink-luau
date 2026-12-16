@@ -1,0 +1,97 @@
+---
+title: Một vòng quanh ink
+description: Các thành phần của ngôn ngữ ink, với những ví dụ để sửa và chơi.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Đây là phần tổng quan ngắn về ngôn ngữ. Bản mô tả đầy đủ nằm trong [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) của inkle. Toàn bộ nội dung đó đều áp dụng cho bản port này.
+
+Nhấn **Chơi** trong một ví dụ, rồi sửa truyện.
+
+## Lựa chọn
+
+Dòng bắt đầu bằng `*` là một lựa chọn. Văn bản trong `[ ]` chỉ hiện trong lựa chọn, không hiện sau khi chọn. Dấu `+` tạo một lựa chọn vẫn còn sau khi đã được chọn. Dấu `-` (gather) gộp các nhánh lại với nhau.
+
+<Playground
+	code={`Bến cảng vắng lặng.
+* [Gọi to] “Có ai không?” Không ai trả lời.
+* Nhìn[ quanh] những con thuyền. Chúng đều được buộc chặt.
+- Bạn ngồi xuống và chờ đợi.
+-> END`}
+/>
+
+## Knot và divert
+
+Knot là một phần có tên của truyện, được viết là `=== name ===`. Divert, `-> name`, chuyển đến phần đó. `= name` bên trong một knot là một stitch, có địa chỉ là `knot.stitch`. `-> END` kết thúc truyện.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Bạn đang ở trên phố.
++ [Vào cửa hàng] -> shop
++ [Về nhà] -> END
+
+=== shop ===
+Cửa hàng thoang thoảng mùi giấy.
++ [Đi ra] -> street
+`}
+/>
+
+## Biến và điều kiện
+
+`VAR` khai báo một biến toàn cục mà trò chơi cũng có thể đọc và đặt giá trị. Các dòng có `~` chạy logic, còn `{ }` in một giá trị hoặc chọn văn bản. Điều kiện trong `{ }` đặt sau `*` sẽ ẩn lựa chọn khi không thỏa mãn.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+Căn hầm {lamp: sáng sủa|tối om}.
++ {not lamp} [Thắp đèn]
+	~ lamp = true
+	-> cellar
++ {lamp} [Đọc mẩu giấy]
+	“Nhớ cho mèo ăn”, mẩu giấy viết.
+	-> END
+`}
+/>
+
+## Văn bản thay đổi
+
+`{a|b|c}` mỗi lần hiện văn bản tiếp theo và dừng ở văn bản cuối cùng. `{&a|b}` quay lại từ đầu, còn `{~a|b}` chọn ngẫu nhiên. Tên của một knot có giá trị là số lần knot đó được ghé thăm.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tích.|Tắc.} {Trời còn sớm.|Thời gian trôi qua.|Đã muộn rồi.}
++ {clock < 5} [Chờ] -> clock
++ [Đi ngủ] Bạn đã chờ {clock - 1} lần.
+	-> END
+`}
+/>
+
+## Thẻ
+
+`# text` sau một dòng hoặc trong một lựa chọn là một thẻ (tag). Người chơi không nhìn thấy thẻ. Trò chơi đọc thẻ, chẳng hạn để hiển thị ai đang nói hoặc để phát một hoạt ảnh. Playground hiện các thẻ ở phía sau dòng của chúng.
+
+<Playground
+	code={`Xin chào! # speaker: Thuyền trưởng # anim: wave
+* [Vẫy tay chào lại # anim: wave]
+- Chúc thuận buồm xuôi gió! # speaker: Thuyền trưởng
+-> END`}
+/>
+
+## Các phần khác
+
+- `{ }` trải trên nhiều dòng cho các điều kiện dài hơn
+- Hàm, tunnel (`-> name ->`) và thread (`<- name`)
+- `LIST` cho các trạng thái và tập hợp đồ vật
+- `INCLUDE` để chia truyện thành nhiều tệp
+- `EXTERNAL` để [gọi trò chơi](../../guides/game/)
+
+[Playground](../../playground/) có ví dụ cho một số phần trong đó.

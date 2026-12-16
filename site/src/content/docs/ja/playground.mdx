@@ -1,0 +1,24 @@
+---
+title: プレイグラウンド
+description: ブラウザで ink ストーリーを編集してプレイします。
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/ja/ferry.ink?raw';
+import weave from '~/playground/examples/ja/weave.ink?raw';
+import shuffle from '~/playground/examples/ja/shuffle.ink?raw';
+import lists from '~/playground/examples/ja/lists.ink?raw';
+import tunnels from '~/playground/examples/ja/tunnels.ink?raw';
+
+export const examples = {
+	'選択肢と変数': ferry,
+	'選択肢と gather': weave,
+	'変化するテキスト': shuffle,
+	'リスト': lists,
+	'tunnel と関数': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+ストーリーを編集すると、同じ選択肢を選んだ状態で最初から再開します。**リンクをコピー**は、ストーリーを含むアドレスを作成します。ストーリーのコンパイルとプレイはブラウザ内で行われ、サーバーには送信されません。外部関数には ink のフォールバックが使われます。ここでは `INCLUDE` は使えません。

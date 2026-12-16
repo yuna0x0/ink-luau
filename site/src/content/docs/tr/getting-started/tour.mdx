@@ -1,0 +1,97 @@
+---
+title: ink turu
+description: ink dilinin bölümleri ve düzenleyip oynayabileceğiniz örnekler.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Bu sayfa dile kısa bir genel bakıştır. Tam açıklama, inkle'ın [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) belgesindedir. Oradaki her şey bu port için de geçerlidir.
+
+Bir örnekte **Oyna** düğmesine basın, sonra hikâyeyi değiştirin.
+
+## Seçenekler
+
+`*` ile başlayan satır bir seçenektir. `[ ]` içindeki metin yalnızca seçenekte gösterilir, seçimden sonra gösterilmez. `+`, seçildikten sonra da kalan bir seçenek oluşturur. `-`, dalları yeniden birleştirir.
+
+<Playground
+	code={`Liman sessiz.
+* [Seslen] “Kimse var mı?” Kimse cevap vermiyor.
+* Tekneler[e bak] iskeleye bağlı duruyor.
+- Oturup bekliyorsun.
+-> END`}
+/>
+
+## Knot'lar ve divert'ler
+
+Knot, hikâyenin adı olan bir bölümüdür ve `=== name ===` biçiminde yazılır. Divert, yani `-> name`, oraya gider. Knot içindeki `= name` bir stitch'tir ve adresi `knot.stitch` olur. `-> END` hikâyeyi bitirir.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Sokaktasın.
++ [Dükkâna gir] -> shop
++ [Eve git] -> END
+
+=== shop ===
+Dükkân kâğıt kokuyor.
++ [Çık] -> street
+`}
+/>
+
+## Değişkenler ve koşullar
+
+`VAR`, oyunun da okuyup ayarlayabildiği genel bir değişken tanımlar. `~` içeren satırlar mantık çalıştırır, `{ }` ise bir değer yazdırır veya metin seçer. `*` işaretinden sonra `{ }` içinde koşulu olan bir seçenek yalnızca koşul doğruysa gösterilir.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+Bodrum {lamp:aydınlık|karanlık}.
++ {not lamp} [Lambayı yak]
+	~ lamp = true
+	-> cellar
++ {lamp} [Notu oku]
+	Notta “Kediyi besle” yazıyor.
+	-> END
+`}
+/>
+
+## Değişen metin
+
+`{a|b|c}` her seferinde sıradaki metni gösterir ve sonuncusunda kalır. `{&a|b}` baştan başlar, `{~a|b}` ise rastgeledir. Bir knot'un adı, o knot'un kaç kez ziyaret edildiğini verir.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tik.|Tak.} {Vakit erken.|Zaman geçiyor.|Vakit geç oldu.}
++ {clock < 5} [Bekle] -> clock
++ [Uyu] {clock - 1} kez bekledin.
+	-> END
+`}
+/>
+
+## Etiketler
+
+Bir satırdan sonra veya bir seçeneğin içinde yer alan `# text` bir etikettir. Oyuncu onu görmez. Oyun ise okur ve örneğin kimin konuştuğunu göstermek veya bir animasyon oynatmak için kullanır. Deneme alanı, etiketleri ait oldukları satırların sonunda gösterir.
+
+<Playground
+	code={`Hey, merhaba! # speaker: Kaptan # anim: wave
+* [Sen de el salla # anim: wave]
+- Yolun açık olsun! # speaker: Kaptan
+-> END`}
+/>
+
+## Daha fazlası
+
+- Daha uzun koşullar için birden çok satıra yayılan `{ }`
+- Fonksiyonlar, tunnel'lar (`-> name ->`) ve thread'ler (`<- name`)
+- Durumlar ve nesne kümeleri için `LIST`
+- Hikâyeyi dosyalara bölmek için `INCLUDE`
+- [Oyunu çağırmak](../../guides/game/) için `EXTERNAL`
+
+[Deneme alanında](../../playground/) bunların bazılarının örnekleri vardır.

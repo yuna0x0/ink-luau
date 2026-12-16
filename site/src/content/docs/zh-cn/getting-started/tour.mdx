@@ -1,0 +1,97 @@
+---
+title: ink 导览
+description: ink 语言的各个部分，附有可以编辑和试玩的示例。
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+这是 ink 语言的简短概览。完整说明见 inkle 的 [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md)，其中的所有内容都适用于这个移植版。
+
+在示例中点击**试玩**，然后修改故事。
+
+## 选项
+
+以 `*` 开头的一行是选项。`[ ]` 中的文本只显示在选项中，选择之后不会再出现。`+` 会创建选过之后仍然保留的选项。`-` 会让各个分支重新汇合。
+
+<Playground
+	code={`港口一片寂静。
+* [大喊] “有人吗？”没有人回答。
+* 看看[四周]码头边的船。船都系着缆绳。
+- 你坐下来等待。
+-> END`}
+/>
+
+## knot 和 divert
+
+knot 是故事中有名称的段落，写作 `=== name ===`。divert（跳转）写作 `-> name`，会前往该处。knot 里的 `= name` 是 stitch，地址为 `knot.stitch`。`-> END` 会结束故事。
+
+<Playground
+	code={`-> street
+
+=== street ===
+你在街上。
++ [走进商店] -> shop
++ [回家] -> END
+
+=== shop ===
+店里有一股纸张的气味。
++ [离开] -> street
+`}
+/>
+
+## 变量和条件
+
+`VAR` 声明一个全局变量，游戏也可以读取和设置它。以 `~` 开头的行执行逻辑，`{ }` 则输出值或选择文本。如果选项的 `*` 后面有 `{ }` 条件，只有条件成立时才会显示。
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+地窖里{lamp:很明亮|很暗}。
++ {not lamp} [点灯]
+	~ lamp = true
+	-> cellar
++ {lamp} [读纸条]
+	纸条上写着：“记得喂猫。”
+	-> END
+`}
+/>
+
+## 会变化的文本
+
+`{a|b|c}` 每次显示下一段文本，到最后一段后就不再变化。`{&a|b}` 会从头循环，`{~a|b}` 则是随机的。knot 的名称表示它被访问的次数。
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&滴。|答。}{时间还早。|时间慢慢过去。|时间很晚了。}
++ {clock < 5} [等待] -> clock
++ [睡觉] 你等了 {clock - 1} 次。
+	-> END
+`}
+/>
+
+## 标签
+
+在一行文本后面或选项中的 `# text` 是标签。玩家看不到标签。游戏会读取标签，例如用来显示说话者或播放动画。演练场会在该行文本后面显示标签。
+
+<Playground
+	code={`喂！ # speaker: 船长 # anim: wave
+* [挥手回应 # anim: wave]
+- 一路顺风！ # speaker: 船长
+-> END`}
+/>
+
+## 更多功能
+
+- 跨越多行的 `{ }`，用于较长的条件
+- 函数、tunnel（`-> name ->`）和 thread（`<- name`）
+- `LIST`，用于表示状态和一组事物
+- `INCLUDE`，将故事拆分成多个文件
+- `EXTERNAL`，用来[调用游戏](../../guides/game/)
+
+[演练场](../../playground/)中有其中一部分的示例。

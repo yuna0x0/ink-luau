@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added the [documentation](https://ink-luau.pages.dev) with guides, an API reference and a playground.
+- Added the [documentation](https://ink-luau.yuna0x0.com) with guides in 15 languages, an API reference and a playground.
 - Added `InkRoblox`: runs a story for each player on the server, with saves, a dialogue UI and translations, and an example place.
 - Added the Lune command `strings`, which collects the texts of a story for translation.
 - Added a Roblox Studio plugin for editing, compiling, previewing and saving ink stories in a place, in 15 languages.

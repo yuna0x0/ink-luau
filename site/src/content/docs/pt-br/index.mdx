@@ -1,0 +1,53 @@
+---
+title: ink-luau
+description: Um port do ink, a linguagem de script narrativo da inkle, para Luau, feito pela comunidade, para o Roblox e para runtimes de Luau independentes.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink para Luau e Roblox"
+hero:
+  title: Escreva histórias em ink e jogue-as em Luau
+  tagline: Um port do ink, a linguagem de script narrativo da inkle, para Luau, feito pela comunidade. Funciona no Roblox e em runtimes de Luau independentes, como o Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Primeiros passos
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Abrir o playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/pt-br/ferry.ink?raw';
+
+## Experimente
+
+Edite a história à esquerda e jogue-a à direita. Esta biblioteca a compila e a executa no seu navegador.
+
+<Playground code={ferry} />
+
+## O que está incluído
+
+<CardGrid>
+	<Card title="Compilador" icon="seti:config">
+		Compila código-fonte ink para o formato JSON do compilador oficial, em Luau. Consulte [Compilar uma
+		história](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Executa histórias com escolhas, variáveis, listas, tunnels, threads, flows e dados salvos. Os nomes são
+		os do runtime do ink em C#. Consulte [Executar uma história](guides/play/).
+	</Card>
+	<Card title="Plugin do Studio" icon="pencil">
+		Um editor ink para o Roblox Studio com prévia ao vivo, em 15 idiomas. Consulte [Plugin do
+		Studio](roblox/studio-plugin/).
+	</Card>
+	<Card title="Camada do Roblox" icon="puzzle">
+		Executa uma história para cada jogador no servidor, com dados salvos, uma caixa de diálogo e traduções.
+		Consulte [Jogos do Roblox](roblox/games/).
+	</Card>
+</CardGrid>

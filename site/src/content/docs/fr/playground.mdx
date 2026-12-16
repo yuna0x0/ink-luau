@@ -1,0 +1,24 @@
+---
+title: Bac à sable
+description: Modifiez et jouez une histoire ink dans le navigateur.
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/fr/ferry.ink?raw';
+import weave from '~/playground/examples/fr/weave.ink?raw';
+import shuffle from '~/playground/examples/fr/shuffle.ink?raw';
+import lists from '~/playground/examples/fr/lists.ink?raw';
+import tunnels from '~/playground/examples/fr/tunnels.ink?raw';
+
+export const examples = {
+	'Choix et variables': ferry,
+	'Choix et gathers': weave,
+	'Texte changeant': shuffle,
+	'Listes': lists,
+	'Tunnels et fonctions': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+Après une modification, l’histoire redémarre avec les mêmes choix. **Copier le lien** crée une adresse qui contient l’histoire. Les histoires sont compilées et jouées dans votre navigateur et ne sont pas envoyées à un serveur. Les fonctions externes utilisent leur fonction de repli en ink, et `INCLUDE` n’est pas disponible ici.

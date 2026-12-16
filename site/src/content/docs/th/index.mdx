@@ -1,0 +1,50 @@
+---
+title: ink-luau
+description: พอร์ตของ ink ภาษาสคริปต์สำหรับเล่าเรื่องของ inkle มาเป็น Luau จัดทำโดยชุมชน สำหรับ Roblox และรันไทม์ Luau แบบสแตนด์อโลน
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink สำหรับ Luau และ Roblox"
+hero:
+  title: เขียนเรื่องด้วย ink แล้วเล่นใน Luau
+  tagline: พอร์ตของ ink ภาษาสคริปต์สำหรับเล่าเรื่องของ inkle มาเป็น Luau จัดทำโดยชุมชน ทำงานได้ทั้งใน Roblox และในรันไทม์ Luau แบบสแตนด์อโลน เช่น Lune
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: เริ่มต้นใช้งาน
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: เปิด Playground
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/th/ferry.ink?raw';
+
+## ลองใช้งาน
+
+แก้ไขเรื่องทางซ้ายแล้วเล่นทางขวา ไลบรารีนี้เป็นตัวคอมไพล์และเล่นเรื่องในเบราว์เซอร์ของคุณ
+
+<Playground code={ferry} />
+
+## สิ่งที่มีให้
+
+<CardGrid>
+	<Card title="คอมไพเลอร์" icon="seti:config">
+		คอมไพล์ซอร์ส ink เป็นรูปแบบ JSON ของคอมไพเลอร์ทางการ ด้วย Luau ดู[คอมไพล์เรื่อง](guides/compile/)
+	</Card>
+	<Card title="รันไทม์" icon="right-caret">
+		เล่นเรื่องที่มีตัวเลือก ตัวแปร รายการ tunnel, thread, flow และการบันทึก ชื่อต่าง ๆ ใช้ตามรันไทม์ C# ของ ink
+		ดู[เล่นเรื่อง](guides/play/)
+	</Card>
+	<Card title="ปลั๊กอิน Studio" icon="pencil">
+		ตัวแก้ไข ink สำหรับ Roblox Studio พร้อมการแสดงตัวอย่างแบบสด ใช้ได้ 15 ภาษา ดู[ปลั๊กอิน Studio](roblox/studio-plugin/)
+	</Card>
+	<Card title="เลเยอร์ Roblox" icon="puzzle">
+		รันเรื่องให้ผู้เล่นแต่ละคนบนเซิร์ฟเวอร์ พร้อมการบันทึก กล่องบทสนทนา และการแปลภาษา ดู[เกม Roblox](roblox/games/)
+	</Card>
+</CardGrid>

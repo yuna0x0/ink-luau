@@ -1,0 +1,24 @@
+---
+title: Playground
+description: Edit dan mainkan cerita ink di browser.
+template: splash
+---
+
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/id/ferry.ink?raw';
+import weave from '~/playground/examples/id/weave.ink?raw';
+import shuffle from '~/playground/examples/id/shuffle.ink?raw';
+import lists from '~/playground/examples/id/lists.ink?raw';
+import tunnels from '~/playground/examples/id/tunnels.ink?raw';
+
+export const examples = {
+	'Pilihan dan variabel': ferry,
+	'Pilihan dan gather': weave,
+	'Teks yang berubah': shuffle,
+	'Daftar': lists,
+	'Tunnel dan fungsi': tunnels,
+};
+
+<Playground code={ferry} examples={examples} autoplay />
+
+Setelah diedit, cerita dimulai ulang dengan pilihan yang sama. **Salin tautan** membuat alamat yang memuat ceritanya. Cerita dikompilasi dan dimainkan di browser Anda dan tidak dikirim ke server. Fungsi eksternal memakai fungsi cadangannya di ink, dan `INCLUDE` tidak tersedia di sini.

@@ -1,0 +1,54 @@
+---
+title: ink-luau
+description: Eine von der Community erstellte Luau-Portierung von ink, der Skriptsprache von inkle für interaktive Geschichten, für Roblox und eigenständige Luau-Runtimes.
+template: splash
+head:
+  - tag: title
+    content: "ink-luau: ink für Luau und Roblox"
+hero:
+  title: Schreibe Geschichten in ink und spiele sie in Luau
+  tagline: Eine von der Community erstellte Luau-Portierung von ink, der Skriptsprache von inkle für interaktive Geschichten. Sie läuft in Roblox und in eigenständigen Luau-Runtimes wie Lune.
+  image:
+    dark: ../../../../../assets/branding/ink-luau-icon-dark.svg
+    light: ../../../../../assets/branding/ink-luau-icon-light.svg
+    alt: ""
+  actions:
+    - text: Erste Schritte
+      link: getting-started/introduction/
+      icon: right-arrow
+    - text: Playground öffnen
+      link: playground/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '~/components/Playground.astro';
+import ferry from '~/playground/examples/de/ferry.ink?raw';
+
+## Ausprobieren
+
+Bearbeite die Geschichte links und spiele sie rechts. Diese Bibliothek kompiliert die Geschichte und spielt sie ab, direkt in deinem Browser.
+
+<Playground code={ferry} />
+
+## Was enthalten ist
+
+<CardGrid>
+	<Card title="Compiler" icon="seti:config">
+		Kompiliert ink-Quelltext in das JSON-Format des offiziellen Compilers, in Luau. Siehe [Eine
+		Geschichte kompilieren](guides/compile/).
+	</Card>
+	<Card title="Runtime" icon="right-caret">
+		Spielt Geschichten ab, mit Auswahlmöglichkeiten, Variablen, Listen, Tunnels, Threads, Flows und
+		Spielständen. Die Namen sind die der C#-Runtime von ink. Siehe [Eine Geschichte
+		abspielen](guides/play/).
+	</Card>
+	<Card title="Studio-Plugin" icon="pencil">
+		Ein ink-Editor für Roblox Studio mit Live-Vorschau, in 15 Sprachen. Siehe
+		[Studio-Plugin](roblox/studio-plugin/).
+	</Card>
+	<Card title="Roblox-Schicht" icon="puzzle">
+		Führt auf dem Server für jeden Spieler eine Geschichte aus, mit Spielständen, einer Dialogbox und
+		Übersetzungen. Siehe [Roblox-Spiele](roblox/games/).
+	</Card>
+</CardGrid>

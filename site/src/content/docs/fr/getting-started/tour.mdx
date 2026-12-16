@@ -1,0 +1,97 @@
+---
+title: Visite guidée d’ink
+description: Les éléments du langage ink, avec des exemples à modifier et à jouer.
+sidebar:
+  order: 4
+---
+
+import Playground from '~/components/Playground.astro';
+
+Un aperçu rapide du langage. La description complète se trouve dans [Writing with ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md), d’inkle. Elle s’applique entièrement à ce portage.
+
+Cliquez sur **Jouer** dans un exemple, puis modifiez l’histoire.
+
+## Choix
+
+Une ligne qui commence par `*` est un choix. Le texte entre `[ ]` s’affiche seulement dans le choix, pas après. Un `+` crée un choix qui reste disponible après avoir été fait. Un `-` (gather) réunit les branches.
+
+<Playground
+	code={`Le port est calme.
+* [Vous appelez] « Il y a quelqu’un ? » Personne ne répond.
+* Vous regardez[ autour de vous] les bateaux. Ils sont amarrés.
+- Vous vous asseyez et vous attendez.
+-> END`}
+/>
+
+## Knots et diverts
+
+Un knot est une partie nommée de l’histoire, écrite `=== name ===`. Un divert, `-> name`, y mène. `= name` à l’intérieur d’un knot est un stitch, dont l’adresse est `knot.stitch`. `-> END` termine l’histoire.
+
+<Playground
+	code={`-> street
+
+=== street ===
+Vous êtes dans la rue.
++ [Entrer dans la boutique] -> shop
++ [Rentrer chez vous] -> END
+
+=== shop ===
+La boutique sent le papier.
++ [Sortir] -> street
+`}
+/>
+
+## Variables et conditions
+
+`VAR` déclare une variable globale, que le jeu peut aussi lire et modifier. Les lignes avec `~` exécutent de la logique, et `{ }` affiche une valeur ou choisit un texte. Un choix avec une condition entre `{ }` après le `*` s’affiche seulement si la condition est vraie.
+
+<Playground
+	code={`VAR lamp = false
+-> cellar
+
+=== cellar ===
+La cave est {lamp: éclairée|sombre}.
++ {not lamp} [Allumer la lampe]
+	~ lamp = true
+	-> cellar
++ {lamp} [Lire le mot]
+	« Nourrir le chat », dit le mot.
+	-> END
+`}
+/>
+
+## Texte changeant
+
+`{a|b|c}` affiche le texte suivant à chaque fois et reste sur le dernier. `{&a|b}` recommence au début, et `{~a|b}` est aléatoire. Le nom d’un knot donne le nombre de fois où il a été visité.
+
+<Playground
+	code={`-> clock
+
+=== clock ===
+{&Tic.|Tac.} {Il est tôt.|Le temps passe.|Il est tard.}
++ {clock < 5} [Attendre] -> clock
++ [Dormir] Vous avez attendu {clock - 1} fois.
+	-> END
+`}
+/>
+
+## Tags
+
+`# text` après une ligne ou dans un choix est un tag. Le joueur ne le voit pas. Le jeu le lit, par exemple pour indiquer qui parle ou pour jouer une animation. Le bac à sable affiche les tags après leurs lignes.
+
+<Playground
+	code={`Ohé ! # speaker: Capitaine # anim: wave
+* [Répondre d’un signe # anim: wave]
+- Bon vent ! # speaker: Capitaine
+-> END`}
+/>
+
+## Autres éléments
+
+- `{ }` sur plusieurs lignes pour des conditions plus longues
+- Les fonctions, les tunnels (`-> name ->`) et les threads (`<- name`)
+- `LIST` pour des états et des ensembles de choses
+- `INCLUDE` pour répartir une histoire dans plusieurs fichiers
+- `EXTERNAL` pour [appeler le jeu](../../guides/game/)
+
+Le [bac à sable](../../playground/) contient des exemples de certains de ces éléments.

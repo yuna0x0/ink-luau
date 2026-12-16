@@ -28,8 +28,20 @@ Date: 2026-12-16. Stage 7. For the owner's review.
 - The engine is 4.7 MB, or 1.4 MB compressed. Pages with small examples load it after a click on Play.
 - **Copy link** puts the compressed story in the part of the address after `#`, which browsers do not send to the server.
 
+## Languages
+
+The owner asked for the languages of Roblox Studio, the same 15 as in the [plugin](0008-studio-plugin.md#language).
+
+- Starlight shows a page without a translation in English, with a note. The API reference uses this: it is generated from comments in English.
+- Code, inline code and terms of ink are the same in all languages, as in the plugin. Comments in code and the stories of the playground are translated.
+- The headings of a translated page get the anchors of the English page (`src/heading-ids.mjs`), so the links are the same in all languages.
+- `tools/translations.mjs` compares the structure of each page with the English one, `tools/test.mjs` plays the stories of all languages and compares the number of lines and choices, and `tools/links.mjs` compares the anchors.
+- Pagefind 1.6 does not choose the language of its own texts, so they are in `src/content/i18n` too (`pagefind.*`), taken from its translations.
+- The site does not redirect by the language of the browser. Visitors choose it in the header, or in the footer of pages without a menu on small screens.
+- Messages of the compiler and the runtime are in English, as in the plugin.
+
 ## Publishing
 
-[Cloudflare Pages](https://ink-luau.pages.dev), requested by the owner. GitHub Pages was considered: it needs no other account, but a paid plan while the repository is private, and it would put the site in a folder. `SITE_URL` sets another address, also one with a folder.
+Cloudflare Pages at [ink-luau.yuna0x0.com](https://ink-luau.yuna0x0.com), requested by the owner. `ink-luau.pages.dev` shows the same site and names the first address as the canonical one. GitHub Pages was considered: it needs no other account, but a paid plan while the repository is private, and it would put the site in a folder. `SITE_URL` sets another address, also one with a folder.
 
 `pnpm run deploy` builds, tests and uploads the site. It needs `wrangler login`. CI builds and tests the site but does not deploy it. wrangler 4 creates new Pages projects as Workers unless `--force` is given. This one was created with `--force`, so that it has a `pages.dev` address, and later commands do not need it.
