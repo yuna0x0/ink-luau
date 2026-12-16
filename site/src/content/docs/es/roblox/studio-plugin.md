@@ -15,6 +15,8 @@ sidebar:
 
 - Prueba el ejemplo, haz clic en **Nuevo** para crear una historia o en **Importar** para seleccionar archivos `.ink` en UTF-8. Selecciona juntos el archivo principal y todos los archivos que incluye. Los nombres de archivo no pueden repetirse, aunque estén en carpetas distintas.
 - El plugin empieza con `main.ink` si existe. Si no, empieza con el primer archivo. Para cambiarlo, selecciona una pestaña y haz clic en **Hacer principal**.
+- Las pestañas son los archivos abiertos. **×** cierra una pestaña, y el archivo sigue en el proyecto. El botón de lista situado antes de las pestañas muestra todos los archivos del proyecto. Abre allí un archivo o haz clic en **Renombrar** o **Eliminar**. Un doble clic en una pestaña también cambia el nombre de su archivo. Un archivo eliminado desaparece del place al guardar.
+- **+** añade un archivo, con su línea `INCLUDE` en el archivo principal. Al renombrar o eliminar un archivo también cambian las líneas que lo incluyen. El archivo principal no se puede eliminar.
 - Haz clic en una sugerencia para insertarla, y en un mensaje de la parte inferior para ir a su línea. La línea y la columna del cursor están en la esquina inferior.
 
 ## Vista previa

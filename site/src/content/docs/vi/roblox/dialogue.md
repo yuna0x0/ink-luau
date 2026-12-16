@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` lần lượt hiển thị từng dòng của một lượt, rồi đến các lựa chọn. Module hoạt động với chuột, cảm ứng, bàn phím và tay cầm, và phù hợp với điện thoại, máy tính bảng, máy tính và TV. Hãy sao chép module và sửa lại cho hợp với trò chơi của bạn.
 
+![Cuộc trò chuyện với thuyền trưởng trong một trò chơi Roblox, với ba lựa chọn](~/assets/screenshots/game.webp)
+
+![Cùng cuộc trò chuyện đó trên điện thoại](~/assets/screenshots/game-phone.webp)
+
 ## Người nói
 
 Một thẻ (tag) hiển thị tên phía trên văn bản:

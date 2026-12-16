@@ -1,0 +1,19 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+// Pages without a sidebar show it in the large footer of PageFrame.astro.
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<Default />
+{hasSidebar && <p class="copyright print:hidden">© 2026 yuna0x0</p>}
+
+<style>
+	@layer starlight.core {
+		.copyright {
+			margin-top: 1.5rem;
+			color: var(--sl-color-gray-3);
+			font-size: var(--sl-text-sm);
+		}
+	}
+</style>

@@ -15,6 +15,8 @@ sidebar:
 
 - Try the example, click **New** for a new story, or click **Import** to select `.ink` files in UTF-8. Select the main file and all its includes together. File names must be unique across folders.
 - The plugin starts with `main.ink` if there is one, otherwise with the first file. Select a tab and click **Set main** to change it.
+- The tabs are the open files. **×** closes a tab, and the file stays in the project. The list button before the tabs shows all files of the project. Open a file there, or click **Rename** or **Delete**. A double-click on a tab also renames its file. A deleted file leaves the place when you save.
+- **+** adds a file, with its `INCLUDE` line in the main file. Renaming or deleting a file also changes the lines that include it. The main file cannot be deleted.
 - Click a suggestion to insert it, and a message at the bottom to jump to its line. The line and column of the cursor are in the bottom corner.
 
 ## Preview

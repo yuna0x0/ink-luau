@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` affiche les lignes d’un tour l’une après l’autre, puis ses choix. Il fonctionne à la souris, au toucher, au clavier et à la manette, et s’adapte aux téléphones, aux tablettes, aux ordinateurs et aux téléviseurs. Copiez le module et modifiez-le pour l’adapter à votre jeu.
 
+![Une conversation avec un capitaine dans un jeu Roblox, avec trois choix](~/assets/screenshots/game.webp)
+
+![La même conversation sur un téléphone](~/assets/screenshots/game-phone.webp)
+
 ## Qui parle
 
 Un tag affiche un nom au-dessus du texte :

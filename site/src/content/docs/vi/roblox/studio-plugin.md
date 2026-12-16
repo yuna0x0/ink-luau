@@ -15,6 +15,8 @@ sidebar:
 
 - Hãy thử ví dụ có sẵn, nhấp **Mới** để tạo truyện mới, hoặc nhấp **Nhập** để chọn các tệp `.ink` ở dạng UTF-8. Hãy chọn tệp chính cùng lúc với mọi tệp mà nó chèn vào. Tên tệp không được trùng nhau giữa các thư mục.
 - Plugin bắt đầu với `main.ink` nếu có, nếu không thì với tệp đầu tiên. Chọn một tab và nhấp **Đặt làm chính** để thay đổi.
+- Các tab là những tệp đang mở. **×** đóng một tab, còn tệp vẫn ở trong dự án. Nút danh sách nằm trước các tab hiển thị mọi tệp của dự án. Hãy mở một tệp ở đó, hoặc nhấp **Đổi tên** hoặc **Xóa**. Nhấp đúp vào một tab cũng đổi tên tệp của nó. Tệp đã xóa sẽ biến mất khỏi place khi bạn lưu.
+- **+** thêm một tệp, cùng với dòng `INCLUDE` của nó trong tệp chính. Đổi tên hoặc xóa một tệp cũng thay đổi các dòng chèn tệp đó. Không thể xóa tệp chính.
 - Nhấp vào một gợi ý để chèn, và nhấp vào một thông báo ở phía dưới để nhảy đến dòng tương ứng. Dòng và cột của con trỏ hiển thị ở góc dưới.
 
 ## Xem trước

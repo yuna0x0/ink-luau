@@ -114,3 +114,29 @@ starlight-toc a[aria-current='true'] {
 body:has(ink-playground[data-page]) {
 	--sl-content-width: 84rem;
 }
+
+/* Screenshots */
+.sl-markdown-content img[src*='/game.'] {
+	border-radius: 0.5rem;
+}
+
+.sl-markdown-content img[src*='/game-phone.'] {
+	width: 16rem;
+	margin-inline: auto;
+}
+
+.screenshots {
+	display: grid;
+	gap: 1.5rem;
+	align-items: center;
+}
+
+.screenshots > * {
+	margin: 0 !important;
+}
+
+@media (min-width: 72rem) {
+	.screenshots {
+		grid-template-columns: 1fr;
+	}
+}

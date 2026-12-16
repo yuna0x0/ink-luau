@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` pokazuje linie tury jedną po drugiej, a potem jej wybory. Działa z myszą, dotykiem, klawiaturą i gamepadem oraz dopasowuje się do telefonów, tabletów, komputerów i telewizorów. Skopiuj moduł i zmień go tak, aby pasował do Twojej gry.
 
+![Rozmowa z kapitanem w grze Roblox, z trzema wyborami](~/assets/screenshots/game.webp)
+
+![Ta sama rozmowa na telefonie](~/assets/screenshots/game-phone.webp)
+
 ## Osoby mówiące
 
 Tag pokazuje imię nad tekstem:

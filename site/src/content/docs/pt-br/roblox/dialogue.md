@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` mostra as linhas de um turno uma após a outra e depois as escolhas. Funciona com mouse, toque, teclado e controle, e se adapta a celulares, tablets, computadores e TVs. Copie o módulo e altere-o para combinar com o seu jogo.
 
+![Uma conversa com um capitão em um jogo do Roblox, com três escolhas](~/assets/screenshots/game.webp)
+
+![A mesma conversa em um celular](~/assets/screenshots/game-phone.webp)
+
 ## Personagens que falam
 
 Uma tag mostra um nome acima do texto:

@@ -15,6 +15,8 @@ sidebar:
 
 - Wypróbuj przykład, kliknij **Nowa**, aby utworzyć nową historię, albo kliknij **Importuj**, aby wybrać pliki `.ink` w kodowaniu UTF-8. Zaznacz razem plik główny i wszystkie dołączane przez niego pliki. Nazwy plików muszą być niepowtarzalne we wszystkich folderach.
 - Wtyczka zaczyna od `main.ink`, jeśli taki plik istnieje, a w przeciwnym razie od pierwszego pliku. Aby to zmienić, wybierz kartę i kliknij **Ustaw jako główny**.
+- Karty to otwarte pliki. **×** zamyka kartę, a plik zostaje w projekcie. Przycisk listy przed kartami pokazuje wszystkie pliki projektu. Otwórz tam plik albo kliknij **Zmień nazwę** lub **Usuń**. Dwukrotne kliknięcie karty także zmienia nazwę jej pliku. Usunięty plik znika z miejsca przy zapisywaniu.
+- **+** dodaje plik wraz z jego wierszem `INCLUDE` w pliku głównym. Zmiana nazwy lub usunięcie pliku zmienia też wiersze, które go dołączają. Pliku głównego nie można usunąć.
 - Kliknij podpowiedź, aby ją wstawić, a komunikat na dole, aby przejść do jego wiersza. Wiersz i kolumna kursora są widoczne w dolnym rogu.
 
 ## Podgląd

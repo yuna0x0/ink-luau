@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` zeigt die Zeilen eines Zugs nacheinander an und danach die Auswahlmöglichkeiten. Die Dialogbox funktioniert mit Maus, Touch, Tastatur und Gamepad und passt sich an Smartphones, Tablets, Computer und Fernseher an. Kopiere das Modul und ändere es passend zu deinem Spiel.
 
+![Ein Gespräch mit einem Kapitän in einem Roblox-Spiel mit drei Auswahlmöglichkeiten](~/assets/screenshots/game.webp)
+
+![Dasselbe Gespräch auf einem Smartphone](~/assets/screenshots/game-phone.webp)
+
 ## Sprecher
 
 Ein Tag zeigt einen Namen über dem Text an:

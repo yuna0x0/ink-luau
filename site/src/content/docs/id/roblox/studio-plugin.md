@@ -15,6 +15,8 @@ sidebar:
 
 - Coba contohnya, klik **Baru** untuk cerita baru, atau klik **Impor** untuk memilih file `.ink` dalam UTF-8. Pilih file utama dan semua file yang disertakannya sekaligus. Nama file harus unik di semua folder.
 - Plugin mulai dengan `main.ink` jika ada, atau dengan file pertama jika tidak ada. Pilih sebuah tab dan klik **Jadikan utama** untuk mengubahnya.
+- Tab adalah file yang terbuka. **×** menutup tab, dan filenya tetap ada di proyek. Tombol daftar di depan tab menampilkan semua file proyek. Buka file di sana, atau klik **Ganti nama** atau **Hapus**. Klik dua kali pada tab juga mengganti nama filenya. File yang dihapus hilang dari place saat Anda menyimpan.
+- **+** menambahkan file, beserta baris `INCLUDE`-nya di file utama. Mengganti nama atau menghapus file juga mengubah baris yang menyertakannya. File utama tidak dapat dihapus.
 - Klik sebuah saran untuk menyisipkannya, dan klik pesan di bagian bawah untuk melompat ke barisnya. Baris dan kolom kursor ditampilkan di sudut bawah.
 
 ## Pratinjau

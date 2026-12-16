@@ -40,6 +40,10 @@ The owner asked for the languages of Roblox Studio, the same 15 as in the [plugi
 - The site does not redirect by the language of the browser. Visitors choose it in the header, or in the footer of pages without a menu on small screens.
 - Messages of the compiler and the runtime are in English, as in the plugin.
 
+## Images
+
+The screenshots are WebP files in `site/src/assets/screenshots/` and are served unchanged.
+
 ## Publishing
 
 Cloudflare Pages at [ink-luau.yuna0x0.com](https://ink-luau.yuna0x0.com), requested by the owner. `ink-luau.pages.dev` shows the same site and names the first address as the canonical one. GitHub Pages was considered: it needs no other account, but a paid plan while the repository is private, and it would put the site in a folder. `SITE_URL` sets another address, also one with a folder.
@@ -55,3 +59,5 @@ The Pages project is connected to the GitHub repository. Cloudflare builds each 
 | Node | `site/.node-version` |
 
 Add a path there if the build starts to read other files. `pnpm run deploy` still uploads the site from a computer. It needs `wrangler login`. wrangler 4 creates new Pages projects as Workers unless `--force` is given. This one was created with `--force`, so that it has a `pages.dev` address, and later commands do not need it.
+
+The owner asked to replace wrangler with Cloudflare's `cf` CLI if that supports Pages. Version 1.1.0 does not (2026-12-16): `cf pages deploy` ends with a message that names `npx wrangler pages deploy`, and `cf migrate` refuses a Pages project. `cf deploy` would need a move from Pages to Workers.

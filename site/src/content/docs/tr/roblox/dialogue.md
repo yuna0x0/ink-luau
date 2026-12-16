@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView`, bir turun satırlarını birbiri ardına, ardından seçeneklerini gösterir. Fare, dokunma, klavye ve oyun kumandasıyla çalışır. Telefonlara, tabletlere, bilgisayarlara ve televizyonlara uyum sağlar. Modülü kopyalayın ve oyununuza uyacak şekilde değiştirin.
 
+![Bir Roblox oyununda kaptanla üç seçenekli bir konuşma](~/assets/screenshots/game.webp)
+
+![Aynı konuşma bir telefonda](~/assets/screenshots/game-phone.webp)
+
 ## Konuşanlar
 
 Bir etiket, metnin üzerinde bir ad gösterir:

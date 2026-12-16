@@ -15,6 +15,8 @@ sidebar:
 
 - Essayez l’exemple, cliquez sur **Nouveau** pour créer une histoire, ou sur **Importer** pour sélectionner des fichiers `.ink` en UTF-8. Sélectionnez ensemble le fichier principal et tous les fichiers qu’il inclut. Les noms de fichiers doivent être uniques, même entre dossiers différents.
 - Le plugin commence par `main.ink` s’il existe, sinon par le premier fichier. Pour changer de fichier principal, sélectionnez un onglet et cliquez sur **Définir principal**.
+- Les onglets sont les fichiers ouverts. **×** ferme un onglet, et le fichier reste dans le projet. Le bouton de liste placé avant les onglets affiche tous les fichiers du projet. Ouvrez-y un fichier, ou cliquez sur **Renommer** ou **Supprimer**. Un double-clic sur un onglet renomme aussi son fichier. Un fichier supprimé disparaît de la place à l’enregistrement.
+- **+** ajoute un fichier, avec sa ligne `INCLUDE` dans le fichier principal. Renommer ou supprimer un fichier modifie aussi les lignes qui l’incluent. Le fichier principal ne peut pas être supprimé.
 - Cliquez sur une suggestion pour l’insérer, et sur un message en bas pour aller à sa ligne. La ligne et la colonne du curseur sont indiquées dans le coin inférieur.
 
 ## Aperçu

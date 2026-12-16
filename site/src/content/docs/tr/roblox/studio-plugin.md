@@ -15,6 +15,8 @@ sidebar:
 
 - Örneği deneyin, yeni bir hikâye için **Yeni** düğmesine tıklayın veya UTF-8 biçimindeki `.ink` dosyalarını seçmek için **İçe Aktar** düğmesine tıklayın. Ana dosyayı ve dahil ettiği tüm dosyaları birlikte seçin. Dosya adları, farklı klasörlerde olsalar bile benzersiz olmalıdır.
 - Eklenti, varsa `main.ink` ile, yoksa ilk dosyayla başlar. Bunu değiştirmek için bir sekme seçin ve **Ana dosya yap** düğmesine tıklayın.
+- Sekmeler açık dosyalardır. **×** bir sekmeyi kapatır, dosya projede kalır. Sekmelerin önündeki liste düğmesi projenin tüm dosyalarını gösterir. Oradan bir dosya açın veya **Yeniden adlandır** ya da **Sil** düğmesine tıklayın. Bir sekmeye çift tıklamak da dosyasını yeniden adlandırır. Silinen dosya, kaydettiğinizde place'ten kalkar.
+- **+**, ana dosyadaki `INCLUDE` satırıyla birlikte bir dosya ekler. Bir dosyayı yeniden adlandırmak veya silmek, onu dahil eden satırları da değiştirir. Ana dosya silinemez.
 - Eklemek için bir öneriye, satırına gitmek için alttaki bir iletiye tıklayın. İmlecin satırı ve sütunu alt köşede gösterilir.
 
 ## Önizleme

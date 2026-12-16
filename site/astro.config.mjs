@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, passthroughImageService } from "astro/config";
 
 import { headingIds } from "./src/heading-ids.mjs";
 import ink from "./src/ink-grammar.mjs";
@@ -31,6 +31,8 @@ export default defineConfig({
 	site: address.origin,
 	base: address.pathname,
 	trailingSlash: "always",
+	// The screenshots are WebP files of the right size already.
+	image: { service: passthroughImageService() },
 	integrations: [
 		headingIds(),
 		starlight({
@@ -52,6 +54,7 @@ export default defineConfig({
 			],
 			components: {
 				Header: "./src/components/Header.astro",
+				Footer: "./src/components/Footer.astro",
 				PageFrame: "./src/components/PageFrame.astro",
 			},
 			expressiveCode: {

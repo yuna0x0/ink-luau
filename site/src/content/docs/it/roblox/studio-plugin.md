@@ -15,6 +15,8 @@ sidebar:
 
 - Prova l'esempio, fai clic su **Nuovo** per creare una storia, oppure su **Importa** per selezionare file `.ink` in UTF-8. Seleziona insieme il file principale e tutti i file che include. I nomi dei file devono essere univoci, anche tra cartelle diverse.
 - Il plugin parte da `main.ink` se esiste, altrimenti dal primo file. Per cambiare il file principale, seleziona una scheda e fai clic su **Rendi principale**.
+- Le schede sono i file aperti. **×** chiude una scheda, e il file resta nel progetto. Il pulsante dell'elenco prima delle schede mostra tutti i file del progetto. Apri lì un file, oppure fai clic su **Rinomina** o **Elimina**. Anche un doppio clic su una scheda rinomina il suo file. Un file eliminato scompare dal place quando salvi.
+- **+** aggiunge un file, con la sua riga `INCLUDE` nel file principale. Rinominare o eliminare un file cambia anche le righe che lo includono. Il file principale non può essere eliminato.
 - Fai clic su un suggerimento per inserirlo, e su un messaggio in basso per passare alla sua riga. La riga e la colonna del cursore sono nell'angolo in basso.
 
 ## Anteprima

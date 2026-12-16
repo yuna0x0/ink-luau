@@ -15,6 +15,8 @@ sidebar:
 
 - Experimente o exemplo, clique em **Novo** para criar uma história ou em **Importar** para selecionar arquivos `.ink` em UTF-8. Selecione juntos o arquivo principal e todos os arquivos que ele inclui. Os nomes de arquivo não podem se repetir, mesmo em pastas diferentes.
 - O plugin começa com `main.ink`, se houver. Caso contrário, começa com o primeiro arquivo. Para mudar isso, selecione uma aba e clique em **Tornar principal**.
+- As abas são os arquivos abertos. **×** fecha uma aba, e o arquivo continua no projeto. O botão de lista antes das abas mostra todos os arquivos do projeto. Abra um arquivo ali ou clique em **Renomear** ou **Excluir**. Um clique duplo em uma aba também renomeia o arquivo. Um arquivo excluído sai do place quando você salva.
+- **+** adiciona um arquivo, com a linha `INCLUDE` dele no arquivo principal. Renomear ou excluir um arquivo também altera as linhas que o incluem. O arquivo principal não pode ser excluído.
 - Clique em uma sugestão para inseri-la e em uma mensagem na parte inferior para ir até a linha dela. A linha e a coluna do cursor ficam no canto inferior.
 
 ## Prévia

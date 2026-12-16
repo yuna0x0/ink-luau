@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` shows the lines of a turn one after the other, then its choices. It works with mouse, touch, keyboard and gamepad, and fits phones, tablets, computers and TVs. Copy the module and change it to fit your game.
 
+![A conversation with a captain in a Roblox game, with three choices](~/assets/screenshots/game.webp)
+
+![The same conversation on a phone](~/assets/screenshots/game-phone.webp)
+
 ## Speakers
 
 A tag shows a name above the text:

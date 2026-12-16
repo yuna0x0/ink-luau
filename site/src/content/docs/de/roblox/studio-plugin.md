@@ -15,6 +15,8 @@ sidebar:
 
 - Probiere das Beispiel aus, klicke auf **Neu** für eine neue Geschichte oder klicke auf **Importieren**, um `.ink`-Dateien in UTF-8 auszuwählen. Wähle die Hauptdatei und alle eingebundenen Dateien zusammen aus. Dateinamen müssen über alle Ordner hinweg eindeutig sein.
 - Das Plugin beginnt mit `main.ink`, wenn es diese Datei gibt, andernfalls mit der ersten Datei. Wähle einen Tab aus und klicke auf **Als Hauptdatei**, um das zu ändern.
+- Die Tabs sind die geöffneten Dateien. **×** schließt einen Tab, und die Datei bleibt im Projekt. Die Listenschaltfläche vor den Tabs zeigt alle Dateien des Projekts. Öffne dort eine Datei oder klicke auf **Umbenennen** oder **Löschen**. Auch ein Doppelklick auf einen Tab benennt seine Datei um. Eine gelöschte Datei verschwindet beim Speichern aus dem Place.
+- **+** fügt eine Datei hinzu, mit ihrer `INCLUDE`-Zeile in der Hauptdatei. Beim Umbenennen oder Löschen einer Datei ändern sich auch die Zeilen, die sie einbinden. Die Hauptdatei kann nicht gelöscht werden.
 - Klicke auf einen Vorschlag, um ihn einzufügen, und auf eine Meldung am unteren Rand, um zu ihrer Zeile zu springen. Zeile und Spalte des Cursors stehen in der unteren Ecke.
 
 ## Vorschau

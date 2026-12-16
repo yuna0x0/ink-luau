@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` mostra le righe di un turno una dopo l'altra, poi le sue scelte. Funziona con mouse, tocco, tastiera e gamepad, e si adatta a telefoni, tablet, computer e TV. Copia il modulo e modificalo per adattarlo al tuo gioco.
 
+![Una conversazione con un capitano in un gioco Roblox, con tre scelte](~/assets/screenshots/game.webp)
+
+![La stessa conversazione su un telefono](~/assets/screenshots/game-phone.webp)
+
 ## Chi parla
 
 Un tag mostra un nome sopra il testo:

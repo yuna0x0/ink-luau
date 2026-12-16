@@ -91,6 +91,7 @@ Build the plugin with `rojo build plugin.project.json -o InkStudio.rbxm`. Copy `
 - The plugin uses the language of Studio (**File > Studio Settings**, **Language**): German, English, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Thai, Turkish, Vietnamese, and Simplified and Traditional Chinese. Other languages show English. Restart Studio after a change. Messages of the ink compiler are in English.
 - Try the example, click **New** to start a story or **Import** to select UTF-8 `.ink` files. Select the main file and all its includes together. Filenames must be unique across folders. The plugin starts with `main.ink` if present, otherwise the first file. Select a tab and click **Set main** to change it.
 - The preview updates after a pause in typing. Click a suggestion to insert it or a diagnostic at the bottom to jump to its line. The line and column of the cursor are in the bottom corner. Use **Play** to choose a path, **Back** to revisit a choice and **State** to inspect variables. Preview supports ink fallbacks for external functions. It has no game bindings.
+- The tabs are the open files. **×** closes a tab, and the file stays in the project. The list button before the tabs shows all files: open, rename or delete one there. **+** adds a file and includes it in the main file. The main file cannot be deleted.
 - Click **Save to place** after a successful compile, then save the place in Studio. Edits stay in memory until you save. The original files on disk stay unchanged.
 - Saved ink files are in the Explorer under `ServerStorage.InkStories`. Double-click a file to open it in the ink editor. While the editor is open, selecting a file also shows it. The files appear as module scripts, so Studio can ask you to allow the plugin to add scripts. They contain no code. To open the editor with a key, assign one to **Open ink editor** under **File > Customize Shortcuts**.
 - If you have unsaved changes, selecting another project does not replace them, and a double-click asks first. You can also select source `StringValue` instances outside `InkStories` and open them as a new project.
@@ -183,6 +184,8 @@ translate = function(item)
 	return Localisation.translate(translator, item)
 end,
 ```
+
+![A conversation with a captain in a Roblox game, with three choices](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/game.webp)
 
 The example place has two characters, a shop, an item in the backpack, a typing sound and a camera that follows the speaker. Build it with `rojo build example.project.json -o example.rbxl`, open it in Studio and press Play.
 

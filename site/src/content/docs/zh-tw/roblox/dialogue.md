@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` 會逐行顯示一個回合的文字，然後顯示選項。它支援滑鼠、觸控、鍵盤與遊戲控制器，也能配合手機、平板電腦、電腦與電視的畫面。你可以複製這個模組，再依照遊戲的需求修改。
 
+![Roblox 遊戲中與船長的對話，有三個選項](~/assets/screenshots/game.webp)
+
+![手機上的同一段對話](~/assets/screenshots/game-phone.webp)
+
 ## 說話者
 
 標籤可以在文字上方顯示名稱：

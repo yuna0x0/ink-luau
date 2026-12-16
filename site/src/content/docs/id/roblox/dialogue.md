@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView` menampilkan baris-baris sebuah giliran satu per satu, lalu pilihannya. Modul ini berfungsi dengan mouse, sentuhan, keyboard, dan gamepad, serta menyesuaikan diri dengan ponsel, tablet, komputer, dan TV. Salin modulnya dan ubah agar sesuai dengan game Anda.
 
+![Percakapan dengan kapten dalam game Roblox, dengan tiga pilihan](~/assets/screenshots/game.webp)
+
+![Percakapan yang sama di ponsel](~/assets/screenshots/game-phone.webp)
+
 ## Pembicara
 
 Sebuah tag menampilkan nama di atas teks:

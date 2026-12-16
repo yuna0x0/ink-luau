@@ -7,6 +7,10 @@ sidebar:
 
 `DialogueView`는 턴의 줄을 하나씩 표시한 다음 선택지를 표시합니다. 마우스, 터치, 키보드, 게임패드로 조작할 수 있으며 휴대폰, 태블릿, 컴퓨터, TV 화면에 맞춰집니다. 모듈을 복사해 게임에 맞게 변경하세요.
 
+![Roblox 게임에서 선장과 나누는 대화. 선택지가 세 개 있음](~/assets/screenshots/game.webp)
+
+![휴대폰에서 본 같은 대화](~/assets/screenshots/game-phone.webp)
+
 ## 화자
 
 태그를 사용하면 텍스트 위에 이름이 표시됩니다.
