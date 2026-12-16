@@ -1,0 +1,103 @@
+---
+title: Plugin do Studio
+description: Escreva, visualize e salve histórias ink no Roblox Studio.
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## Instalar
+
+### 1. Roblox Creator Store
+
+1. Abra o ink-luau na <a href={creatorStore}>Roblox Creator Store</a>. No Studio, selecione **Instalar** na página do plugin.
+2. No modo de edição, abra **ink** na barra de ferramentas Plugins.
+
+### 2. Instalação local
+
+1. Baixe [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) ou compile o plugin a partir do código-fonte com `rojo build plugin.project.json -o InkStudio.rbxm`.
+2. Copie `InkStudio.rbxm` para a pasta local Plugins do Studio e reinicie o Studio.
+3. No modo de edição, abra **ink** na barra de ferramentas Plugins.
+
+## Abrir ou criar um projeto
+
+Se não houver um projeto aberto, escolha uma ação abaixo do gato ou no menu **Projeto**. Use a engrenagem para ajustar separadamente o tamanho do texto da interface e do código.
+
+<Screenshot name="editor-welcome" alt="Ações do projeto abaixo do gato do ink" />
+
+- Escolha **Projeto > Novo projeto** e dê um nome ao projeto para começar com um arquivo `main.ink` vazio. Para experimentar uma história, escolha **Projeto > Abrir exemplo**.
+- Use **Projeto > Abrir projeto** para ver os projetos salvos neste lugar. O editor pede confirmação antes de trocar de projeto. Você também pode selecionar a pasta do projeto no Explorer e abrir **ink** na barra de plugins.
+- Use **Projeto > Importar projeto** para importar arquivos `.ink` em UTF-8. Use **Escolher projeto** e selecione o arquivo principal e todos os arquivos incluídos. Os nomes devem ser únicos. Verifique o arquivo principal e os erros na prévia. **Importar** abre uma cópia separada chamada **Sem título**.
+- No Explorer, selecione os objetos `StringValue` com o texto-fonte fora de `InkStories` e escolha **Projeto > Importar seleção**.
+- Na importação, o arquivo principal é `main.ink`, se existir. Caso contrário, é o primeiro arquivo. Para mudar, clique com o botão direito em um arquivo na barra lateral e escolha **Tornar principal**.
+
+## Escrever uma história
+
+<Screenshot name="editor" alt="O editor de ink no Roblox Studio, com uma história à esquerda e a prévia à direita" />
+
+- Clique com o botão direito no nome do projeto na barra lateral e escolha **Renomear projeto** ou **Fechar projeto**. Os dois comandos também estão no menu **Projeto**. Um `*` ao lado do nome do projeto indica que a alteração do nome ainda não foi salva.
+- Use **+** na barra lateral para adicionar um arquivo ao projeto atual. Digite o nome sem `.ink`. O editor acrescenta a extensão e uma linha `INCLUDE` ao arquivo principal. Os nomes Unicode podem ocupar até 100 bytes em UTF-8, incluindo a extensão.
+- Filtre os arquivos na barra lateral. Clique em um nome para abrir o arquivo ou passe o ponteiro sobre ele para renomear ou excluir. As referências são atualizadas. Se excluir o arquivo principal, escolha outro. Excluir o último arquivo fecha o projeto e mantém a cópia salva.
+- Arraste as abas para reordená-las. Use o botão do meio do mouse ou **×** para fechá-las. Mesmo que feche todas, as alterações ficam no projeto. Reabra os arquivos pela barra lateral. Os botões dos cantos inferiores mostram ou ocultam a barra lateral e a prévia. Com todas as abas fechadas, escolha **Novo arquivo** abaixo do gato.
+- Um `*` marca os arquivos alterados nas abas e na barra lateral. Clique no contador com `*` ao lado do filtro de arquivos para ver apenas os alterados, inclusive os fechados. Clique de novo para limpar o filtro.
+
+<Screenshot name="editor-project" alt="Menu do projeto e asterisco ao lado do nome ainda não salvo" />
+
+<Screenshot name="editor-files" alt="A lista de arquivos de um projeto, com Renomear e Excluir" />
+
+- Use **Estrutura** para ir a um knot, stitch ou função. Clique com o botão direito em um include ou divert e escolha **Ir para a definição**.
+- Arraste para selecionar texto ou clique no número da linha para selecioná-la. Use Ctrl ou Cmd com X, C ou V para acessar a área de transferência do sistema. O menu **Editar** permite desfazer, refazer, comentar e ajustar o recuo. A barra de status conta os pontos de código Unicode selecionados, incluindo as quebras de linha.
+- A lupa pesquisa no arquivo atual. **Aa** diferencia maiúsculas e minúsculas em letras ASCII e **ab** busca palavras inteiras. A seta mostra **Substituir** e **Tudo**.
+- Clique em uma sugestão para inseri-la ou em um erro ou aviso na parte inferior para ir até a linha. A linha e a coluna do cursor aparecem no canto inferior.
+
+<Screenshot name="editor-search" alt="Busca e substituição com resultados destacados no arquivo atual" />
+
+<Screenshot name="editor-suggestion" alt="Uma sugestão para o nome de um knot depois de um divert" />
+
+Em **File > Customize Shortcuts**, atribua atalhos a **Abrir o editor ink**, **ink | Abrir projeto**, **ink | Salvar projeto no lugar**, **ink | Salvar arquivo no lugar**, **ink | Fechar aba**, **ink | Localizar** e **ink | Substituir**. Os dois últimos exigem um arquivo aberto.
+
+## Prévia
+
+A prévia é atualizada após uma pausa na digitação e mantém as escolhas feitas até o momento.
+
+- Em **Jogar**, escolha uma opção para continuar. Cada tag `#` aparece ao lado da linha ou da opção correspondente.
+- **Voltar** retorna a uma escolha anterior.
+- **Estado** mostra as variáveis.
+
+<Screenshot name="editor-state" alt="A aba Estado com o turno, o caminho e as variáveis da história" />
+
+A prévia não tem as funções do jogo. Uma função `EXTERNAL` usa a [função alternativa em ink](../../guides/game/#external-functions).
+
+## Salvar e recuperar um projeto
+
+**Salvar projeto no lugar** grava todos os arquivos de origem em `ServerStorage.InkStories`, inclusive os fechados. Depois, salve o lugar no Studio. Os arquivos no disco não mudam. Se a compilação falhar, o jogo pode continuar usando a última versão compilada com sucesso, se houver.
+
+Após salvar o projeto pela primeira vez, clique com o botão direito em um arquivo ou aba e escolha **Salvar arquivo no lugar**. A compilação usa esse arquivo e os demais já salvos no lugar. As outras alterações mantêm o asterisco. Salve o projeto inteiro para aplicar mudanças de nome, exclusões ou um novo arquivo principal.
+
+Se você renomear o projeto, **Salvar projeto no lugar** aplica o novo nome à pasta existente. Atualize os scripts que buscam a pasta pelo nome antigo.
+
+No Explorer, clique duas vezes em um `ModuleScript` de ink em `Sources` para abrir o projeto inteiro nesse arquivo. O Studio pode pedir permissão para criar scripts. Se você só vir pastas, use **Projeto > Abrir projeto**.
+
+O Studio pode mostrar uma aba de script por um instante. As alterações nessa aba não afetam a história. Para evitar essa aba, abra o projeto no **ink** e escolha um arquivo na barra lateral.
+
+O Studio pode fechar sem aviso se só o rascunho mudou. O plugin faz backup de todos os arquivos dos projetos alterados neste dispositivo. Cada conta do Roblox pode manter até 8 rascunhos por ID de lugar. Use **Projeto > Rascunhos locais** para restaurar uma cópia separada. Lugares sem ID compartilham a lista de rascunhos. Uma falha no Studio ou no backup pode causar a perda de alterações recentes.
+
+## Usar a história em um jogo
+
+Substitua `Ferry` no exemplo pelo nome da pasta do projeto.
+
+`Stories.read` retorna a história compilada de um projeto, para [`Server`](../games/) ou para `ink.Story.new`.
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## Idioma
+
+O plugin usa o idioma do Studio (**File > Studio Settings**, **Language**): alemão, inglês, espanhol, francês, indonésio, italiano, japonês, coreano, polonês, português do Brasil, tailandês, turco, vietnamita, e chinês simplificado e tradicional. Com outros idiomas, ele aparece em inglês. Reinicie o Studio depois de uma mudança. As mensagens do compilador do ink são em inglês.

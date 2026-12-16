@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/ja/ferry.ink?raw';
@@ -33,11 +35,9 @@ import ferry from '~/playground/examples/ja/ferry.ink?raw';
 
 ## Roblox での表示
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Roblox Studio の ink エディター。左にストーリー、右にプレビューが表示されている" />
 
-![Roblox のゲームでの船長との会話。選択肢が 3 つ表示されている](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Roblox のゲームでの船長との会話。選択肢が 3 つ表示されている" />
 
 ## 含まれるもの
 
@@ -50,8 +50,12 @@ import ferry from '~/playground/examples/ja/ferry.ink?raw';
 	</Card>
 	<Card title="Studio プラグイン" icon="pencil">
 		ライブプレビュー付きの Roblox Studio 用 ink エディタです。15 言語に対応しています。[Studio プラグイン](roblox/studio-plugin/)をご覧ください。
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Roblox レイヤー" icon="puzzle">
 		プレイヤーごとにサーバーでストーリーを実行します。セーブデータ、会話ボックス、翻訳に対応しています。[Roblox ゲーム](roblox/games/)をご覧ください。
+
+		<a href={ferryDemo}>Roblox で The Last Ferry をプレイ</a>
 	</Card>
 </CardGrid>

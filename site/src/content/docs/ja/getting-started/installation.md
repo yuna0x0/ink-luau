@@ -5,7 +5,29 @@ sidebar:
   order: 2
 ---
 
-このプロジェクトにはまだリリースがないため、[リポジトリ](https://github.com/yuna0x0/ink-luau)のコピーからインストールします。
+Studio でストーリーを書いて試すには、Roblox Creator Store またはローカルファイルから[エディターをインストール](../../roblox/studio-plugin/#install)します。コンパイラ、ランタイム、ゲーム用モジュールを使うには、[リポジトリ](https://github.com/yuna0x0/ink-luau)をコピーしてください。
+
+[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+
+## コンパイラーとランタイム
+
+[Wally](https://wally.run/package/yuna0x0/ink)
+
+```toml
+[dependencies]
+ink = "yuna0x0/ink@0.1.0"
+```
+
+```sh
+wally install
+```
+
+[pesde](https://pesde.dev/packages/yuna0x0/ink)
+
+```sh
+pesde add yuna0x0/ink
+pesde install
+```
 
 ## Luau、Lune など
 
@@ -36,5 +58,11 @@ local ink = require(game:GetService("ReplicatedStorage").ink)
 Rojo プロジェクトでは、`$path` で `src` フォルダを指定することもできます。
 
 ## roblox-ts
+
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
 
 [roblox-ts](../../roblox/roblox-ts/) をご覧ください。

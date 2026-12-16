@@ -20,6 +20,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="fixture-header.txt" LogicalName="fixture-header.txt" />
     <Compile Include="$(InkDir)/ink-engine-runtime/**/*.cs" Exclude="$(InkDir)/ink-engine-runtime/obj/**;$(InkDir)/ink-engine-runtime/bin/**" LinkBase="ink-engine-runtime" />
     <Compile Include="$(InkDir)/compiler/**/*.cs" Exclude="$(InkDir)/compiler/obj/**;$(InkDir)/compiler/bin/**" LinkBase="compiler" />
   </ItemGroup>

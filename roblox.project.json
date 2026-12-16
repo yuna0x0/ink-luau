@@ -2,6 +2,6 @@
 	"name": "InkRoblox",
 	"tree": {
 		"$path": "roblox",
-		"ink": { "$path": "src" }
+		"ink": { "$path": "default.project.json" }
 	}
 }

@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local Language = require("./Language")
 
 local Project = {}
@@ -7,6 +14,43 @@ local Project = {}
 export type Files = { [string]: string }
 export type Diagnostic = { file: string, line: number, message: string, severity: string }
 export type Result = { story: any, diagnostics: { Diagnostic }, json: string? }
+
+-- Studio's byte classes can match part of a UTF-8 character. Trim only
+-- ASCII whitespace and check control characters as whole code points.
+function Project.trimName(name: string): string
+	return string.match(name, "^[ \9-\13]*(.-)[ \9-\13]*$") or ""
+end
+
+-- The same path and control character rules apply to projects and their files.
+function Project.validName(name: string): boolean
+	if name == "" or not utf8.len(name) or string.find(name, "[/\\]") then
+		return false
+	end
+	for _, point in utf8.codes(name) do
+		if point < 32 or (point >= 127 and point <= 159) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Only an actual project name belongs in the rename and first-save fields.
+function Project.nameInput(name: string?): string
+	return if name and Project.trimName(name) ~= "" then name else ""
+end
+
+-- Keep the name before the first unsaved rename. An empty name represents
+-- an unnamed project, while nil means the name has not changed.
+function Project.renameOrigin(original: string?, current: string?, target: string): string?
+	local before = original or Project.nameInput(current)
+	return if before == target then nil else before
+end
+
+-- Untitled is a display label, never a suggested folder name.
+function Project.title(name: string?): string
+	local input = Project.nameInput(name)
+	return if input == "" then Language.text("untitled") else input
+end
 
 Project.example = [[VAR tickets = 2
 -> pier
@@ -22,14 +66,28 @@ The last ferry is boarding. # dusk
 - -> END
 ]]
 
+-- Instance.Name truncates at 100 bytes, even inside a UTF-8 sequence.
+function Project.checkName(name: string)
+	if not Project.validName(name) then
+		error(Language.text("badName"), 0)
+	end
+	if #name > 100 then
+		error(Language.text("nameLimit"), 0)
+	end
+	if not string.match(string.lower(name), "%.ink$") then
+		error(Language.text("expectedInk"), 0)
+	end
+	if string.lower(name) == ".ink" then
+		error(Language.text("badName"), 0)
+	end
+end
+
 function Project.fromFiles(list: { { name: string, text: string } }): (Files, string)
 	local files: Files = {}
 	local main = ""
 	for _, file in list do
 		local name = file.name
-		if not string.match(string.lower(name), "%.ink$") then
-			error(Language.text("expectedInk"), 0)
-		end
+		Project.checkName(name)
 		if files[name] then
 			error(Language.text("duplicate", { name = name }), 0)
 		end
@@ -49,12 +107,23 @@ end
 
 -- The name of a file as typed by the user. `previous` is the name it has now.
 function Project.filename(files: Files, text: string, previous: string?): string
-	local name = string.match(text, "^%s*(.-)%s*$") or ""
-	if not string.match(string.lower(name), "%.ink$") then
-		name ..= ".ink"
+	local name = Project.trimName(text)
+	if previous and name == string.sub(previous, 1, -5) then
+		Project.checkName(previous)
+		return previous
 	end
-	if name == ".ink" or string.find(name, "[%c/\\'\"]") then
+	if not string.match(string.lower(name), "%.ink$") then
+		if string.find(name, ".", 1, true) then
+			error(Language.text("expectedInk"), 0)
+		end
+		name ..= if previous then string.sub(previous, -4) else ".ink"
+	end
+	Project.checkName(name)
+	if string.find(name, "['\"]") then
 		error(Language.text("badName"), 0)
+	end
+	if string.match(string.lower(name), "%.ink%.ink$") then
+		error(Language.text("expectedInk"), 0)
 	end
 	if files[name] and name ~= previous then
 		error(Language.text("duplicate", { name = name }), 0)
@@ -124,8 +193,15 @@ function Project.rename(files: Files, old: string, new: string): Files
 	return result
 end
 
--- Also removes the lines that include the file.
-function Project.remove(files: Files, name: string): Files
+-- Select the new entry point in the same operation as removing the old one.
+-- An empty entry point means that the last file closed the project.
+function Project.remove(
+	files: Files,
+	name: string,
+	main: string,
+	replacement: string?
+): (Files, string)
+	assert(files[main] and files[name], "Missing ink file")
 	local result = table.clone(files)
 	for file, text in
 		includes(files, name, function()
@@ -135,12 +211,59 @@ function Project.remove(files: Files, name: string): Files
 		result[file] = text
 	end
 	result[name] = nil
-	return result
+	if not next(result) then
+		return result, ""
+	end
+	if main == name then
+		assert(replacement and result[replacement], "Choose a remaining ink file")
+		main = replacement
+	end
+	return result, main
+end
+
+-- Combine one edit with the last saved sources. A rename also changes references.
+function Project.fileSnapshot(
+	saved: Files,
+	working: Files,
+	names: { [string]: string },
+	filename: string
+): Files?
+	if not working[filename] or (saved[filename] and names[filename] ~= filename) then
+		return nil
+	end
+	for original, current in names do
+		if current == filename and original ~= filename then
+			return nil
+		end
+	end
+	local snapshot = table.clone(saved)
+	snapshot[filename] = working[filename]
+	return snapshot
+end
+
+-- Project metadata can change without any individual source changing.
+function Project.matches(saved: Files, working: Files): boolean
+	for name, text in saved do
+		if working[name] ~= text then
+			return false
+		end
+	end
+	for name in working do
+		if not saved[name] then
+			return false
+		end
+	end
+	return true
 end
 
 -- Imported files expose their names, not their original filesystem paths.
 -- Only resolve names in this project. Do not load modules or read the disk.
-function Project.compile(ink: any, files: Files, main: string): Result
+function Project.compile(
+	ink: any,
+	files: Files,
+	main: string,
+	loaded: { [string]: boolean }?
+): Result
 	local diagnostics: { Diagnostic } = {}
 	local function report(message: string, severity: string)
 		local file, line, body = string.match(message, "^%u+: '(.-)' line (%d+): (.*)")
@@ -159,12 +282,45 @@ function Project.compile(ink: any, files: Files, main: string): Result
 				return if files[name] then name else string.match(name, "[^/\\]+$") or name
 			end,
 			LoadInkFileContents = function(_, path: string)
+				if loaded and files[path] then
+					loaded[path] = true
+				end
 				return files[path]
 			end,
 		},
 	})
 	local story = compiler:Compile()
 	return { story = story, json = if story then story:ToJson() else nil, diagnostics = diagnostics }
+end
+
+-- Compile only the candidate files. Unreferenced sources can indicate the wrong entry.
+function Project.inspect(ink: any, files: Files, main: string): (string, string)
+	local loaded = { [main] = true }
+	local result = Project.compile(ink, files, main, loaded)
+	local issue = result.diagnostics[1]
+	for _, diagnostic in result.diagnostics do
+		if diagnostic.severity == "Error" then
+			issue = diagnostic
+			break
+		end
+	end
+	if issue then
+		return `{issue.file}:{issue.line}   {issue.message}`,
+			if result.story then "warning" else "error"
+	end
+	if not result.story then
+		return Language.text("failed"), "error"
+	end
+	local unused = 0
+	for file in files do
+		if not loaded[file] then
+			unused += 1
+		end
+	end
+	if unused > 0 then
+		return Language.text("notIncluded", { count = unused }), "warning"
+	end
+	return Language.text("ready"), "success"
 end
 
 -- Leave room below the StringValue limit and keep every part valid UTF-8.

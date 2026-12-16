@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- Changes that are kept apart from the main state, so that they can be dropped
 -- when the story turns out to have run too far ahead.
 

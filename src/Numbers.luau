@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- ink stores numbers as .NET 32-bit integers and 32-bit floats. Luau numbers
 -- are 64-bit floats, so every arithmetic result is brought back to one of the
 -- two types here. Both types are plain Luau numbers. The caller has to track

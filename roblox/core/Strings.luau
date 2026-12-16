@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Collects the texts with a `# loc: key` tag from a compiled story, for a
 -- translation table.
 

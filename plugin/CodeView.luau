@@ -1,29 +1,46 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local TextService = game:GetService("TextService")
+local Search = require(script.Parent.core.Search)
+local Editing = require(script.Parent.core.Editing)
+local Commands = require(script.Parent.Commands)
 local Editor = require(script.Parent.core.Editor)
 local Language = require(script.Parent.core.Language)
-local Theme = require(script.Parent.Theme)
 local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
+local SourceFont = require(script.Parent.SourceFont)
+-- Studio's 14 pt Fira Mono uses 17 px rows. The transparent native input
+-- uses the closest available advance and supplies Unicode fallback shaping.
 local font = Enum.Font.Code
-local size = 17
-local bounds = Vector2.new(1000000, 1000000)
-local function measure(text: string): Vector2
-	return TextService:GetTextSize(text, size, font, bounds)
-end
-local charWidth = measure(string.rep("X", 100)).X / 100
-local lineHeight = measure("X\nX").Y - measure("X").Y
-local gutter = 49
 local pad = 12
 
 return function(
+	root: Frame,
 	parent: Frame,
-	onCursor: (number, number) -> (),
+	popup: any,
+	onCursor: (number, number, number, number) -> (),
+	definition: (number) -> (() -> ())?,
 	onChange: (string, Editor.Document) -> ()
 )
+	local size = 17
+	local bounds = Vector2.new(1000000, 1000000)
+	local function measure(text: string): Vector2
+		return TextService:GetTextSize(text, size, font, bounds)
+	end
+	local charWidth = measure(string.rep("X", 100)).X / 100
+	local lineHeight = measure("X\nX").Y - measure("X").Y
+	local gutter = 49
 	local scroll = UI.scroll(parent, "Editor", px(0, 0), UDim2.fromScale(1, 1))
+	local selection = UI.make("Frame", scroll, { Name = "Selection", Size = UDim2.fromScale(1, 1) })
 	local backdrop = UI.frame(scroll, "CurrentLine", px(0, 0), px(0, lineHeight), "currentLine")
+	local searchLayer = UI.make("Frame", scroll, { Name = "Matches", Size = UDim2.fromScale(1, 1) })
 	local overlay = UI.make("Frame", scroll, { Name = "Highlight", Size = UDim2.fromScale(1, 1) })
 	local box: TextBox = UI.make("TextBox", scroll, {
 		Name = "Source",
@@ -31,6 +48,7 @@ return function(
 		MultiLine = true,
 		Text = "",
 		TextSize = size,
+		CodeSize = true,
 		Font = font,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -52,11 +70,82 @@ return function(
 	local diagnostics: { [number]: string } = {}
 	local loading = false
 	local inserting = false
+	local history = Editing.new("")
+	local name = ""
+	local histories: { [string]: Editing.History } = {}
+	local positions: { [string]: Vector2 } = {}
+	local generation = 0
+	local commands: any
+	local apply: (boolean) -> ()
 	-- The text of which every view is up to date
 	local known = ""
 	local rows: { any } = {}
 	local completion: Editor.Completion? = nil
 	local focused = false
+
+	local hits: { number } = {}
+	local hitSize = 0
+	local bands: { Frame } = {}
+	local function paintMatches()
+		local top = math.max(1, math.floor((scroll.CanvasPosition.Y - pad) / lineHeight) + 1)
+		local bottom = math.min(top + math.ceil(scroll.AbsoluteSize.Y / lineHeight) + 1, #doc.rows)
+		local start = doc.offsets[top]
+		local used = 0
+		if start and #hits > 0 then
+			local index = Search.lowerBound(hits, start)
+			local x = scroll.CanvasPosition.X
+			local stop = doc.offsets[bottom + 1] or #known + 1
+			while hits[index] and hits[index] < stop do
+				local at = hits[index]
+				local row, offset = Editor.position(doc, at)
+				local text = doc.rows[row].text
+				local left = gutter + measure(string.sub(text, 1, offset)).X
+				if left > x + scroll.AbsoluteSize.X then
+					index = Search.lowerBound(hits, doc.offsets[row + 1] or stop)
+					continue
+				end
+				local right = gutter + measure(string.sub(text, 1, offset + hitSize)).X
+				if right > x then
+					used += 1
+					local band = bands[used]
+					if not band then
+						band = UI.frame(searchLayer, "Match", px(0, 0), px(0, 0), "warning")
+						band.BackgroundTransparency = 0.76
+						bands[used] = band
+					end
+					band.Position = px(left, pad + (row - 1) * lineHeight)
+					band.Size = px(math.max(2, right - left), lineHeight)
+					band.Visible = true
+				end
+				index += 1
+			end
+		end
+		for i = used + 1, #bands do
+			bands[i].Visible = false
+		end
+	end
+	local function paintSelection()
+		local a, b = Editing.range(history.now)
+		local first = math.max(1, math.floor((scroll.CanvasPosition.Y - pad) / lineHeight) + 1)
+		for i, view in rows do
+			local index = first + i - 1
+			local start = doc.offsets[index]
+			local line = doc.rows[index]
+			local band = view.band
+			band.Visible = false
+			if a < b and start and line and b > start and a <= start + #line.text then
+				local left = measure(string.sub(line.text, 1, math.max(0, a - start))).X
+				local right = measure(string.sub(line.text, 1, b - start)).X
+				if b > start + #line.text then
+					right += charWidth
+				end
+				band.Position = px(gutter + left, pad + (index - 1) * lineHeight)
+				band.Size = px(math.max(2, right - left), lineHeight)
+				band.BackgroundTransparency = if focused or #hits > 0 then 0.51 else 0.79
+				band.Visible = true
+			end
+		end
+	end
 
 	local function paint()
 		local first = math.max(1, math.floor((scroll.CanvasPosition.Y - pad) / lineHeight) + 1)
@@ -74,8 +163,9 @@ return function(
 						px(0, 0),
 						px(gutter - 15, lineHeight),
 						"dim",
-						font,
-						14
+						Enum.Font.RobotoMono,
+						math.min(size, 20),
+						true
 					)
 					number.TextXAlignment = Enum.TextXAlignment.Right
 					local text = UI.text(
@@ -86,13 +176,21 @@ return function(
 						px(0, lineHeight),
 						"text",
 						font,
-						size
+						size,
+						true
 					)
 					text.RichText = true
 					text.TextTruncate = Enum.TextTruncate.None
 					local mark =
 						UI.frame(overlay, "Diagnostic", px(0, 0), px(3, lineHeight), "error")
-					view = { number = number, text = text, mark = mark }
+					local band = UI.frame(selection, "Range", px(0, 0), px(0, 0), "accent")
+					view = {
+						number = number,
+						text = text,
+						mark = mark,
+						band = band,
+						draw = SourceFont(text, charWidth, lineHeight),
+					}
 					rows[i] = view
 				end
 				local y = pad + (index - 1) * lineHeight
@@ -108,19 +206,21 @@ return function(
 				view.text.Visible = true
 				view.text.Position = px(gutter, y)
 				view.text.Size = px(box.Size.X.Offset, lineHeight)
-				view.text.Text = Editor.color(row.rich, Theme.syntax)
+				view.draw(row)
 			elseif view then
 				view.number.Visible = false
 				view.mark.Visible = false
 				view.text.Visible = false
 			end
 		end
+		paintSelection()
+		paintMatches()
 	end
 
 	local function layout()
 		local width =
 			math.max(scroll.AbsoluteSize.X - gutter - 12, math.ceil(doc.longest * charWidth) + 14)
-		local height = (#doc.rows + 1) * lineHeight
+		local height = math.max(scroll.AbsoluteSize.Y - pad * 2 - 6, (#doc.rows + 1) * lineHeight)
 		scroll.CanvasSize = px(width + gutter + 4, height + pad * 2)
 		box.Size = px(width, height)
 		backdrop.Size = px(width + gutter, lineHeight)
@@ -137,36 +237,34 @@ return function(
 			return
 		end
 		local text, cursor = Editor.apply(box.Text, completion, item)
-		inserting = true
-		box.Text = text
-		box:CaptureFocus()
-		box.CursorPosition = cursor
-		box.SelectionStart = -1
-		hide()
-		-- After the events of these changes, which can be deferred
-		task.defer(function()
-			inserting = false
-		end)
+		Editing.record(history, { text = text, cursor = cursor, anchor = cursor })
+		apply(true)
 	end
 
-	local function cursorChanged(showMenu: boolean)
+	local function cursorChanged(showMenu: boolean, reveal: boolean?)
 		if loading then
 			return
 		end
-		local cursor = box.CursorPosition
-		caret.Visible = focused and cursor > 0 and box.SelectionStart < 1
-		backdrop.Visible = focused and cursor > 0
-		if not focused or cursor < 1 then
-			return
+		local cursor = history.now.cursor
+		local selected = history.now.anchor ~= cursor
+		caret.Visible = focused and not selected
+		backdrop.Visible = focused and not selected
+		paintSelection()
+		if selected or not focused then
+			hide()
 		end
 		local index, col = Editor.position(doc, cursor)
-		onCursor(index, Editor.column(doc.rows[index], col))
+		if commands then
+			commands.syncCount()
+		end
+		local characters, lines = Editor.selection(doc, known, cursor, history.now.anchor)
+		onCursor(index, Editor.column(doc.rows[index], col), characters, lines)
 		local x = gutter + measure(string.sub(doc.rows[index].text, 1, col)).X
 		local y = pad + (index - 1) * lineHeight
 		caret.Position = px(x, y)
 		backdrop.Position = px(0, y)
 		local frame = scroll.AbsoluteWindowSize
-		if frame.X < 1 or frame.Y < 1 then
+		if not reveal or frame.X < 35 or frame.Y < lineHeight + 16 then
 			return
 		end
 		local pos = scroll.CanvasPosition
@@ -175,7 +273,7 @@ return function(
 		if pos.X ~= sx or pos.Y ~= sy then
 			scroll.CanvasPosition = Vector2.new(sx, sy)
 		end
-		if not showMenu or inserting then
+		if not showMenu or inserting or selected or not focused then
 			return
 		end
 		hide()
@@ -189,14 +287,17 @@ return function(
 		menu.Size = px(222, height)
 		menu.Position = px(
 			math.clamp(x - sx, 0, math.max(0, frame.X - 224)),
-			if y - sy + lineHeight + height < frame.Y
-				then y - sy + lineHeight + 2
-				else math.max(0, y - sy - height)
+			scroll.Position.Y.Offset
+				+ (
+					if y - sy + lineHeight + height < frame.Y
+						then y - sy + lineHeight + 2
+						else math.max(0, y - sy - height)
+				)
 		)
 		for i, item in options.items do
 			local button =
 				UI.button(menu, "Suggestion", "", px(4, 4 + (i - 1) * 27), px(214, 27), "flat")
-			UI.text(button, "Name", item.name, px(7, 0), px(123, 27), "text", font, 15)
+			UI.text(button, "Name", item.name, px(7, 0), px(123, 27), "text", font, 17)
 			local kind = UI.text(
 				button,
 				"Type",
@@ -205,7 +306,7 @@ return function(
 				px(77, 27),
 				"muted",
 				nil,
-				12
+				14
 			)
 			kind.TextXAlignment = Enum.TextXAlignment.Right
 			button.MouseButton1Down:Connect(function()
@@ -215,60 +316,251 @@ return function(
 		menu.Visible = true
 	end
 
+	local function update(text: string)
+		if known == text then
+			return
+		end
+		known = text
+		doc = Editor.scan(text, doc)
+		diagnostics = {}
+		layout()
+		onChange(text, doc)
+		commands.update()
+	end
+
+	-- Restore the selection after CaptureFocus, which moves the native cursor.
+	function apply(focus: boolean)
+		if not box.Parent or name == "" then
+			return
+		end
+		hide()
+		loading = true
+		inserting = true
+		local s = history.now
+		if box.Text ~= s.text then
+			box.Text = s.text
+		end
+		update(s.text)
+		if focus and not box:IsFocused() then
+			box:CaptureFocus()
+		end
+		focused = box:IsFocused()
+		if focused then
+			box.CursorPosition = s.cursor
+			box.SelectionStart = if s.anchor ~= s.cursor then s.anchor else -1
+		end
+		loading = false
+		cursorChanged(false, true)
+		task.defer(function()
+			inserting = false
+		end)
+	end
+	commands = Commands(
+		root,
+		parent,
+		scroll,
+		popup,
+		function()
+			return history
+		end,
+		apply,
+		function(nextHits, sizeOfMatch)
+			hits, hitSize = nextHits, sizeOfMatch
+			paintMatches()
+		end
+	)
+
+	local function sync()
+		if loading or name == "" or box.Text == known then
+			return
+		end
+		local cursor = if box.CursorPosition > 0
+			then box.CursorPosition
+			else math.min(#box.Text + 1, history.now.cursor)
+		local anchor = if box.SelectionStart > 0 then box.SelectionStart else cursor
+		Editing.record(history, { text = box.Text, cursor = cursor, anchor = anchor }, os.clock())
+		update(box.Text)
+		cursorChanged(true, true)
+	end
+	local function moved()
+		if loading or name == "" or box.CursorPosition < 1 or not box:IsFocused() then
+			return
+		end
+		sync()
+		if history.now.cursor ~= box.CursorPosition or history.now.anchor ~= history.now.cursor then
+			history.typing = nil
+		end
+		Editing.selectRange(history, box.CursorPosition, box.SelectionStart)
+		cursorChanged(true, true)
+	end
 	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		paint()
 		hide()
 	end)
-	box:GetPropertyChangedSignal("Text"):Connect(function()
-		if loading or box.Text == known then
-			return
-		end
-		known = box.Text
-		doc = Editor.scan(known, doc)
-		diagnostics = {}
-		layout()
-		onChange(known, doc)
-		cursorChanged(true)
-	end)
-	box:GetPropertyChangedSignal("CursorPosition"):Connect(function()
-		cursorChanged(true)
-	end)
-	box:GetPropertyChangedSignal("SelectionStart"):Connect(function()
-		cursorChanged(false)
-	end)
+	box:GetPropertyChangedSignal("Text"):Connect(sync)
+	box:GetPropertyChangedSignal("CursorPosition"):Connect(moved)
+	box:GetPropertyChangedSignal("SelectionStart"):Connect(moved)
 	box.Focused:Connect(function()
 		focused = true
-		cursorChanged(false)
+		moved()
 	end)
 	box.FocusLost:Connect(function()
 		focused = false
 		caret.Visible = false
 		backdrop.Visible = false
+		paintSelection()
 		-- A click on a suggestion takes the focus before it arrives there.
 		task.delay(0.2, function()
-			if not focused then
+			if not focused and menu.Parent then
 				hide()
 			end
 		end)
 	end)
+
+	local function byteAt(at: Vector2): number
+		local pos = at - box.AbsolutePosition
+		local index = math.clamp(math.floor(pos.Y / lineHeight) + 1, 1, #doc.rows)
+		local line = doc.rows[index].text
+		-- Measure whole graphemes, as the native TextBox does for arrow keys.
+		local stops = { 0 }
+		for _, last in utf8.graphemes(line) do
+			table.insert(stops, last)
+		end
+		local lo, hi = 1, #stops
+		while lo < hi do
+			local mid = math.ceil((lo + hi) / 2)
+			local left = measure(string.sub(line, 1, stops[mid - 1])).X
+			local right = measure(string.sub(line, 1, stops[mid])).X
+			if pos.X >= (left + right) / 2 then
+				lo = mid
+			else
+				hi = mid - 1
+			end
+		end
+		return doc.offsets[index] + stops[lo]
+	end
+	local function pointer(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton2 then
+			local at = Vector2.new(input.Position.X, input.Position.Y)
+			local point = byteAt(at)
+			local a, b = Editing.range(history.now)
+			if point < a or point >= b then
+				Editing.selectRange(history, point, -1)
+			end
+			apply(true)
+			hide()
+			commands.show(at, false, definition(point))
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+			popup.hide()
+			if input:IsModifierKeyDown(Enum.ModifierKey.Alt) then
+				local jump = definition(byteAt(Vector2.new(input.Position.X, input.Position.Y)))
+				if jump then
+					task.defer(jump)
+					return
+				end
+			end
+			local pos = Vector2.new(input.Position.X, input.Position.Y) - box.AbsolutePosition
+			if pos.X < 0 then
+				local line = math.clamp(math.floor(pos.Y / lineHeight) + 1, 1, #doc.rows)
+				Editing.selectRange(history, doc.offsets[line + 1] or #known + 1, doc.offsets[line])
+				apply(true)
+			end
+		end
+	end
+	scroll.InputBegan:Connect(pointer)
 	box.InputBegan:Connect(function(input)
+		pointer(input)
 		if input.KeyCode == Enum.KeyCode.Escape then
 			hide()
+			commands.close()
+		elseif
+			input.UserInputType == Enum.UserInputType.Keyboard
+			and box:IsFocused()
+			and (
+				input:IsModifierKeyDown(Enum.ModifierKey.Ctrl)
+				or input:IsModifierKeyDown(Enum.ModifierKey.Meta)
+			)
+		then
+			local key = input.KeyCode
+			if key == Enum.KeyCode.F then
+				commands.command("find")
+			elseif key == Enum.KeyCode.H then
+				commands.command("replace")
+			elseif key == Enum.KeyCode.Slash then
+				commands.command("comment")
+			elseif key == Enum.KeyCode.Z then
+				commands.command(
+					if input:IsModifierKeyDown(Enum.ModifierKey.Shift) then "redo" else "undo"
+				)
+			elseif key == Enum.KeyCode.Y then
+				commands.command("redo")
+			end
 		end
 	end)
+	local function detach()
+		sync()
+		generation += 1
+		if name ~= "" then
+			positions[name] = scroll.CanvasPosition
+		end
+		name = ""
+		commands.close()
+		hide()
+		if box:IsFocused() then
+			box:ReleaseFocus()
+		end
+		focused = false
+		caret.Visible = false
+		backdrop.Visible = false
+	end
 	return {
-		show = function(text: string, data: Editor.Document)
-			loading = true
-			doc = data
-			box.Text = text
-			known = box.Text
-			diagnostics = {}
+		sync = sync,
+		command = commands.command,
+		editMenu = function(at: Vector2)
 			hide()
-			backdrop.Visible = false
-			scroll.CanvasPosition = Vector2.zero
+			commands.show(at, true, nil)
+		end,
+		reset = function()
+			detach()
+			histories, positions = {}, {}
+			commands.reset()
+		end,
+		rename = function(old: string, new: string)
+			histories[new], histories[old] = histories[old], nil
+			positions[new], positions[old] = positions[old], nil
+			if name == old then
+				name = new
+			end
+		end,
+		forget = function(file: string)
+			histories[file], positions[file] = nil, nil
+			if name == file then
+				name = ""
+			end
+		end,
+		show = function(file: string, text: string, data: Editor.Document)
+			detach()
+			loading = true
+			name = file
+			history = histories[name] or Editing.new(text)
+			if history.now.text ~= text then
+				history = Editing.new(text)
+			end
+			if name ~= "" then
+				histories[name] = history
+			end
+			doc = data
+			known = text
+			box.Text = text
+			diagnostics = {}
 			layout()
+			scroll.CanvasPosition = positions[name] or Vector2.zero
 			loading = false
+			cursorChanged(false, false)
+		end,
+		focus = function()
+			apply(true)
 		end,
 		symbols = function(items: { Editor.Symbol })
 			symbols = items
@@ -277,17 +569,41 @@ return function(
 			diagnostics = items
 			paint()
 		end,
+		resize = function(points: number)
+			local nextSize = math.round(points * 17 / 14)
+			if nextSize == size then
+				return
+			end
+			hide()
+			local oldHeight, oldAdvance = lineHeight, charWidth
+			size = nextSize
+			box.TextSize = size
+			charWidth = measure(string.rep("X", 100)).X / 100
+			lineHeight = measure("X\nX").Y - measure("X").Y
+			local ratio = Vector2.new(charWidth / oldAdvance, lineHeight / oldHeight)
+			local offset = scroll.CanvasPosition * ratio
+			for file, pos in positions do
+				positions[file] = pos * ratio
+			end
+			gutter = math.max(49, math.ceil(charWidth * 4) + 15)
+			box.Position = px(gutter, pad)
+			caret.Size = px(2, lineHeight)
+			UI.clear(overlay)
+			UI.clear(selection)
+			table.clear(rows)
+			layout()
+			scroll.CanvasPosition = offset
+			cursorChanged(false, false)
+		end,
 		recolor = paint,
 		jump = function(line: number)
+			local version = generation
 			task.defer(function()
-				if not box.Parent then
+				if not box.Parent or version ~= generation then
 					return
 				end
-				box:CaptureFocus()
-				box.SelectionStart = -1
-				box.CursorPosition = doc.offsets[line] or 1
-				cursorChanged(false)
-				hide()
+				Editing.selectRange(history, doc.offsets[line] or 1, -1)
+				apply(true)
 			end)
 		end,
 	}

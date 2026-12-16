@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -83,12 +90,25 @@ tests.view = function(check)
 			local french = LocalizationService:WaitForChild("Story") :: LocalizationTable
 			return Localisation.translate(french:GetTranslator("fr"), item)
 		end,
+		translateSpeaker = function(speaker)
+			return if speaker == "Tester" then "Testeur" else speaker
+		end,
 	})
 	local gui = player.PlayerGui:FindFirstChild("InkDialogue") :: any
 	check("starts hidden", not gui.Enabled)
 	view:Show(turns[1])
-	check("shows the speaker", gui.Box.Plate.Speaker.Text == "Tester")
-	check("translates the line", gui.Box.Body.Line.Text == `Bonjour {player.Name}.`)
+	check(
+		"translates only the displayed speaker name",
+		gui.Box.Plate.Speaker.Text == "Testeur"
+			and not gui.Box.Plate.Speaker.AutoLocalize
+			and turns[1].lines[1].tags[1] == "speaker: Tester"
+	)
+	check(
+		"translates the line once",
+		not gui.AutoLocalize
+			and not gui.Box.Body.Line.AutoLocalize
+			and gui.Box.Body.Line.Text == `Bonjour {player.Name}.`
+	)
 	check("types the line", gui.Box.Body.Line.MaxVisibleGraphemes == 0)
 	view:Next()
 	check("completes the line", gui.Box.Body.Line.MaxVisibleGraphemes == -1)
@@ -124,7 +144,10 @@ tests.view = function(check)
 	check(`the text is large enough ({textPixels})`, textPixels >= 21.9)
 	local height = last.AbsoluteSize.Y
 	check(`a choice has the size of a finger ({height})`, height >= 43.5 and height < 80)
-	check("translates a choice", gui.Choices.Choice1.Text == "Payer")
+	check(
+		"translates a choice once",
+		not gui.Choices.Choice1.AutoLocalize and gui.Choices.Choice1.Text == "Payer"
+	)
 	check("falls back for a choice", gui.Choices.Choice2.Text == "Loop")
 	check("reports each line", #shown == 2)
 	view:Show({ id = 0, lines = { { text = "Bye.", tags = {} } }, choices = {} })
@@ -156,10 +179,16 @@ tests.view = function(check)
 
 	-- The translator of the player needs the key as well.
 	local translator = Localisation.getTranslator()
-	check("gets a translator", translator ~= nil)
+	local locale = LocalizationService.RobloxLocaleId
+	check(`uses the Studio locale ({locale})`, translator.LocaleId == locale)
 	local item = { text = "source", tags = { "loc: test.hello", "arg name: Ada" } }
 	local text = Localisation.translate(translator, item)
-	check(`translates for the player ({text})`, text == "Hello Ada." or text == "Bonjour Ada.")
+	local language = string.lower(locale:sub(1, 2))
+	local expected = if language == "fr"
+		then "Bonjour Ada."
+		elseif language == "en" then "Hello Ada."
+		else item.text
+	check(`translates for the player ({text})`, text == expected)
 	check("falls back without a translator", Localisation.translate(nil, item) == "source")
 	item.tags = { "loc: missing" }
 	check("falls back without an entry", Localisation.translate(translator, item) == "source")

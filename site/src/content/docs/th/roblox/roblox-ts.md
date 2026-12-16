@@ -9,7 +9,13 @@ sidebar:
 
 ## ติดตั้ง
 
-แพ็กเกจนี้ยังไม่เผยแพร่ ให้รัน `pnpm pack --out ink.tgz` ในสำเนาของที่เก็บโค้ด แล้วรัน `pnpm add /path/to/ink.tgz` ในเกมของคุณ
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**ติดตั้งจากซอร์สโค้ด** เรียกใช้ `pnpm pack --out ink.tgz` ในที่เก็บโค้ด คัดลอก `ink.tgz` ไปยังโฟลเดอร์เกม แล้วเรียกใช้ `pnpm add ./ink.tgz` ในโฟลเดอร์นั้น
 
 เพิ่ม scope ใน `compilerOptions` ของ `tsconfig.json`:
 

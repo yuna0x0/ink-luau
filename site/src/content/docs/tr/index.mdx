@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/tr/ferry.ink?raw';
@@ -33,11 +35,9 @@ Hikâyeyi solda düzenleyin, sağda oynayın. Hikâye, tarayıcınızda bu küt�
 
 ## Roblox'ta
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Roblox Studio'daki ink düzenleyicisi, solda bir hikâye ve sağda önizlemesi" />
 
-![Bir Roblox oyununda kaptanla üç seçenekli bir konuşma](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Bir Roblox oyununda kaptanla üç seçenekli bir konuşma" />
 
 ## Neler içerir?
 
@@ -52,9 +52,13 @@ Hikâyeyi solda düzenleyin, sağda oynayın. Hikâye, tarayıcınızda bu küt�
 	<Card title="Studio eklentisi" icon="pencil">
 		Roblox Studio için canlı önizlemeli, 15 dilde kullanılabilen bir ink düzenleyicisi. Bkz. [Studio
 		eklentisi](roblox/studio-plugin/).
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Roblox katmanı" icon="puzzle">
 		Sunucuda her oyuncu için bir hikâye çalıştırır. Kayıtlar, diyalog kutusu ve çeviriler içerir. Bkz. [Roblox
 		oyunları](roblox/games/).
+
+		<a href={ferryDemo}>The Last Ferry’yi Roblox’ta oyna</a>
 	</Card>
 </CardGrid>

@@ -9,7 +9,13 @@ Pakiet npm `@yuna0x0/ink-luau` zawiera kompilator, runtime i deklaracje TypeScri
 
 ## Instalacja
 
-Pakiet nie jest jeszcze opublikowany. Uruchom `pnpm pack --out ink.tgz` w kopii repozytorium, a potem `pnpm add /path/to/ink.tgz` w swojej grze.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**Z kodu źródłowego** Uruchom `pnpm pack --out ink.tgz` w repozytorium. Skopiuj `ink.tgz` do folderu gry i uruchom tam `pnpm add ./ink.tgz`.
 
 Dodaj zakres (scope) do `compilerOptions` w `tsconfig.json`:
 

@@ -17,9 +17,12 @@ const output = fileURLToPath(new URL("../site/src/assets/screenshots/", import.m
 // `crop` is width, height, x and y. `radius` rounds the corners of a device.
 const images = [
 	{ from: "editor-play", to: "editor" },
+	{ from: "editor-welcome", to: "editor-welcome" },
+	{ from: "editor-project", to: "editor-project" },
 	{ from: "editor-state", to: "editor-state" },
 	{ from: "editor-suggest", to: "editor-suggestion" },
 	{ from: "editor-files", to: "editor-files" },
+	{ from: "editor-search", to: "editor-search" },
 	{ from: "game-choices", to: "game", crop: [2260, 1264, 9, 395], photo: true },
 	{ from: "phone-tall", to: "game-phone", crop: [576, 1200, 852, 421], radius: 112, photo: true },
 ];

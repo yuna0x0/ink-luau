@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+    outputs:
+      npm_sha256:
+        description: SHA-256 of the checked npm archive
+        value: ${{ jobs.check.outputs.npm_sha256 }}
 
 permissions:
   contents: read
@@ -12,6 +16,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      npm_sha256: ${{ steps.packages.outputs.npm_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -42,6 +48,7 @@ jobs:
         run: |
           lune run tools/lune/compile -o ferry.json example/ferry.ink
           lune run tools/lune/strings ferry.json ferry.csv
+          python3 tools/check-demo.py ferry.csv
 
       - name: Build the models, plugin and places
         run: |
@@ -52,19 +59,21 @@ jobs:
           rojo build test.project.json --output test.rbxl
           rojo build tests/multiplayer --output multiplayer.rbxl
 
-      - name: Check package manifests
-        run: |
-          wally package --output ink.zip
-          pesde install
-
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
           package-manager-cache: false
 
+      - name: Check Luau license headers
+        run: node tools/check-headers.mjs
+
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           run_install: false
+
+      - name: Inspect Wally, pesde (Luau and Roblox) and npm packages
+        id: packages
+        run: python3 tools/check-packages.py
 
       - name: Compile a roblox-ts game against the packed module
         run: |

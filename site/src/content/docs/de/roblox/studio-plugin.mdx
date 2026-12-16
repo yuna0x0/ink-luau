@@ -1,0 +1,103 @@
+---
+title: Studio-Plugin
+description: Schreibe ink-Geschichten in Roblox Studio, sieh sie in der Vorschau an und speichere sie.
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## Installieren
+
+### 1. Roblox Creator Store
+
+1. Öffne ink-luau im <a href={creatorStore}>Roblox Creator Store</a>. Wähle in Studio auf der Plugin-Seite **Installieren**.
+2. Öffne im Bearbeitungsmodus **ink** in der Plugins-Symbolleiste.
+
+### 2. Lokale Installation
+
+1. Lade [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) herunter oder erstelle das Plugin mit `rojo build plugin.project.json -o InkStudio.rbxm` aus dem Quellcode.
+2. Kopiere `InkStudio.rbxm` in den lokalen Plugins-Ordner von Studio und starte Studio neu.
+3. Öffne im Bearbeitungsmodus **ink** in der Plugins-Symbolleiste.
+
+## Projekt öffnen oder erstellen
+
+Wenn kein Projekt geöffnet ist, wähle eine Aktion unter der Katze oder im Menü **Projekt**. Über das Zahnrad stellst du die Schriftgrößen für Oberfläche und Code getrennt ein.
+
+<Screenshot name="editor-welcome" alt="Projektaktionen unter der ink-Katze" />
+
+- Wähle **Projekt > Neues Projekt** und gib einen Projektnamen ein. Es öffnet sich eine leere `main.ink`. Zum Ausprobieren wähle **Projekt > Beispiel öffnen**.
+- **Projekt > Projekt öffnen** zeigt alle in diesem Place gespeicherten Projekte. Vor dem Wechsel fragt der Editor nach. Du kannst auch den Projektordner im Explorer auswählen und **ink** über die Plugins-Leiste öffnen.
+- Importiere mit **Projekt > Projekt importieren** UTF-8-Dateien mit der Endung `.ink`. Klicke auf **Projekt auswählen** und wähle die Hauptdatei und alle eingebundenen Dateien zusammen aus. Dateinamen müssen eindeutig sein. Prüfe Hauptdatei und Fehler in der Vorschau. Mit **Importieren** öffnest du eine eigene Kopie namens **Unbenannt**.
+- Wähle im Explorer die `StringValue` mit Quelltext außerhalb von `InkStories` aus und klicke auf **Projekt > Auswahl importieren**.
+- Beim Import wird die Datei `main.ink` als Hauptdatei verwendet, falls sie vorhanden ist. Andernfalls startet der Editor mit der ersten Datei. Zum Ändern klicke in der Seitenleiste mit der rechten Maustaste auf eine Datei und wähle **Als Hauptdatei**.
+
+## Eine Geschichte schreiben
+
+<Screenshot name="editor" alt="Der ink-Editor in Roblox Studio, links eine Geschichte und rechts ihre Vorschau" />
+
+- Klicke in der Seitenleiste mit der rechten Maustaste auf den Projektnamen und wähle **Projekt umbenennen** oder **Projekt schließen**. Beide Befehle findest du auch im Menü **Projekt**. Ein `*` neben dem Projektnamen zeigt an, dass die Umbenennung noch nicht gespeichert ist.
+- Mit **+** in der Seitenleiste fügst du dem Projekt eine Datei hinzu. Gib den Namen ohne `.ink` ein. Der Editor ergänzt die Endung und eine `INCLUDE`-Zeile in der Hauptdatei. Unicode-Namen dürfen mit Endung bis zu 100 UTF-8-Bytes belegen.
+- Filtere Dateien in der Seitenleiste. Klicke zum Öffnen auf den Namen. Bewege den Mauszeiger darüber, um die Datei umzubenennen oder zu löschen. Verweise werden angepasst. Wähle beim Löschen der Hauptdatei eine neue Hauptdatei. Das Löschen der letzten Datei schließt das Projekt und lässt die gespeicherte Kopie unverändert.
+- Ziehe Tabs, um sie neu anzuordnen. Ein Mittelklick oder **×** schließt den Tab. Auch wenn alle Tabs geschlossen sind, bleiben die Änderungen im Projekt. Öffne die Dateien wieder über die Seitenleiste. Mit den Tasten in den unteren Ecken schaltest du Seitenleiste und Vorschau um. Wenn alle Tabs geschlossen sind, kannst du unter der Katze **Neue Datei** wählen.
+- Ein `*` markiert geänderte Dateien in den Tabs und der Seitenleiste. Klicke neben dem Dateifilter auf die Zahl mit `*`, um nur geänderte Dateien zu sehen, auch geschlossene. Ein weiterer Klick hebt den Filter auf.
+
+<Screenshot name="editor-project" alt="Projektmenü und Sternchen neben einem noch nicht gespeicherten Namen" />
+
+<Screenshot name="editor-files" alt="Die Liste der Dateien eines Projekts mit Umbenennen und Löschen" />
+
+- Springe über **Gliederung** zu einem Knot, Stitch oder einer Funktion. Klicke mit der rechten Maustaste auf ein Include oder einen Divert und wähle **Zur Definition**.
+- Ziehe zum Auswählen oder klicke für eine ganze Zeile auf die Zeilennummer. Verwende Strg oder Cmd mit X, C oder V für die Systemzwischenablage. Unter **Bearbeiten** findest du Rückgängig, Wiederholen, Kommentare und Einrückung. Die Statusleiste zählt ausgewählte Unicode-Codepunkte einschließlich Zeilenumbrüchen.
+- Die Lupe durchsucht die aktuelle Datei. **Aa** beachtet die Großschreibung bei ASCII-Buchstaben, **ab** sucht ganze Wörter. Der Pfeil zeigt **Ersetzen** und **Alle**.
+- Klicke auf einen Vorschlag, um ihn einzufügen. Klicke unten auf einen Fehler oder eine Warnung, um zur Zeile zu springen. Zeile und Spalte des Cursors stehen in der unteren Ecke.
+
+<Screenshot name="editor-search" alt="Suchen und Ersetzen mit markierten Treffern in der aktuellen Datei" />
+
+<Screenshot name="editor-suggestion" alt="Ein Vorschlag für den Namen eines Knots nach einem Divert" />
+
+Unter **File > Customize Shortcuts** kannst du Tasten für **ink-Editor öffnen**, **ink | Projekt öffnen**, **ink | Projekt im Place speichern**, **ink | Datei im Place speichern**, **ink | Tab schließen**, **ink | Suchen** und **ink | Ersetzen** festlegen. Die letzten beiden Befehle setzen eine geöffnete Datei voraus.
+
+## Vorschau
+
+Die Vorschau wird nach einer Pause beim Tippen aktualisiert und behält die bisher getroffene Auswahl bei.
+
+- Wähle unter **Spielen** eine Option, um fortzufahren. Jedes `#`-Tag steht neben der zugehörigen Zeile oder Option.
+- **Zurück** geht zu einer früheren Auswahl zurück.
+- **Status** zeigt die Variablen an.
+
+<Screenshot name="editor-state" alt="Der Tab Status mit dem Zug, dem Pfad und den Variablen der Geschichte" />
+
+Die Vorschau hat keine Funktionen des Spiels. Eine `EXTERNAL`-Funktion verwendet ihren [Fallback in ink](../../guides/game/#external-functions).
+
+## Projekt speichern und wiederherstellen
+
+**Projekt im Place speichern** schreibt alle Quelldateien, auch geschlossene, nach `ServerStorage.InkStories`. Speichere anschließend den Place in Studio. Dateien auf der Festplatte bleiben unverändert. Schlägt die Kompilierung fehl, kann das Spiel die letzte erfolgreich kompilierte Version weiterverwenden, falls vorhanden.
+
+Klicke nach dem ersten Speichern des Projekts mit der rechten Maustaste auf eine Datei oder einen Tab und wähle **Datei im Place speichern**. Die Geschichte wird mit dieser Datei und den übrigen im Place gespeicherten Dateien erstellt. Andere Änderungen behalten ihr Sternchen. Speichere bei Umbenennungen, Löschungen oder einer neuen Hauptdatei das ganze Projekt.
+
+Mit **Projekt im Place speichern** erhält der bestehende Projektordner den neuen Namen. Passe Skripte an, die ihn unter seinem alten Namen suchen.
+
+Ein Doppelklick im Explorer auf ein ink-`ModuleScript` unter `Sources` öffnet das gesamte Projekt an dieser Datei. Studio fragt eventuell, ob das Plugin Skripte hinzufügen darf. Siehst du nur Ordner, verwende **Projekt > Projekt öffnen**.
+
+Studio zeigt eventuell kurz einen Skript-Tab an. Änderungen dort wirken sich nicht auf die Geschichte aus. Um den Tab zu vermeiden, öffne das Projekt in **ink** und wähle eine Datei in der Seitenleiste.
+
+Bei reinen Entwurfsänderungen kann Studio ohne Warnung schließen. Das Plugin sichert alle Dateien eines geänderten Projekts auf diesem Gerät. Für jedes Roblox-Konto gibt es pro Place-ID bis zu 8 Entwürfe. Mit **Projekt > Lokale Entwürfe** stellst du eine separate Kopie wieder her. Places ohne ID teilen sich eine Liste. Abstürze oder fehlgeschlagene Sicherungen können zum Verlust der letzten Änderungen führen.
+
+## Die Geschichte in einem Spiel verwenden
+
+Ersetze im Beispiel `Ferry` durch den Namen deines Projektordners.
+
+`Stories.read` gibt die kompilierte Geschichte eines Projekts zurück, für [`Server`](../games/) oder für `ink.Story.new`.
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## Sprache
+
+Das Plugin verwendet die Sprache von Studio (**File > Studio Settings**, **Language**): Deutsch, Englisch, Spanisch, Französisch, Indonesisch, Italienisch, Japanisch, Koreanisch, Polnisch, brasilianisches Portugiesisch, Thailändisch, Türkisch, Vietnamesisch sowie vereinfachtes und traditionelles Chinesisch. Bei anderen Sprachen wird Englisch angezeigt. Starte Studio nach einer Änderung neu. Die Meldungen des ink-Compilers sind auf Englisch.

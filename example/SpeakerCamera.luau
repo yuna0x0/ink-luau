@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- A close view of the character who speaks: a longer lens, black bars, a soft
 -- background and a slow approach. Players do not stand in the picture.
 -- Afterwards the camera returns to the player.
@@ -15,15 +22,14 @@ local MOVE = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOu
 local APPROACH = TweenInfo.new(14, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 local LENS = 40
 local BAR = 0.09
+local RENDER_NAME = "FerrySpeakerCamera"
 
 local SpeakerCamera = {}
 
 local current: Model? = nil
--- Where the camera was, relative to the player
-local home: CFrame? = nil
-local homeLens = 70
--- Counts the moves, so that an older one does not go on after a newer one.
-local move = 0
+local home: { frame: CFrame, focus: CFrame, lens: number, origin: Vector3, mode: Enum.CameraType }? =
+	nil
+local render: ((Camera, number) -> ())? = nil
 
 local bars: { Frame } = {}
 local blur = Instance.new("DepthOfFieldEffect")
@@ -151,14 +157,68 @@ local function setEffects(on: boolean)
 	end
 end
 
+-- Hold the last shot after the approach ends. The default camera can regain
+-- control during a conversation, including when Studio restores its camera.
+local function update(dt: number)
+	local camera = Workspace.CurrentCamera
+	if camera and render then
+		if camera.CameraType ~= Enum.CameraType.Scriptable then
+			camera.CameraType = Enum.CameraType.Scriptable
+		end
+		render(camera, dt)
+	end
+end
+
+local function ease(seconds: number, info: TweenInfo): number
+	return TweenService:GetValue(
+		math.clamp(seconds / info.Time, 0, 1),
+		info.EasingStyle,
+		info.EasingDirection
+	)
+end
+
+-- Replacing the render function cancels any previous move, including a
+-- return to the player that was interrupted by a new conversation.
+local function transition(goal: CFrame, focus: CFrame, lens: number, approach: CFrame?)
+	local camera = Workspace.CurrentCamera
+	local start, startFocus, startLens = camera.CFrame, camera.Focus, camera.FieldOfView
+	local elapsed = 0
+	render = function(view, dt)
+		elapsed += dt
+		local reduced = GuiService.ReducedMotionEnabled
+		local alpha = if reduced then 1 else ease(elapsed, MOVE)
+		local destination, target = goal, focus
+		local saved = home
+		if approach and not reduced then
+			destination = goal:Lerp(approach, ease(elapsed - MOVE.Time, APPROACH))
+		elseif not approach and saved then
+			local player = playerRoot()
+			if player then
+				local offset = player.Position - saved.origin
+				destination += offset
+				target += offset
+			end
+		end
+		view.CFrame = start:Lerp(destination, alpha)
+		view.Focus = startFocus:Lerp(target, alpha)
+		view.FieldOfView = startLens + (lens - startLens) * alpha
+		if not approach and saved and alpha >= 1 then
+			RunService:UnbindFromRenderStep(RENDER_NAME)
+			render = nil
+			home = nil
+			view.CameraType = saved.mode
+			showPlayers()
+			blur.Enabled = false
+		end
+	end
+end
+
 -- Moves the camera to a picture of the speaker that fits the screen.
 local function frame(character: Model)
 	local root = character.PrimaryPart
 	if not root then
 		return
 	end
-	move += 1
-	local this = move
 	local camera = Workspace.CurrentCamera
 
 	-- From the front and a little to the side, with the face above the box. A tall
@@ -177,12 +237,12 @@ local function frame(character: Model)
 		target += side
 	end
 	blur.FocusDistance = distance
-	task.spawn(function()
-		animate(camera, MOVE, { CFrame = CFrame.lookAt(from, target), FieldOfView = LENS })
-		if move == this and not GuiService.ReducedMotionEnabled then
-			animate(camera, APPROACH, { CFrame = CFrame.lookAt(from:Lerp(target, 0.14), target) })
-		end
-	end)
+	transition(
+		CFrame.lookAt(from, target),
+		CFrame.new(face),
+		LENS,
+		CFrame.lookAt(from:Lerp(target, 0.14), target)
+	)
 end
 
 local resized: RBXScriptConnection? = nil
@@ -192,10 +252,16 @@ function SpeakerCamera.focus(character: Model)
 		return
 	end
 	local camera = Workspace.CurrentCamera
-	local player = playerRoot()
-	if not current and player and camera.CameraType == Enum.CameraType.Custom then
-		home = player.CFrame:ToObjectSpace(camera.CFrame)
-		homeLens = camera.FieldOfView
+	if not home then
+		local player = playerRoot()
+		home = {
+			frame = camera.CFrame,
+			focus = camera.Focus,
+			lens = camera.FieldOfView,
+			origin = if player then player.Position else camera.Focus.Position,
+			mode = camera.CameraType,
+		}
+		RunService:BindToRenderStep(RENDER_NAME, Enum.RenderPriority.Camera.Value + 1, update)
 	end
 	current = character
 	camera.CameraType = Enum.CameraType.Scriptable
@@ -212,29 +278,17 @@ function SpeakerCamera.focus(character: Model)
 end
 
 function SpeakerCamera.release()
-	if not current then
+	local saved = home
+	if not current or not saved then
 		return
 	end
 	current = nil
-	move += 1
-	local this = move
 	if resized then
 		resized:Disconnect()
 		resized = nil
 	end
 	setEffects(false)
-	local camera = Workspace.CurrentCamera
-	local player = playerRoot()
-	if player and home then
-		animate(camera, MOVE, { CFrame = player.CFrame * home, FieldOfView = homeLens })
-	end
-	-- Another conversation can have started in the meantime.
-	if move == this then
-		camera.FieldOfView = homeLens
-		camera.CameraType = Enum.CameraType.Custom
-		showPlayers()
-		blur.Enabled = false
-	end
+	transition(saved.frame, saved.focus, saved.lens, nil)
 end
 
 return SpeakerCamera

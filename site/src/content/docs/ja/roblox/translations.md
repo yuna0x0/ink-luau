@@ -24,6 +24,10 @@ lune run tools/lune/strings story.ink.json strings.csv
 
 変数はテーブルでは `{name}` の形になり、翻訳では文の中の別の場所に置けます。言語ごとに列を追加し、Studio でファイルを `LocalizationTable` としてインポートしてください。ストーリーを変更したら、コマンドをもう一度実行します。翻訳は保持されます。
 
+[The Last Ferry の翻訳テーブル](https://github.com/yuna0x0/ink-luau/blob/main/example/strings.csv) には、15 言語の訳と、コインの枚数や乗船回数を表す引数が含まれています。
+
+デモでは、操作の案内にも `ui.talk`、`ui.captain`、`ui.clerk` を使います。`DialogueView` の `translateSpeaker` オプションで、セリフの上にも同じ名前を表示します。アニメーションには元の `speaker` タグを使います。
+
 ## 翻訳を表示する
 
 クライアントで、[会話ボックス](../dialogue/)に `translate` を渡します。
@@ -42,3 +46,5 @@ DialogueView.new({
 ```
 
 `getTranslator` はローカルプレイヤーの言語を使い、テーブルが読み込まれるまで待ちます。キーまたは翻訳がないテキストは、ストーリーのとおりに表示されます。
+
+Studio で **Test > Player Emulator** を開き、**Enable Test Profile** をオンにして **Locale** を設定してからテストを開始します。言語を変更したらテストを停止し、再度開始してください。

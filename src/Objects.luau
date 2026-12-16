@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- The objects that make up a compiled story. `kind` tells them apart. Indexes
 -- into containers are counted from 0, as they are in compiled stories. The path
 -- of an object is worked out when it is first asked for, and kept in `cachedPath`.

@@ -5,7 +5,29 @@ sidebar:
   order: 2
 ---
 
-Dự án chưa có bản phát hành nào, vì vậy cần cài đặt từ một bản sao của [kho mã nguồn](https://github.com/yuna0x0/ink-luau).
+Để viết và xem trước truyện trong Studio, hãy [cài trình biên tập](../../roblox/studio-plugin/#install) từ Roblox Creator Store hoặc dùng bản sao cục bộ. Đối với trình biên dịch, môi trường chạy và các mô-đun trò chơi, hãy bắt đầu bằng một bản sao của [kho mã nguồn](https://github.com/yuna0x0/ink-luau).
+
+[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+
+## Trình biên dịch và môi trường thực thi
+
+[Wally](https://wally.run/package/yuna0x0/ink)
+
+```toml
+[dependencies]
+ink = "yuna0x0/ink@0.1.0"
+```
+
+```sh
+wally install
+```
+
+[pesde](https://pesde.dev/packages/yuna0x0/ink)
+
+```sh
+pesde add yuna0x0/ink
+pesde install
+```
 
 ## Luau, Lune và các môi trường khác
 
@@ -36,5 +58,11 @@ local ink = require(game:GetService("ReplicatedStorage").ink)
 Trong một dự án Rojo, bạn cũng có thể trỏ một `$path` đến thư mục `src`.
 
 ## roblox-ts
+
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
 
 Xem [roblox-ts](../../roblox/roblox-ts/).

@@ -7,10 +7,7 @@
 			"Story": { "$path": "example/strings.csv" }
 		},
 		"ReplicatedStorage": {
-			"InkRoblox": {
-				"$path": "roblox",
-				"ink": { "$path": "src" }
-			}
+			"InkRoblox": { "$path": "roblox.project.json" }
 		},
 		"ServerScriptService": {
 			"Items": { "$path": "example/Items.luau" },

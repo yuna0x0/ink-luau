@@ -9,13 +9,26 @@ A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative 
 
 Compile ink source directly in Luau, load story JSON from inklecate or Inky, write and play stories in the Studio plugin, or run them in a multiplayer Roblox game with saves and a dialogue UI.
 
-**[Documentation](https://ink-luau.yuna0x0.com)** | **[Playground](https://ink-luau.yuna0x0.com/playground/)**
+**[Documentation](https://ink-luau.yuna0x0.com)** | **[Playground](https://ink-luau.yuna0x0.com/playground/)** | **[Roblox Creator Store][store]** | **[Downloads][release]**
+
+[release]: https://github.com/yuna0x0/ink-luau/releases/tag/v0.1.0
+[store]: https://create.roblox.com/store/asset/105686613314193
+
+![The ink editor in Roblox Studio, with a story on the left and its preview on the right](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/editor.webp)
 
 Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/ink/commit/4011b8c0a01828c61dd2331613c1038a3a5f294b)). Story format 21 (18 and later can be loaded), save format 10.
 
 ## Use
 
-Copy `src` into your project as `ink`, or build a model with `rojo build default.project.json -o ink.rbxm`.
+For the compiler and runtime, copy `src` into your project as `ink`. In Roblox, put [ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) in `ReplicatedStorage` or build it with `rojo build default.project.json -o ink.rbxm`.
+
+| Package manager | Install the compiler and runtime |
+| --- | --- |
+| [Wally](https://wally.run/package/yuna0x0/ink) | Add `ink = "yuna0x0/ink@0.1.0"` under `[dependencies]` and run `wally install` |
+| [pesde](https://pesde.dev/packages/yuna0x0/ink) | Run `pesde add yuna0x0/ink` in a Luau or Roblox project, then `pesde install` |
+| [npm](https://www.npmjs.com/package/@yuna0x0/ink-luau) | Run `npm install @yuna0x0/ink-luau` in your [roblox-ts](#roblox-ts) project |
+
+For a multiplayer game, [InkRoblox](#roblox-games) includes the ink module. The [Studio plugin](#roblox-studio-plugin) is a separate editor.
 
 ### Compile a story
 
@@ -86,21 +99,40 @@ Load only saves that come from your own storage: a save can set any variable of 
 
 ## Roblox Studio plugin
 
-Build the plugin with `rojo build plugin.project.json -o InkStudio.rbxm`. Copy `InkStudio.rbxm` to Studio's local Plugins folder, restart Studio and open **ink** from the Plugins toolbar in edit mode.
+### 1. Roblox Creator Store
 
-- The plugin uses the language of Studio (**File > Studio Settings**, **Language**): German, English, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Thai, Turkish, Vietnamese, and Simplified and Traditional Chinese. Other languages show English. Restart Studio after a change. Messages of the ink compiler are in English.
-- Try the example, click **New** to start a story or **Import** to select UTF-8 `.ink` files. Select the main file and all its includes together. Filenames must be unique across folders. The plugin starts with `main.ink` if present, otherwise the first file. Select a tab and click **Set main** to change it.
-- The preview updates after a pause in typing. Click a suggestion to insert it or a diagnostic at the bottom to jump to its line. The line and column of the cursor are in the bottom corner. Use **Play** to choose a path, **Back** to revisit a choice and **State** to inspect variables. Preview supports ink fallbacks for external functions. It has no game bindings.
-- The tabs are the open files. **×** closes a tab, and the file stays in the project. The list button before the tabs shows all files: open, rename or delete one there. **+** adds a file and includes it in the main file. The main file cannot be deleted.
-- Click **Save to place** after a successful compile, then save the place in Studio. Edits stay in memory until you save. The original files on disk stay unchanged.
-- Saved ink files are in the Explorer under `ServerStorage.InkStories`. Double-click a file to open it in the ink editor. While the editor is open, selecting a file also shows it. The files appear as module scripts, so Studio can ask you to allow the plugin to add scripts. They contain no code. To open the editor with a key, assign one to **Open ink editor** under **File > Customize Shortcuts**.
-- If you have unsaved changes, selecting another project does not replace them, and a double-click asks first. You can also select source `StringValue` instances outside `InkStories` and open them as a new project.
+Open ink-luau in the [Roblox Creator Store][store] and select **Install** on the plugin page in Studio.
 
-Each project stores the ink files under `Sources` and the JSON in `Compiled`. Large values continue in numbered children. For a project named `main`, load the story from a server script with the ink module installed in `ReplicatedStorage`.
+### 2. Local installation
+
+1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
+2. Copy `InkStudio.rbxm` to Studio's local Plugins folder and restart Studio.
+
+### Write and test a story
+
+1. In Studio, open **ink** from the Plugins toolbar while editing a place.
+2. Choose **Open example**. In the **Play** panel, select **Show a ticket**.
+3. Choose **Back**, then **Stay on the pier** to see the other ending.
+4. In `main.ink`, change “The ferry slips into the fog.” Watch the preview update.
+
+For your own story, choose **Project > New project** for a blank `main.ink` or [import existing files](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#open-or-create-a-project).
+
+### Save and reopen
+
+1. Choose **Save project to place**. Name the project if prompted.
+2. **Save the place in Studio** to keep your changes.
+3. To reopen it, choose **Project > Open project** in ink and select the saved project.
+
+Studio can close without warning about unsaved edits in ink. To [recover a draft](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), check **Project > Local drafts** on the same device.
+
+<details>
+<summary>Load a story with the standalone ink module</summary>
+
+Install `ink` in `ReplicatedStorage`. In a server script, replace `Ferry` with your project name. The loop joins the numbered parts of large stories.
 
 ```luau
 local ink = require(game:GetService("ReplicatedStorage").ink)
-local compiled = game:GetService("ServerStorage").InkStories.main.Compiled
+local compiled = game:GetService("ServerStorage").InkStories["Ferry"].Compiled
 local parts = { compiled.Value }
 for i = 2, #compiled:GetChildren() + 1 do
 	parts[i] = compiled[tostring(i)].Value
@@ -108,9 +140,11 @@ end
 local story = ink.Story.new(table.concat(parts))
 ```
 
+</details>
+
 ## Roblox games
 
-`InkRoblox` runs a story for every player on the server and shows it on their client. Build it with `rojo build roblox.project.json -o InkRoblox.rbxm` and put the model in `ReplicatedStorage`. It contains the ink module.
+`InkRoblox` runs a story for every player on the server and shows it on their client. Download [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) or build it with `rojo build roblox.project.json -o InkRoblox.rbxm` and put the model in `ReplicatedStorage`. It contains the ink module.
 
 On the server:
 
@@ -121,7 +155,7 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- A project saved by the Studio plugin, or any compiled story as JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories.ferry),
+	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
 	-- Optional: keeps the story of each player
 	store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 	setup = function(player, story)
@@ -187,11 +221,23 @@ end,
 
 ![A conversation with a captain in a Roblox game, with three choices](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/game.webp)
 
-The example place has two characters, a shop, an item in the backpack, a typing sound and a camera that follows the speaker. Build it with `rojo build example.project.json -o example.rbxl`, open it in Studio and press Play.
+### Try the ferry example
+
+Play [The Last Ferry on Roblox](https://www.roblox.com/games/94600732641238) or open [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl) in Studio and press **Play**. To build it from source, run `rojo build example.project.json -o Ferry.rbxl`. The server builds the pier when the game starts.
+
+Talk to the captain, buy a ticket from the clerk for three coins, then talk to the captain again. The ticket in your backpack unlocks a new reply. Studio keeps story progress in memory for the current playtest.
+
+The **Talk** prompt, speaker names, dialogue and choices follow the player's language. The place includes [translations in all 15 editor languages](https://github.com/yuna0x0/ink-luau/blob/main/example/strings.csv), with English as the fallback. To try another language in Studio, set **Test > Player Emulator > Enable Test Profile** and choose a locale before pressing **Play**.
 
 ## roblox-ts
 
-The npm package `@yuna0x0/ink-luau` contains the compiler, runtime and TypeScript declarations. To use it before publication, run `pnpm pack --out ink.tgz` in this repository, then `pnpm add /path/to/ink.tgz` in your game.
+The [npm package](https://www.npmjs.com/package/@yuna0x0/ink-luau) includes the compiler, runtime and TypeScript declarations.
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+To install from source, run `pnpm pack --out ink.tgz` in this repository. Copy `ink.tgz` to your game folder and run `pnpm add ./ink.tgz` there.
 
 Add `"node_modules/@yuna0x0"` alongside `"node_modules/@rbxts"` in `compilerOptions.typeRoots` in `tsconfig.json`. Map both scopes under `ReplicatedStorage.rbxts_include` in the Rojo project file.
 

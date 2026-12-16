@@ -15,7 +15,7 @@ Wally and pesde already target Luau. Omit the language from their package names 
 - All three packages use `src/init.luau` and include the licence and third-party notices. Keep the runtime free of host and package dependencies.
 - pesde has one active target at a time. Use the commented Roblox target in a separate copy when checking both archives. Keep the Luau target active in the repository.
 - Follow the package layout of `../dollcode-luau`. Track `pnpm-lock.yaml` for the test toolchain. Ignore `pesde.lock` and `wally.lock` for the dependency-free library.
-- Publishing requires separate approval. The sibling project's npm workflow stages versions for manual approval. No publishing workflow is configured here.
+- Run `python3 tools/check-packages.py` to inspect local package archives. Publishing requires separate approval.
 
 ## roblox-ts
 

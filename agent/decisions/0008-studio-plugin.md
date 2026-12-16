@@ -2,6 +2,8 @@
 
 Date: 2026-12-16. For the owner's review.
 
+The [editor revision](0013-editor.md) supersedes the original file list, startup and draft behavior below.
+
 ## Editor
 
 Build `plugin.project.json` separately from the library. It bundles the same `src/` compiler and runtime with a Studio toolbar and dock widget. `plugin/core/` uses only the Luau standard library. The rest of `plugin/` uses Studio APIs.
@@ -56,3 +58,11 @@ A current Baseplate uses deferred signals, an older place can use immediate ones
 Run the compiled story locally. Bind no game functions. Allow ink fallbacks. Use `ContinueAsync(3)` in a loop with a five millisecond budget per heartbeat. Stop after 500 transcript entries or 300 advances without a choice. These bounds apply to playback. Compilation is synchronous.
 
 Back, Restart and live edits recompile from the beginning. Replay previous choices as long as their index and text still match. Random outcomes can change. State shows the current turn, flow, path, choice count and globals. Player saves and networked playback are in the Roblox layer, see [0009](0009-roblox-layer.md).
+
+Within a playthrough, dialogue and tags are append-only. A choice starts one bounded playback step immediately. If more steps are needed, keep the existing transcript visible and disable the old choices until playback is ready. Retain the existing line labels and replace only the choices and notices. Rebuild the transcript when the session or view changes. Allow for the width of Back before the first choice so its appearance keeps the toolbar height stable.
+
+### Preview tags
+
+Follow the [playground](../../site/src/components/Playground.astro) for dialogue and available choices. Each Ink tag has its own outlined label after the text. Keep the tags on a chosen reply in the transcript. A tag on a choice belongs to the same button, so clicking it selects the reply. Render story text and tags as plain text.
+
+Use a [wrapping layout](https://create.roblox.com/docs/ui/list-flex-layouts#wrapping) so a tag moves to the next line as a unit. A tag wider than the panel can wrap inside its border. Studio reports the widest line of a paragraph. Measure the final line separately to use the space after it. Check word boundaries first, then grapheme boundaries for text that wraps without spaces. Repeat the measurement only if the width or text size changes.

@@ -1,0 +1,103 @@
+---
+title: Studio plugin
+description: Write, preview and save ink stories in Roblox Studio.
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## Install
+
+### 1. Roblox Creator Store
+
+1. Open ink-luau in the <a href={creatorStore}>Roblox Creator Store</a>. In Studio, select **Install** on the plugin page.
+2. In edit mode, open **ink** in the Plugins toolbar.
+
+### 2. Local installation
+
+1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) or build it from source with `rojo build plugin.project.json -o InkStudio.rbxm`.
+2. Copy `InkStudio.rbxm` to the local Plugins folder of Studio and restart Studio.
+3. In edit mode, open **ink** in the Plugins toolbar.
+
+## Open or create a project
+
+With no project open, choose an action below the cat or use the **Project** menu. Click the gear to adjust the font sizes for the interface and code separately.
+
+<Screenshot name="editor-welcome" alt="Project actions below the ink cat" />
+
+- Choose **Project > New project** and enter a name to start with an empty `main.ink`. To try a story, choose **Project > Open example**.
+- Choose **Project > Open project** to see the projects saved in this place. The editor asks before switching away from unsaved work. To open a project directly, select its folder in Explorer and open **ink** from the Plugins toolbar.
+- Under **Project > Import project**, click **Select project**. Select the main UTF-8 `.ink` file and its includes together. Filenames must be unique. Check the main file and any errors in the preview. Choose **Import** to open a separate **Untitled** copy.
+- In Explorer, select the `StringValue` objects containing your source outside `InkStories` and choose **Project > Import selected sources**.
+- The import preview selects `main.ink` as the entry point if present. Otherwise it selects the first imported file. To change it after import, right-click a file in the sidebar and choose **Set main**.
+
+## Write a story
+
+<Screenshot name="editor" alt="The ink editor in Roblox Studio, with a story on the left and its preview on the right" />
+
+- Right-click the project name in the sidebar and choose **Rename project** or **Close project**. Both commands are also in the **Project** menu. An `*` beside the project name marks an unsaved rename.
+- Use **+** in the sidebar to add a file to the current project. Enter the name without `.ink`. The editor adds the extension and an `INCLUDE` line in the main file. Unicode names can use up to 100 UTF-8 bytes including the extension.
+- Filter files in the sidebar. Click a name to open it or hover to rename or delete it. The editor updates the corresponding `INCLUDE` lines. If you delete the main file, choose a replacement. Deleting the last file closes the project and leaves the saved copy intact.
+- Drag tabs to reorder them. Middle-click a tab or click **×** to close it. Edits stay in the project even when all tabs are closed. Reopen files from the sidebar. The bottom corners toggle the sidebar and preview. With all tabs closed, choose **New file** below the cat to create a file.
+- An `*` marks edited files in tabs and the sidebar. Click the `*` count beside the file filter to show only edited files, including closed ones. Click again to clear the filter.
+
+<Screenshot name="editor-project" alt="Project menu and an asterisk beside an unsaved name" />
+
+<Screenshot name="editor-files" alt="The file sidebar and the context menu for a source file" />
+
+- Jump to a knot, stitch or function in **Outline**. Right-click an include or divert and choose **Go to definition** to follow it.
+- Drag to select text or click a line number to select a line. Use Ctrl or Cmd with X, C or V for the system clipboard. **Edit** contains undo, redo, comments and indentation. The status bar counts selected Unicode code points, including line breaks.
+- Click the magnifier to search the current file. **Aa** matches case for ASCII letters and **ab** matches whole words. Expand the arrow for **Replace** and **All**.
+- Click a suggestion to insert it. Click an error or warning at the bottom to jump to its line. The bottom corner shows the line and column.
+
+<Screenshot name="editor-search" alt="Find and replace with matches highlighted in the current file" />
+
+<Screenshot name="editor-suggestion" alt="A suggestion for the name of a knot after a divert" />
+
+In **File > Customize Shortcuts**, assign keys to **Open ink editor**, **ink | Open project**, **ink | Save project to place**, **ink | Save file to place**, **ink | Close tab**, **ink | Find** and **ink | Replace**. The last two work with a file open.
+
+## Preview
+
+The preview follows after a pause in typing and keeps the choices made so far.
+
+- In **Play**, select a choice to continue. Each `#` tag appears beside the line or choice it belongs to.
+- **Back** goes back to an earlier choice.
+- **State** shows the variables.
+
+<Screenshot name="editor-state" alt="The State tab with the turn, the path and the variables of the story" />
+
+Game bindings run only in your game. During preview an `EXTERNAL` function can use its [fallback in ink](../../guides/game/#external-functions).
+
+## Save and recover a project
+
+**Save project to place** writes every source file, including closed files, to `ServerStorage.InkStories`. Then save the place in Studio. Files on disk stay unchanged. If compilation fails, the game can still use the last successful build, if one exists.
+
+After the first project save, right-click a file or tab and choose **Save file to place**. The build uses that file and the other files already saved in the place. Other edits keep their asterisks. Save the whole project for renames, deletions or a new main file.
+
+When you rename a project, **Save project to place** applies the new name to the existing folder. Update any scripts that look it up by its old name.
+
+In Explorer, double-click an ink `ModuleScript` under `Sources` to open the whole project at that file. Studio may ask to let the plugin create scripts. If you only see folders, use **Project > Open project**.
+
+Studio may briefly show a script tab. Edits there do not change the story. To skip that tab, open the project in **ink** and choose a file in the sidebar.
+
+Studio may close without warning if only the draft changed. The plugin backs up every file in an edited project on this device. Each Roblox account can keep up to 8 drafts per place ID. These backups stay on the device when you share a place file. Use **Project > Local drafts** to restore a separate copy. Places without an ID share a draft list. You may lose recent edits if Studio crashes or the backup fails.
+
+## Use the story in a game
+
+Replace `Ferry` in the example with your project folder name.
+
+`Stories.read` returns the compiled story as JSON. Pass it to [`Server`](../games/) or `ink.Story.new`.
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## Language
+
+The plugin uses the language of Studio (**File > Studio Settings**, **Language**): German, English, Spanish, French, Indonesian, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Thai, Turkish, Vietnamese, and Simplified and Traditional Chinese. Other languages show English. Restart Studio after a change. Messages of the ink compiler are in English.

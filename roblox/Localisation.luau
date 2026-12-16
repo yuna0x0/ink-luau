@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Translates lines and choices with Roblox localisation tables. The tags belong
 -- to the line or choice:
 --
@@ -10,6 +17,7 @@
 
 local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 local Tags = require(script.Parent.core.Tags)
 
@@ -17,12 +25,37 @@ export type Item = { text: string, tags: { string } }
 
 local Localisation = {}
 
--- The translator for the language of the local player. Yields until the tables
--- of the game are loaded. A place that is not published has only the tables in
--- the place, and Roblox then offers no replacement for the deprecated call.
+-- A local place has no cloud table. A single embedded table can translate
+-- immediately. Let Roblox resolve priority when there are several.
+local function localTable(): LocalizationTable?
+	local found: LocalizationTable? = nil
+	for _, child in LocalizationService:GetChildren() do
+		if child:IsA("LocalizationTable") then
+			if found then
+				return nil
+			end
+			found = child
+		end
+	end
+	return found
+end
+
+-- The translator for the local player, or the Player Emulator locale in
+-- Studio. May yield while Roblox loads translation tables.
 function Localisation.getTranslator(): Translator
 	local player = Players.LocalPlayer
 	local ok, translator = pcall(function()
+		if RunService:IsStudio() then
+			-- Player Emulator changes RobloxLocaleId but can leave Player.LocaleId unchanged.
+			local locale = LocalizationService.RobloxLocaleId
+			local embedded = if game.GameId == 0 then localTable() else nil
+			if embedded then
+				return embedded:GetTranslator(locale)
+			end
+			if locale ~= player.LocaleId then
+				return LocalizationService:GetTranslatorForLocaleAsync(locale)
+			end
+		end
 		return LocalizationService:GetTranslatorForPlayerAsync(player)
 	end)
 	if ok then

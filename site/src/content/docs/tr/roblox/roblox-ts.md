@@ -9,7 +9,13 @@ sidebar:
 
 ## Kurulum
 
-Paket henüz yayımlanmadı. Deponun bir kopyasında `pnpm pack --out ink.tgz`, ardından oyununuzda `pnpm add /path/to/ink.tgz` komutunu çalıştırın.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**Kaynak koddan kurulum** Depoda `pnpm pack --out ink.tgz` komutunu çalıştırın. `ink.tgz` dosyasını oyun klasörüne kopyalayın ve orada `pnpm add ./ink.tgz` komutunu çalıştırın.
 
 Kapsamı (scope) `tsconfig.json` dosyasındaki `compilerOptions` bölümüne ekleyin:
 

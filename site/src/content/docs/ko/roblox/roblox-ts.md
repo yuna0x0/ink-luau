@@ -9,7 +9,13 @@ npm 패키지 `@yuna0x0/ink-luau`에는 컴파일러, 런타임, TypeScript 선�
 
 ## 설치
 
-이 패키지는 아직 배포되지 않았습니다. 저장소 복사본에서 `pnpm pack --out ink.tgz`를 실행한 다음, 게임에서 `pnpm add /path/to/ink.tgz`를 실행하세요.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**소스에서 설치** 저장소에서 `pnpm pack --out ink.tgz` 명령을 실행하세요. 게임 폴더에 `ink.tgz` 파일을 복사한 뒤 그곳에서 `pnpm add ./ink.tgz` 명령을 실행하세요.
 
 `tsconfig.json`의 `compilerOptions`에 스코프를 추가하세요.
 

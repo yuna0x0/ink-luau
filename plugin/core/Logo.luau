@@ -1,6 +1,14 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local Data = require("./LogoData")
+local Cat = require("./CatData")
 
 local Logo = { size = Data.size }
 
@@ -27,6 +35,21 @@ function Logo.pixels(card: RGB, lettering: RGB): buffer
 		end
 	end
 	return out
+end
+
+-- A white alpha mask for the themed empty editor watermark.
+function Logo.cat(): (buffer, number, number)
+	local out = buffer.create(Cat.width * Cat.height * 4)
+	local offset = 0
+	for count, alpha in string.gmatch(Cat.runs, "(%x%x)(%x%x)") do
+		local pixel = 0xFFFFFF + (tonumber(alpha, 16) :: number) * 0x1000000
+		for _ = 1, tonumber(count, 16) :: number do
+			buffer.writeu32(out, offset, pixel)
+			offset += 4
+		end
+	end
+	assert(offset == buffer.len(out), "Incomplete cat mask")
+	return out, Cat.width, Cat.height
 end
 
 return Logo

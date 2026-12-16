@@ -6,7 +6,7 @@ import Default from '@astrojs/starlight/components/PageFrame.astro';
 import { Image } from 'astro:assets';
 import cat from '../assets/blob-cat.svg';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
-import { link } from '../links';
+import { creatorStore, link } from '../links';
 
 const { t } = Astro.locals;
 const { hasSidebar, locale } = Astro.locals.starlightRoute;
@@ -32,6 +32,7 @@ const sections = [
 		title: t('footer.project'),
 		links: [
 			{ label: 'GitHub', href: repository },
+			{ label: 'Roblox Creator Store', href: creatorStore },
 			{ label: t('footer.issues'), href: `${repository}/issues` },
 			{ label: t('site.contributing'), href: link('contributing/setup/', locale) },
 			{ label: t('footer.licences'), href: link('licences.txt') },

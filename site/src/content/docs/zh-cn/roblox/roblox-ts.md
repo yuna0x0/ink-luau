@@ -9,7 +9,13 @@ npm 包 `@yuna0x0/ink-luau` 包含编译器、运行时和 TypeScript 声明。�
 
 ## 安装
 
-这个包尚未发布。请在仓库的副本中运行 `pnpm pack --out ink.tgz`，然后在你的游戏中运行 `pnpm add /path/to/ink.tgz`。
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**从源码安装** 在仓库中运行 `pnpm pack --out ink.tgz`。将 `ink.tgz` 复制到游戏文件夹，然后在该文件夹中运行 `pnpm add ./ink.tgz`。
 
 在 `tsconfig.json` 的 `compilerOptions` 中添加这个作用域：
 

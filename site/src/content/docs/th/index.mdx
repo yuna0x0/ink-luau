@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/th/ferry.ink?raw';
@@ -33,11 +35,9 @@ import ferry from '~/playground/examples/th/ferry.ink?raw';
 
 ## ใน Roblox
 
-<div class="screenshots">
+<Screenshot name="editor" alt="ตัวแก้ไข ink ใน Roblox Studio มีเรื่องอยู่ทางซ้ายและการแสดงตัวอย่างอยู่ทางขวา" />
 
-![บทสนทนากับกัปตันในเกม Roblox พร้อมตัวเลือกสามข้อ](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="บทสนทนากับกัปตันในเกม Roblox พร้อมตัวเลือกสามข้อ" />
 
 ## สิ่งที่มีให้
 
@@ -51,8 +51,12 @@ import ferry from '~/playground/examples/th/ferry.ink?raw';
 	</Card>
 	<Card title="ปลั๊กอิน Studio" icon="pencil">
 		ตัวแก้ไข ink สำหรับ Roblox Studio พร้อมการแสดงตัวอย่างแบบสด ใช้ได้ 15 ภาษา ดู[ปลั๊กอิน Studio](roblox/studio-plugin/)
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="เลเยอร์ Roblox" icon="puzzle">
 		รันเรื่องให้ผู้เล่นแต่ละคนบนเซิร์ฟเวอร์ พร้อมการบันทึก กล่องบทสนทนา และการแปลภาษา ดู[เกม Roblox](roblox/games/)
+
+		<a href={ferryDemo}>เล่น The Last Ferry บน Roblox</a>
 	</Card>
 </CardGrid>

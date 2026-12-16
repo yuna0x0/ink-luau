@@ -1,0 +1,103 @@
+---
+title: Plugin Studio
+description: Viết, xem trước và lưu truyện ink trong Roblox Studio.
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## Cài đặt
+
+### 1. Roblox Creator Store
+
+1. Mở ink-luau trong <a href={creatorStore}>Roblox Creator Store</a>. Trong Studio, chọn **Cài đặt** trên trang plugin.
+2. Trong chế độ chỉnh sửa, mở **ink** trên thanh công cụ Plugins.
+
+### 2. Cài đặt cục bộ
+
+1. Tải [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) hoặc chạy `rojo build plugin.project.json -o InkStudio.rbxm` để tạo plugin từ mã nguồn.
+2. Sao chép `InkStudio.rbxm` vào thư mục Plugins cục bộ của Studio và khởi động lại Studio.
+3. Trong chế độ chỉnh sửa, mở **ink** trên thanh công cụ Plugins.
+
+## Mở hoặc tạo dự án
+
+Khi chưa mở dự án nào, hãy chọn một thao tác bên dưới hình mèo hoặc trong menu **Dự án**. Dùng biểu tượng bánh răng để chỉnh riêng cỡ chữ của giao diện và mã.
+
+<Screenshot name="editor-welcome" alt="Các thao tác dự án bên dưới mèo ink" />
+
+- Chọn **Dự án > Dự án mới** và đặt tên dự án để bắt đầu với tệp `main.ink` trống. Để thử một câu chuyện, chọn **Dự án > Mở ví dụ**.
+- Chọn **Dự án > Mở dự án** để xem các dự án đã lưu trong địa điểm này. Trình soạn thảo yêu cầu xác nhận trước khi chuyển dự án. Bạn cũng có thể chọn thư mục dự án trong Explorer rồi mở **ink** từ thanh công cụ Plugins.
+- Dùng **Dự án > Nhập dự án** để nhập các tệp `.ink` mã hóa UTF-8. Nhấn **Chọn dự án** rồi chọn tệp chính và tất cả tệp được đưa vào cùng lúc. Tên tệp không được trùng. Kiểm tra tệp chính và các lỗi trong bản xem trước. Nhấn **Nhập** để mở bản sao riêng có tên **Chưa đặt tên**.
+- Trong Explorer, chọn các `StringValue` chứa mã nguồn bên ngoài `InkStories` rồi chọn **Dự án > Nhập nguồn đã chọn**.
+- Khi nhập, tệp chính là `main.ink` nếu có, nếu không thì là tệp đầu tiên. Để thay đổi, nhấp chuột phải vào tệp trên thanh bên và chọn **Đặt làm chính**.
+
+## Viết truyện
+
+<Screenshot name="editor" alt="Trình soạn thảo ink trong Roblox Studio, với truyện ở bên trái và bản xem trước ở bên phải" />
+
+- Nhấp chuột phải vào tên dự án trong thanh bên rồi chọn **Đổi tên dự án** hoặc **Đóng dự án**. Cả hai lệnh cũng có trong menu **Dự án**. Dấu `*` bên cạnh tên dự án cho biết tên mới chưa được lưu.
+- Dùng **+** trên thanh bên để thêm tệp vào dự án hiện tại. Nhập tên không kèm `.ink`. Trình soạn thảo thêm phần mở rộng và một dòng `INCLUDE` vào tệp chính. Tên Unicode dài tối đa 100 byte UTF-8 kể cả phần mở rộng.
+- Lọc tệp trên thanh bên. Nhấp vào tên để mở hoặc di chuột lên tên để đổi tên hay xóa tệp. Các tham chiếu cũng được cập nhật. Nếu xóa tệp chính, hãy chọn tệp thay thế. Xóa tệp cuối cùng sẽ đóng dự án và giữ nguyên bản đã lưu.
+- Kéo các thẻ để sắp xếp lại. Nhấp chuột giữa vào thẻ hoặc nhấp **×** để đóng. Dù đóng tất cả các thẻ, thay đổi vẫn còn trong dự án. Mở lại tệp từ thanh bên. Các nút ở hai góc dưới bật tắt thanh bên và bản xem trước. Khi đã đóng tất cả các thẻ, chọn **Tệp mới** bên dưới mèo để tạo tệp.
+- Dấu `*` đánh dấu các tệp đã sửa trên thẻ và thanh bên. Nhấp vào số có dấu `*` cạnh bộ lọc tệp để chỉ xem các tệp đã sửa, kể cả tệp đã đóng. Nhấp lại để bỏ bộ lọc.
+
+<Screenshot name="editor-project" alt="Trình đơn dự án và dấu sao cạnh tên chưa lưu" />
+
+<Screenshot name="editor-files" alt="Danh sách tệp của một dự án, với Đổi tên và Xóa" />
+
+- Dùng **Dàn ý** để chuyển đến knot, stitch hoặc hàm. Nhấp chuột phải vào include hoặc divert rồi chọn **Đi tới định nghĩa**.
+- Kéo để chọn văn bản hoặc nhấp vào số dòng để chọn cả dòng. Dùng Ctrl hoặc Cmd với X, C hoặc V để sử dụng bảng nhớ tạm của hệ thống. Trình đơn **Chỉnh sửa** có các lệnh hoàn tác, làm lại, chú thích và thụt lề. Thanh trạng thái đếm số điểm mã Unicode đã chọn, kể cả dấu xuống dòng.
+- Kính lúp tìm trong tệp hiện tại. **Aa** phân biệt chữ hoa và chữ thường với các chữ cái ASCII, còn **ab** tìm nguyên từ. Nhấp vào mũi tên để hiện **Thay thế** và **Tất cả**.
+- Nhấp vào gợi ý để chèn hoặc nhấp vào lỗi hay cảnh báo ở dưới để đến dòng tương ứng. Dòng và cột của con trỏ nằm ở góc dưới.
+
+<Screenshot name="editor-search" alt="Tìm và thay thế với các kết quả được tô sáng trong tệp hiện tại" />
+
+<Screenshot name="editor-suggestion" alt="Gợi ý tên knot sau một divert" />
+
+Trong **File > Customize Shortcuts**, gán phím tắt cho **Mở trình soạn ink**, **ink | Mở dự án**, **ink | Lưu dự án vào địa điểm**, **ink | Lưu tệp vào địa điểm**, **ink | Đóng thẻ**, **ink | Tìm** và **ink | Thay thế**. Hai lệnh sau cần một tệp đang mở.
+
+## Xem trước
+
+Bản xem trước cập nhật sau khi bạn ngừng gõ một lát và giữ lại các lựa chọn đã thực hiện.
+
+- Trong thẻ **Chơi**, chọn một phương án để tiếp tục. Mỗi thẻ `#` xuất hiện bên cạnh dòng hoặc lựa chọn tương ứng.
+- **Lùi** quay lại một lựa chọn trước đó.
+- **Trạng thái** hiển thị các biến.
+
+<Screenshot name="editor-state" alt="Tab Trạng thái với lượt, đường dẫn và các biến của truyện" />
+
+Bản xem trước không có các hàm của trò chơi. Hàm `EXTERNAL` dùng [hàm dự phòng của nó trong ink](../../guides/game/#external-functions).
+
+## Lưu và khôi phục dự án
+
+**Lưu dự án vào địa điểm** ghi mọi tệp nguồn, kể cả tệp đã đóng, vào `ServerStorage.InkStories`. Sau đó lưu địa điểm trong Studio. Các tệp trên ổ đĩa không thay đổi. Nếu biên dịch thất bại, trò chơi vẫn có thể dùng bản biên dịch thành công gần nhất nếu có.
+
+Sau lần lưu dự án đầu tiên, nhấp chuột phải vào tệp hoặc thẻ rồi chọn **Lưu tệp vào địa điểm**. Trình biên dịch dùng tệp đó và các tệp khác đã lưu vào địa điểm. Các thay đổi khác vẫn có dấu sao. Hãy lưu toàn bộ dự án khi đổi tên, xóa hoặc thay tệp chính.
+
+**Lưu dự án vào địa điểm** đổi tên thư mục dự án hiện có. Hãy cập nhật các tập lệnh tìm thư mục theo tên cũ.
+
+Trong Explorer, nhấp đúp vào một `ModuleScript` ink dưới `Sources` để mở toàn bộ dự án tại tệp đó. Studio có thể yêu cầu quyền tạo tập lệnh. Nếu chỉ thấy thư mục, hãy dùng **Dự án > Mở dự án**.
+
+Studio có thể hiện nhanh một thẻ tập lệnh. Các chỉnh sửa ở đó không ảnh hưởng đến câu chuyện. Để bỏ qua thẻ này, hãy mở dự án trong **ink** rồi chọn tệp trên thanh bên.
+
+Studio có thể đóng mà không cảnh báo nếu chỉ bản nháp thay đổi. Plugin sao lưu mọi tệp của dự án đã chỉnh sửa trên thiết bị này. Mỗi tài khoản Roblox có thể lưu tối đa 8 bản nháp cho mỗi ID địa điểm. Dùng **Dự án > Bản nháp cục bộ** để khôi phục một bản sao riêng. Các địa điểm không có ID dùng chung danh sách bản nháp. Sự cố hoặc lỗi sao lưu có thể làm mất thay đổi gần đây.
+
+## Dùng truyện trong trò chơi
+
+Thay `Ferry` trong ví dụ bằng tên thư mục dự án.
+
+`Stories.read` trả về truyện đã biên dịch của một dự án, để dùng cho [`Server`](../games/) hoặc cho `ink.Story.new`.
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## Ngôn ngữ
+
+Plugin dùng ngôn ngữ của Studio (**File > Studio Settings**, **Language**): tiếng Đức, Anh, Tây Ban Nha, Pháp, Indonesia, Ý, Nhật, Hàn, Ba Lan, Bồ Đào Nha (Brazil), Thái, Thổ Nhĩ Kỳ, Việt, Trung giản thể và Trung phồn thể. Với các ngôn ngữ khác, plugin hiển thị tiếng Anh. Hãy khởi động lại Studio sau khi thay đổi. Các thông báo của trình biên dịch ink là tiếng Anh.

@@ -1,0 +1,64 @@
+name: Stage npm package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-stage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Require the published immutable release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = yuna0x0/ink-luau
+          version=$(jq -er .version package.json)
+          test "$GITHUB_REF" = "refs/tags/v$version"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" |
+            jq -e --arg tag "v$version" '.tag_name == $tag and .immutable == true and .draft == false and .prerelease == false'
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/v$version" --jq .sha)"
+
+  ci:
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+
+  stage:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          run_install: false
+
+      - name: Stage with provenance for approval on npm
+        env:
+          EXPECTED_SHA256: ${{ needs.ci.outputs.npm_sha256 }}
+        run: |
+          pnpm pack --out "$RUNNER_TEMP/ink.tgz"
+          test "$(sha256sum "$RUNNER_TEMP/ink.tgz" | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+          pnpm stage publish "$RUNNER_TEMP/ink.tgz" --no-git-checks --ignore-scripts --provenance --access public

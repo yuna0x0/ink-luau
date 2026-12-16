@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/id/ferry.ink?raw';
@@ -33,11 +35,9 @@ Edit cerita di sebelah kiri dan mainkan di sebelah kanan. Cerita dikompilasi dan
 
 ## Di Roblox
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Editor ink di Roblox Studio, dengan cerita di kiri dan pratinjaunya di kanan" />
 
-![Percakapan dengan kapten dalam game Roblox, dengan tiga pilihan](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Percakapan dengan kapten dalam game Roblox, dengan tiga pilihan" />
 
 ## Yang disertakan
 
@@ -53,9 +53,13 @@ Edit cerita di sebelah kiri dan mainkan di sebelah kanan. Cerita dikompilasi dan
 	<Card title="Plugin Studio" icon="pencil">
 		Editor ink untuk Roblox Studio dengan pratinjau langsung, dalam 15 bahasa. Lihat [Plugin
 		Studio](roblox/studio-plugin/).
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Lapisan Roblox" icon="puzzle">
 		Menjalankan cerita untuk setiap pemain di server, dengan data simpanan, kotak dialog, dan terjemahan. Lihat [Game
 		Roblox](roblox/games/).
+
+		<a href={ferryDemo}>Mainkan The Last Ferry di Roblox</a>
 	</Card>
 </CardGrid>

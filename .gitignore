@@ -12,6 +12,7 @@ sourcemap.json
 /DevPackages/
 /*_packages/
 node_modules/
+.pnpm-store/
 pesde.lock
 wally.lock
 *.tgz
@@ -21,6 +22,28 @@ wally.lock
 bin/
 obj/
 /build/
+
+# Local production files, publishing tools and review drafts
+/media/
+/assets/branding/launch/
+/tools/launch-*.mjs
+/launch/
+/ink-luau-review.zip
+
+# Local planning and release notes
+/agent/HANDOFF.md
+/agent/MEMORY.md
+/agent/ROADMAP.md
+/agent/TRACKER.md
+/agent/worklog/
+/agent/knowledge/launch*.md
+/agent/knowledge/release*.md
+/agent/knowledge/screenshots.md
+/agent/knowledge/trailer.md
+/agent/decisions/*-launch*.md
+/agent/decisions/*-release-*.md
+/agent/decisions/0019-localized-previews.md
+/agent/research/*-launch*.md
 
 .DS_Store
 

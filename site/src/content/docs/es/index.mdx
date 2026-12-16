@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/es/ferry.ink?raw';
@@ -33,11 +35,9 @@ Edita la historia a la izquierda y juégala a la derecha. Esta biblioteca la com
 
 ## En Roblox
 
-<div class="screenshots">
+<Screenshot name="editor" alt="El editor de ink en Roblox Studio, con una historia a la izquierda y su vista previa a la derecha" />
 
-![Una conversación con un capitán en un juego de Roblox, con tres opciones](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Una conversación con un capitán en un juego de Roblox, con tres opciones" />
 
 ## Qué incluye
 
@@ -53,9 +53,13 @@ Edita la historia a la izquierda y juégala a la derecha. Esta biblioteca la com
 	<Card title="Plugin de Studio" icon="pencil">
 		Un editor de ink para Roblox Studio con vista previa en vivo, en 15 idiomas. Consulta [Plugin de
 		Studio](roblox/studio-plugin/).
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Capa de Roblox" icon="puzzle">
 		Ejecuta una historia para cada jugador en el servidor, con partidas guardadas, un cuadro de diálogo y
 		traducciones. Consulta [Juegos de Roblox](roblox/games/).
+
+		<a href={ferryDemo}>Juega a The Last Ferry en Roblox</a>
 	</Card>
 </CardGrid>

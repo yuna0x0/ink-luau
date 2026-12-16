@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -61,6 +69,30 @@ end
 
 local translator = Localisation.getTranslator()
 
+local function label(source: string): string
+	return Localisation.translate(
+		translator,
+		{ text = source, tags = { "loc: ui." .. string.lower(source) } }
+	)
+end
+
+local function translatePrompt(prompt: Instance)
+	if prompt:IsA("ProximityPrompt") then
+		prompt.ActionText = label("Talk")
+		prompt.ObjectText = label(prompt.Name)
+	end
+end
+
+local function translatePrompts()
+	for _, prompt in CollectionService:GetTagged("FerryTalk") do
+		translatePrompt(prompt)
+	end
+end
+
+CollectionService:GetInstanceAddedSignal("FerryTalk"):Connect(translatePrompt)
+translator:GetPropertyChangedSignal("LocaleId"):Connect(translatePrompts)
+translatePrompts()
+
 local client: Client.Client
 local view = DialogueView.new({
 	parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
@@ -70,6 +102,7 @@ local view = DialogueView.new({
 	onClose = finish,
 	onLine = perform,
 	onType = TypingSound.play,
+	translateSpeaker = label,
 	translate = function(item)
 		return Localisation.translate(translator, item)
 	end,

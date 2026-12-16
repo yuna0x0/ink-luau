@@ -46,6 +46,8 @@ The camera moves to the speaker with a longer lens, black bars and a blurred bac
 
 `onType` of the view reports each character as it appears, and the game decides what to play. `example/TypingSound.luau` plays a sound for every third letter, with a pitch for each speaker and a small random change. It uses `rbxasset://sounds/volume_slider.ogg`, which is installed with Roblox, so the example needs no uploaded audio. A completed line and reduced motion show the text at once and make no sound.
 
+The original sound volume of 0.5 and group multiplier of 0.3 left a gain of 0.15. The owner could barely hear the dialogue. Three reusable `AudioPlayer` instances now feed a local `AudioDeviceOutput` at gain 1 using [2D audio](https://create.roblox.com/docs/audio/objects#2d-audio). The camera does not affect the level. Leave at least 50 ms between ticks so a slow frame cannot stack several at once.
+
 ## Settings of the places
 
 `rojo build` writes only the settings that a project names. Studio gives every other setting its oldest value for compatibility: the legacy chat, lighting without shadows, immediate signals, no streaming and the former player scripts. `place/` holds the settings of a new Baseplate, and all places of this repository use it: the example, the test place, the multiplayer test and the roblox-ts test. `place/starterplayer.project.json` is separate, because the places add scripts to `StarterPlayer`.

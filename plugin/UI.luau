@@ -1,8 +1,30 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local Theme = require(script.Parent.Theme)
 
 local UI = {}
+local interfaceSize = 16
+
+function UI.fontSize(base: number): number
+	return base + interfaceSize - 16
+end
+
+function UI.setSize(root: Frame, size: number)
+	interfaceSize = size
+	for _, obj in root:GetDescendants() do
+		local base = obj:GetAttribute("InkSize")
+		if type(base) == "number" then
+			(obj :: any).TextSize = UI.fontSize(base)
+		end
+	end
+end
 
 -- Colors are passed as Theme role names. The role is kept as an attribute on
 -- the object, so that a theme change can recolor everything in place.
@@ -16,7 +38,9 @@ end
 function UI.recolor(root: Instance)
 	for _, object in root:GetDescendants() do
 		for property, role in object:GetAttributes() do
-			(object :: any)[property] = Theme.color(role :: any)
+			if type(role) == "string" and string.find(property, "Color") then
+				(object :: any)[property] = Theme.color(role)
+			end
 		end
 	end
 end
@@ -28,7 +52,12 @@ function UI.make(kind: string, parent: Instance, props: { [string]: any }): any
 		object.BorderSizePixel = 0
 	end
 	for k, v in props do
-		if type(v) == "string" and string.find(k, "Color") then
+		if k == "TextSize" and not props.CodeSize then
+			object:SetAttribute("InkSize", v)
+			object.TextSize = UI.fontSize(v)
+		elseif k == "CodeSize" then
+			continue
+		elseif type(v) == "string" and string.find(k, "Color") then
 			UI.paint(object, k, v)
 		else
 			object[k] = v
@@ -56,7 +85,8 @@ function UI.text(
 	size: UDim2,
 	color: string?,
 	font: Enum.Font?,
-	height: number?
+	height: number?,
+	codeSize: boolean?
 ): TextLabel
 	return UI.make("TextLabel", parent, {
 		Name = name,
@@ -64,11 +94,57 @@ function UI.text(
 		Position = pos,
 		Size = size,
 		TextColor3 = color or "text",
-		TextSize = height or 14,
-		Font = font or Enum.Font.Gotham,
+		TextSize = height or 16,
+		CodeSize = codeSize,
+		Font = font or Enum.Font.BuilderSans,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 	})
+end
+
+-- Studio also sends hover events to controls behind pop-ups. Only refresh
+-- controls under the pointer when a menu or dialog opens or closes.
+local layer: GuiObject? = nil
+local underPointer: { [() -> ()]: boolean } = {}
+
+function UI.overlay(panel: GuiObject)
+	local function update()
+		if panel.Visible and panel.Parent then
+			layer = panel
+		elseif layer == panel then
+			layer = nil
+		else
+			return
+		end
+		for refresh in underPointer do
+			refresh()
+		end
+	end
+	panel:GetPropertyChangedSignal("Visible"):Connect(update)
+	panel.Destroying:Connect(function()
+		if layer == panel then
+			layer = nil
+		end
+	end)
+end
+
+function UI.hover(object: GuiObject, change: (boolean) -> ())
+	local active = false
+	local function refresh()
+		local front = layer
+		local over = object.GuiState == Enum.GuiState.Hover
+			or object.GuiState == Enum.GuiState.Press
+		underPointer[refresh] = if over then true else nil
+		local visible = over and (not front or object:IsDescendantOf(front))
+		if active ~= visible then
+			active = visible
+			change(visible)
+		end
+	end
+	object:GetPropertyChangedSignal("GuiState"):Connect(refresh)
+	object.Destroying:Connect(function()
+		underPointer[refresh] = nil
+	end)
 end
 
 function UI.button(
@@ -88,34 +164,44 @@ function UI.button(
 		Text = caption,
 		Position = pos,
 		Size = size,
-		TextSize = if choice then 15 else 13,
-		Font = Enum.Font.GothamMedium,
+		TextSize = if choice then 17 else 16,
+		Font = Enum.Font.BuilderSansMedium,
 		AutoButtonColor = false,
 		TextWrapped = choice,
 		BackgroundColor3 = normal,
-		BackgroundTransparency = if style == "flat" then 1 else 0,
+		BackgroundTransparency = if style == "flat" or style == "row" then 1 else 0,
 		TextColor3 = if strong then strong .. "Text" elseif choice then "accent" else "text",
 	})
-	UI.make("UICorner", button, { CornerRadius = UDim.new(0, 5) })
-	button.MouseEnter:Connect(function()
-		button.BackgroundTransparency = 0
-		UI.paint(button, "BackgroundColor3", normal .. "Hover")
+	if style == "row" then
+		return button
+	end
+	if style ~= "flat" then
+		UI.make("UICorner", button, { CornerRadius = UDim.new(0, 5) })
+	end
+	local hovered = false
+	local function paint()
+		local clear = style == "flat" and not hovered and not button.Selected
+		button.BackgroundTransparency = if clear then 1 else 0
+		UI.paint(button, "BackgroundColor3", if hovered then normal .. "Hover" else normal)
+	end
+	UI.hover(button, function(over)
+		hovered = over
+		paint()
 	end)
-	button.MouseLeave:Connect(function()
-		button.BackgroundTransparency = if style == "flat" then 1 else 0
-		UI.paint(button, "BackgroundColor3", normal)
-	end)
+	if style == "flat" then
+		button:GetPropertyChangedSignal("Selected"):Connect(paint)
+	end
 	return button
 end
 
 -- Controls side by side. With `UI.fill`, one takes the space that is left.
-function UI.row(parent: Instance, name: string, pos: UDim2, size: UDim2): Frame
+function UI.row(parent: Instance, name: string, pos: UDim2, size: UDim2, gap: number?): Frame
 	local row = UI.make("Frame", parent, { Name = name, Position = pos, Size = size })
 	UI.make("UIListLayout", row, {
 		FillDirection = Enum.FillDirection.Horizontal,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 4),
+		Padding = UDim.new(0, gap or 6),
 	})
 	return row
 end

@@ -100,6 +100,13 @@ const links = [
 			}
 		}
 
+		@media (max-width: 25rem) {
+			.header:not(.has-menu),
+			.nav-links {
+				gap: 0.625rem;
+			}
+		}
+
 		@media (min-width: 50rem) {
 			.title-wrapper {
 				min-width: calc(var(--sl-sidebar-width) - 2 * var(--sl-nav-pad-x));

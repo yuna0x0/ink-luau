@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- The value of a list variable: a set of items, each of which comes from a LIST
 -- declared in ink.
 

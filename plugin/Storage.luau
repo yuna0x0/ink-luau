@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local ChangeHistory = game:GetService("ChangeHistoryService")
 local Selection = game:GetService("Selection")
 local ServerStorage = game:GetService("ServerStorage")
@@ -10,7 +17,14 @@ local Project = require(script.Parent.core.Project)
 local Storage = {}
 -- The logo in the Explorer, uploaded. This variant reads on both Studio themes.
 local ICON = "rbxassetid://109737400525900"
-export type Revision = { folder: Folder, files: Project.Files, main: string, json: string }
+export type Revision = {
+	name: string,
+	folder: Folder,
+	files: Project.Files,
+	main: string,
+	json: string?,
+	failed: boolean,
+}
 
 local function put(parent: Instance, name: string, text: string)
 	local value = parent:FindFirstChild(name) or Instance.new("StringValue")
@@ -94,84 +108,142 @@ local function snapshot(folder: Folder): Revision
 	local files: Project.Files = {}
 	for _, source in sources:GetChildren() do
 		assert(not files[source.Name], Language.text("duplicate", { name = source.Name }))
+		Project.checkName(source.Name)
 		files[source.Name] = readFile(source)
 	end
 	local main = folder:GetAttribute("InkMain")
 	assert(type(main) == "string" and files[main], Language.text("missingMain"))
+	local compiled = folder:FindFirstChild("Compiled")
+	local failed = folder:GetAttribute("InkCompileFailed") == true
 	return {
 		folder = folder,
+		name = folder.Name,
 		files = files,
 		main = main,
-		json = read(folder:FindFirstChild("Compiled")),
+		json = if failed and not compiled then nil else read(compiled),
+		failed = failed,
 	}
 end
 
--- The saved project that contains the selected object, and the ink file if the
--- selection is one.
-function Storage.selected(): (Folder?, string?)
-	local selected: Instance? = Selection:Get()[1]
+-- Only direct children of InkStories that carry the plugin marker are projects.
+local function valid(folder: Instance): boolean
+	return folder:IsA("Folder")
+		and folder:GetAttribute("InkProject") == true
+		and folder.Parent ~= nil
+		and folder.Parent == ServerStorage:FindFirstChild("InkStories")
+end
+
+function Storage.projects(): { Folder }
 	local root = ServerStorage:FindFirstChild("InkStories")
-	local file: string? = nil
-	while selected and selected.Parent ~= root do
-		local parent: Instance? = selected.Parent
-		if
-			parent
-			and parent.Name == "Sources"
-			and parent.Parent
-			and parent.Parent.Parent == root
-		then
-			file = selected.Name
+	local list: { Folder } = {}
+	if root then
+		for _, folder in root:GetChildren() do
+			if folder:IsA("Folder") and valid(folder) then
+				table.insert(list, folder)
+			end
 		end
-		selected = parent
 	end
-	if root and selected and selected:IsA("Folder") and selected:GetAttribute("InkProject") then
-		return selected, file
+	table.sort(list, function(a, b)
+		return string.lower(a.Name) < string.lower(b.Name)
+	end)
+	return list
+end
+
+-- Use the object that Studio actually opened, even if selection changed.
+function Storage.locate(object: Instance?): (Folder?, string?)
+	local child: Instance? = nil
+	local grandchild: Instance? = nil
+	while object do
+		if object:IsA("Folder") and valid(object) then
+			return object,
+				if child and child.Name == "Sources" and grandchild then grandchild.Name else nil
+		end
+		grandchild, child, object = child, object, object.Parent
 	end
 	return nil, nil
 end
 
--- Whether the object is a saved ink file that Studio opens as a script.
-function Storage.isFile(object: Instance): boolean
-	local sources = object.Parent
-	local project = sources and sources.Parent
-	return object:IsA("ModuleScript")
-		and sources ~= nil
-		and sources.Name == "Sources"
-		and project ~= nil
-		and project:GetAttribute("InkProject") ~= nil
-		and project.Parent ~= nil
-		and project.Parent == ServerStorage:FindFirstChild("InkStories")
+function Storage.selected(): (Folder?, string?)
+	local selection = Selection:Get()
+	if #selection == 1 then
+		return Storage.locate(selection[1])
+	end
+	return nil, nil
 end
 
--- Also returns the file to show.
-function Storage.open(): (Project.Files, string, Revision?, string?)
-	local selection = Selection:Get()
-	local selected: Instance? = selection[1]
-	if
-		selected
-		and selected:IsA("StringValue")
-		and not selected:FindFirstAncestor("InkStories")
-	then
-		local list = {}
-		for _, value in selection do
-			if not value:IsA("StringValue") or value:FindFirstAncestor("InkStories") then
-				error(Language.text("onlySources"), 0)
-			end
-			local name = value.Name
-			if not string.match(string.lower(name), "%.ink$") then
-				name ..= ".ink"
-			end
-			table.insert(list, { name = name, text = value.Value })
+function Storage.isFile(object: Instance): boolean
+	local text = object:FindFirstChild("Text")
+	if not object:IsA("ModuleScript") or not text or not text:IsA("StringValue") then
+		return false
+	end
+	local folder, file = Storage.locate(object)
+	return folder ~= nil
+		and file == object.Name
+		and object.Parent == folder:FindFirstChild("Sources")
+		and string.match(string.lower(object.Name), "%.ink$") ~= nil
+end
+
+local opening = { "InkLuauExplorerOpen" }
+
+-- Explorer opens the script before it notifies plugins. Protect only the
+-- generated tab, then recheck it after Studio acknowledges the read-only request.
+function Storage.closeStub(document: ScriptDocument, file: Instance)
+	local requested = false
+	local ok, closed = pcall(function()
+		if document:GetText() ~= STUB or document:IsReadOnly() then
+			return false
 		end
-		local files, main = Project.fromFiles(list)
-		return files, main, nil, nil
+		requested = true
+		document:AddReadOnlyReasonsAsync(opening)
+		local reasons = document:GetReadOnlyReasons()
+		if
+			#reasons ~= 1
+			or reasons[1] ~= opening[1]
+			or document:GetScript() ~= file
+			or not Storage.isFile(file)
+			or document:GetText() ~= STUB
+		then
+			return false
+		end
+		return document:CloseAsync()
+	end)
+	if requested and (not ok or not closed) then
+		pcall(function()
+			document:RemoveReadOnlyReasonsAsync(opening)
+		end)
 	end
-	local folder, file = Storage.selected()
-	if not folder then
-		error(Language.text("selectProject"), 0)
+end
+
+function Storage.open(folder: Folder): Revision
+	if not valid(folder) then
+		error(Language.text("changed"), 0)
 	end
-	local project = snapshot(folder)
-	return table.clone(project.files), project.main, project, file
+	return snapshot(folder)
+end
+
+function Storage.hasSources(): boolean
+	local selected = Selection:Get()
+	for _, value in selected do
+		if not value:IsA("StringValue") or value:FindFirstAncestor("InkStories") then
+			return false
+		end
+	end
+	return #selected > 0
+end
+
+function Storage.sources(): (Project.Files, string)
+	if not Storage.hasSources() then
+		error(Language.text("onlySources"), 0)
+	end
+	local list = {}
+	for _, value in Selection:Get() do
+		assert(value:IsA("StringValue"))
+		local name = if string.match(string.lower(value.Name), "%.ink$")
+			then value.Name
+			else Project.filename({}, value.Name)
+		table.insert(list, { name = name, text = value.Value })
+	end
+	return Project.fromFiles(list)
 end
 
 function Storage.import(): (Project.Files?, string?)
@@ -187,49 +259,126 @@ function Storage.import(): (Project.Files?, string?)
 	return Project.fromFiles(list)
 end
 
-local function unchanged(previous: Revision, root: Instance?): boolean
+function Storage.unchanged(previous: Revision): boolean
+	local root = ServerStorage:FindFirstChild("InkStories")
 	local folder = previous.folder
-	if not root or folder.Parent ~= root or not folder:GetAttribute("InkProject") then
+	if not root or folder.Parent ~= root or not valid(folder) or previous.name ~= folder.Name then
 		return false
 	end
 	local current = snapshot(folder)
-	if current.main ~= previous.main or current.json ~= previous.json then
+	if
+		current.main ~= previous.main
+		or current.json ~= previous.json
+		or current.failed ~= previous.failed
+	then
 		return false
 	end
-	for name, text in previous.files do
-		if current.files[name] ~= text then
-			return false
-		end
-		current.files[name] = nil
+	return Project.matches(previous.files, current.files)
+end
+
+-- The project name is the folder name, independent of the entry filename.
+function Storage.validateName(name: string, current: Folder?): string?
+	if #name > 100 then
+		return Language.text("nameLimit")
 	end
-	return next(current.files) == nil
+	if not Project.validName(name) then
+		return Language.text("badProjectName")
+	end
+	local root = ServerStorage:FindFirstChild("InkStories")
+	if root then
+		for _, item in root:GetChildren() do
+			if item.Name == name and item ~= current then
+				return Language.text("projectExists", { name = name })
+			end
+		end
+	end
+	return nil
+end
+
+-- Save one source and its derived build in one Studio undo step. Preserve sibling
+-- instances, the saved entry point, the folder name and the Explorer selection.
+function Storage.saveFile(
+	ink: any,
+	previous: Revision,
+	working: Project.Files,
+	names: { [string]: string },
+	filename: string
+): Revision
+	local savedFiles = Project.fileSnapshot(previous.files, working, names, filename)
+	if not savedFiles then
+		error(Language.text("saveRename"), 0)
+	end
+	Project.checkName(filename)
+	local output = Project.compile(ink, savedFiles, previous.main)
+	if not Storage.unchanged(previous) then
+		error(Language.text("changed"), 0)
+	end
+	local folder = previous.folder
+	local sources = folder:FindFirstChild("Sources")
+	assert(sources and sources:IsA("Folder"), Language.text("missingSources"))
+	local recording = ChangeHistory:TryBeginRecording("InkSaveFile", Language.text("saveFile"))
+	if not recording then
+		error(Language.text("busy"), 0)
+	end
+	local ok, problem = pcall(function()
+		local file = sources:FindFirstChild(filename)
+		if file then
+			if file:IsA("StringValue") then
+				put(sources, filename, savedFiles[filename])
+			else
+				put(file, "Text", savedFiles[filename])
+			end
+		else
+			putFile(sources, filename, savedFiles[filename])
+		end
+		if output.json then
+			put(folder, "Compiled", output.json)
+		end
+		folder:SetAttribute("InkCompileFailed", if output.json then nil else true)
+	end)
+	ChangeHistory:FinishRecording(
+		recording,
+		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+	)
+	if not ok then
+		error(tostring(problem), 0)
+	end
+	return {
+		folder = folder,
+		name = previous.name,
+		files = savedFiles,
+		main = previous.main,
+		json = output.json or previous.json,
+		failed = output.json == nil,
+	}
 end
 
 function Storage.save(
 	files: Project.Files,
 	main: string,
-	json: string,
-	previous: Revision?
+	json: string?,
+	previous: Revision?,
+	name: string?
 ): Revision
+	assert(files[main], Language.text("missingMain"))
+	for filename in files do
+		Project.checkName(filename)
+	end
 	local root = ServerStorage:FindFirstChild("InkStories") or Instance.new("Folder")
 	if not root:IsA("Folder") then
 		error(Language.text("rootFolder"), 0)
 	end
-	if previous and not unchanged(previous, root) then
+	if previous and not Storage.unchanged(previous) then
 		error(Language.text("changed"), 0)
 	end
 	local folder = if previous then previous.folder else Instance.new("Folder")
+	local destination = name or (if previous then previous.name else nil)
+	assert(destination, Language.text("projectName"))
+	local collision = Storage.validateName(destination, folder)
+	if collision then
+		error(collision, 0)
+	end
 	if not previous then
-		local name = string.gsub(main, "%.ink$", "")
-		if name == "" then
-			name = "Story"
-		end
-		folder.Name = name
-		local index = 2
-		while root:FindFirstChild(folder.Name) do
-			folder.Name = `{name} {index}`
-			index += 1
-		end
 		folder:SetAttribute("InkProject", true)
 	end
 	-- Keep instance references intact and group all changes in one undo step.
@@ -243,6 +392,7 @@ function Storage.save(
 			root.Name = "InkStories"
 			root.Parent = ServerStorage
 		end
+		folder.Name = destination
 		folder.Parent = root
 		local sources = folder:FindFirstChild("Sources") or Instance.new("Folder")
 		sources.Name = "Sources"
@@ -255,7 +405,11 @@ function Storage.save(
 				source.Parent = nil
 			end
 		end
-		put(folder, "Compiled", json)
+		-- Source is editable even when ink cannot yet build a playable story.
+		if json then
+			put(folder, "Compiled", json)
+		end
+		folder:SetAttribute("InkCompileFailed", if json then nil else true)
 		folder:SetAttribute("InkMain", main)
 		mark(folder)
 	end)
@@ -267,7 +421,14 @@ function Storage.save(
 		error(tostring(problem), 0)
 	end
 	Selection:Set({ folder })
-	return { folder = folder, files = table.clone(files), main = main, json = json }
+	return {
+		folder = folder,
+		name = folder.Name,
+		files = table.clone(files),
+		main = main,
+		json = json or (if previous then previous.json else nil),
+		failed = json == nil,
+	}
 end
 
 return Storage

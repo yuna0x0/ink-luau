@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- Where ink depends on .NET strings being sequences of UTF-16 units, or on
 -- the .NET string order, the same answers are worked out from UTF-8 here.
 

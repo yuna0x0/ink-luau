@@ -1,6 +1,14 @@
 {
 	"name": "ink",
+	"syncRules": [
+		{ "pattern": "LICENSE", "use": "text" },
+		{ "pattern": "THIRD-PARTY-NOTICES.md", "use": "text" }
+	],
 	"tree": {
-		"$path": "src"
+		"$path": "src",
+		"LICENSE": {
+			"$path": "LICENSE",
+			"THIRD-PARTY-NOTICES": { "$path": "THIRD-PARTY-NOTICES.md" }
+		}
 	}
 }

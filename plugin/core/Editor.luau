@@ -1,12 +1,25 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Lex one line at a time. Half-written ink must still be editable while
 -- the compiler waits for a closing delimiter.
 local Editor = {}
 
 export type Symbol = { name: string, kind: string }
-export type Row =
-	{ text: string, rich: string, block: boolean, nextBlock: boolean, symbol: Symbol? }
+export type Row = {
+	text: string,
+	rich: string,
+	ranges: { { first: number, last: number, role: string } },
+	block: boolean,
+	nextBlock: boolean,
+	symbol: Symbol?,
+}
 export type Document = { rows: { Row }, longest: number, offsets: { number } }
 export type Completion = { start: number, stop: number, items: { Symbol } }
 
@@ -27,10 +40,13 @@ local keywords: { [string]: string } = {
 }
 
 local function lex(line: string, block: boolean): Row
-	local result: Row = { text = line, rich = "", block = block, nextBlock = false }
+	local result: Row = { text = line, rich = "", ranges = {}, block = block, nextBlock = false }
 	local rich: { string } = {}
 	local pos = 1
 	local function span(last: number, role: string?)
+		if role and #line <= 150 then
+			table.insert(result.ranges, { first = pos, last = last, role = role })
+		end
 		local text = escape(string.sub(line, pos, last))
 		table.insert(rich, if role then `<font color="{role}">{text}</font>` else text)
 		pos = last + 1
@@ -49,7 +65,8 @@ local function lex(line: string, block: boolean): Row
 		elseif pair == "//" then
 			span(#line, "comment")
 		elseif ch == "\\" then
-			span(pos + 1)
+			local after = if pos < #line then utf8.offset(line, 2, pos + 1) else nil
+			span(if after then after - 1 else #line)
 		elseif pos == first and ch == "=" then
 			local equals, body = string.match(line, "^(=+)%s*(.*)", pos)
 			local name, count = string.gsub(body or "", "^function%s+", "")
@@ -163,6 +180,23 @@ function Editor.column(row: Row, offset: number): number
 	return (utf8.len(string.sub(row.text, 1, offset)) or offset) + 1
 end
 
+-- Native selection endpoints are one-based byte positions, with the end excluded.
+function Editor.selection(
+	doc: Document,
+	text: string,
+	cursor: number,
+	anchor: number
+): (number, number)
+	if cursor == anchor or cursor < 1 or anchor < 1 then
+		return 0, 0
+	end
+	local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
+	local from = Editor.position(doc, first)
+	local to, offset = Editor.position(doc, last)
+	local lines = to - from + (if offset == 0 then 0 else 1)
+	return utf8.len(text, first, last - 1) or 0, lines
+end
+
 function Editor.symbols(docs: { [string]: Document }): { Symbol }
 	local symbols: { Symbol } = {}
 	for name, doc in docs do
@@ -220,8 +254,11 @@ function Editor.complete(doc: Document, cursor: number, symbols: { Symbol }): Co
 	if not (file or divert or string.find(before, "{[^}]*$") or string.match(before, "^%s*~")) then
 		return nil
 	end
-	local suffix = string.match(line.text, if file then "^%S*" else "^" .. word .. "*", col + 1)
-		or ""
+	local suffix = string.match(line.text, "^" .. word .. "*", col + 1) or ""
+	if file then
+		local tail = string.sub(line.text, col + 1)
+		suffix = string.match(tail, "^(.-)%s*//") or string.match(tail, "^(.-)%s*$") or ""
+	end
 	local items: { Symbol } = {}
 	local seen: { [string]: boolean } = {}
 	for _, item in symbols do

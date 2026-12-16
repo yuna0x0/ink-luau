@@ -9,7 +9,13 @@ npm 套件 `@yuna0x0/ink-luau` 包含編譯器、執行階段與 TypeScript 宣�
 
 ## 安裝
 
-套件尚未發佈。請在儲存庫的副本中執行 `pnpm pack --out ink.tgz`，然後在你的遊戲中執行 `pnpm add /path/to/ink.tgz`。
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**從原始碼安裝** 在儲存庫中執行 `pnpm pack --out ink.tgz`。將 `ink.tgz` 複製到遊戲資料夾，再於該資料夾執行 `pnpm add ./ink.tgz`。
 
 在 `tsconfig.json` 的 `compilerOptions` 中加入這個 scope：
 

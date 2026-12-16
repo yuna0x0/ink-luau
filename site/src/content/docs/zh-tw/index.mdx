@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/zh-tw/ferry.ink?raw';
@@ -33,11 +35,9 @@ import ferry from '~/playground/examples/zh-tw/ferry.ink?raw';
 
 ## 在 Roblox 中
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Roblox Studio 中的 ink 編輯器，左側是故事，右側是預覽" />
 
-![Roblox 遊戲中與船長的對話，有三個選項](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Roblox 遊戲中與船長的對話，有三個選項" />
 
 ## 包含的內容
 
@@ -50,8 +50,12 @@ import ferry from '~/playground/examples/zh-tw/ferry.ink?raw';
 	</Card>
 	<Card title="Studio 外掛程式" icon="pencil">
 		Roblox Studio 的 ink 編輯器，提供即時預覽，支援 15 種語言。請參閱 [Studio 外掛程式](roblox/studio-plugin/)。
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Roblox 整合層" icon="puzzle">
 		在伺服器上為每位玩家執行故事，並提供存檔、對話框與翻譯。請參閱 [Roblox 遊戲](roblox/games/)。
+
+		<a href={ferryDemo}>在 Roblox 上試玩 The Last Ferry</a>
 	</Card>
 </CardGrid>

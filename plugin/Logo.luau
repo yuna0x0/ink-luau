@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local AssetService = game:GetService("AssetService")
 local Pixels = require(script.Parent.core.Logo)
 local Theme = require(script.Parent.Theme)
@@ -34,6 +41,24 @@ function Logo.get(): Content?
 		images[dark] = result
 	end
 	return images[dark]
+end
+
+-- Both themes use the same mask on the welcome screen.
+local cat: Content? = nil
+function Logo.cat(): Content?
+	if not cat then
+		local ok, result = pcall(function()
+			local data, width, height = Pixels.cat()
+			local size = Vector2.new(width, height)
+			local image = AssetService:CreateEditableImage({ Size = size })
+			image:WritePixelsBuffer(Vector2.zero, size, data)
+			return Content.fromObject(image)
+		end)
+		if ok then
+			cat = result
+		end
+	end
+	return cat
 end
 
 return Logo

@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Two characters on a pier who share one story. Coins and items belong to the
 -- game, and the story reaches them only through the functions bound below.
 
@@ -91,8 +98,12 @@ local talkingTo: { [Player]: BasePart } = {}
 local function addCharacter(name: string, knot: string, position: Vector3, color: Color3)
 	local root = Pier.addFigure(name, position, color).PrimaryPart :: BasePart
 	local prompt = Instance.new("ProximityPrompt")
+	-- Keep the speaker ID stable when the client changes the displayed name.
+	prompt.Name = name
+	prompt.AutoLocalize = false
 	prompt.ActionText = "Talk"
 	prompt.ObjectText = name
+	prompt:AddTag("FerryTalk")
 	prompt.MaxActivationDistance = TALK_DISTANCE - 2
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = root

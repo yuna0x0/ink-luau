@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/vi/ferry.ink?raw';
@@ -33,11 +35,9 @@ Sửa truyện ở bên trái và chơi ở bên phải. Truyện được thư 
 
 ## Trong Roblox
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Trình soạn thảo ink trong Roblox Studio, với truyện ở bên trái và bản xem trước ở bên phải" />
 
-![Cuộc trò chuyện với thuyền trưởng trong một trò chơi Roblox, với ba lựa chọn](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Cuộc trò chuyện với thuyền trưởng trong một trò chơi Roblox, với ba lựa chọn" />
 
 ## Những gì có sẵn
 
@@ -53,9 +53,13 @@ Sửa truyện ở bên trái và chơi ở bên phải. Truyện được thư 
 	<Card title="Plugin Studio" icon="pencil">
 		Trình soạn ink cho Roblox Studio với chế độ xem trước trực tiếp, bằng 15 ngôn ngữ. Xem [Plugin
 		Studio](roblox/studio-plugin/).
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Lớp Roblox" icon="puzzle">
 		Chạy truyện cho từng người chơi trên máy chủ, với bản lưu, hộp thoại và bản dịch. Xem [Trò chơi
 		Roblox](roblox/games/).
+
+		<a href={ferryDemo}>Chơi The Last Ferry trên Roblox</a>
 	</Card>
 </CardGrid>

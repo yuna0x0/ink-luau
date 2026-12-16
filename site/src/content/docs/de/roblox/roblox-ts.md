@@ -9,7 +9,13 @@ Das npm-Paket `@yuna0x0/ink-luau` enthält den Compiler, die Runtime und TypeScr
 
 ## Installieren
 
-Das Paket ist noch nicht veröffentlicht. Führe `pnpm pack --out ink.tgz` in einer Kopie des Repositorys aus und danach `pnpm add /path/to/ink.tgz` in deinem Spiel.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**Aus dem Quellcode** Führe `pnpm pack --out ink.tgz` im Repository aus. Kopiere `ink.tgz` in deinen Spielordner und führe dort `pnpm add ./ink.tgz` aus.
 
 Füge den Scope zu `compilerOptions` in `tsconfig.json` hinzu:
 

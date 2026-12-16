@@ -1,10 +1,22 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 local harness = require("./harness")
+local Navigation = require("../plugin/core/Navigation")
+local Search = require("../plugin/core/Search")
+local Editing = require("../plugin/core/Editing")
 local Editor = require("../plugin/core/Editor")
+local IconData = require("../plugin/core/IconData")
 local Language = require("../plugin/core/Language")
 local Logo = require("../plugin/core/Logo")
 local Palette = require("../plugin/core/Palette")
+local Tabs = require("../plugin/core/Tabs")
 local Project = require("../plugin/core/Project")
 local Preview = require("../plugin/core/Preview")
 
@@ -17,6 +29,133 @@ return function(ink: any, t: harness.Harness)
 		end
 		return session
 	end
+
+	t.test("editing: backward UTF-8 selection, replacement and undo", function()
+		local h = Editing.new("a貓😺\nb")
+		Editing.selectRange(h, 2, #"a貓😺" + 1)
+		t.equal(Editing.selected(h.now), "貓😺")
+		Editing.record(h, Editing.replace(h.now, "猫"))
+		t.equal(h.now.text, "a猫\nb")
+		t.equal(h.now.cursor, 5)
+		Editing.undo(h, false)
+		t.equal(h.now.cursor, 2)
+		t.equal(Editing.selected(h.now), "貓😺")
+		Editing.undo(h, true)
+		t.equal(h.now.text, "a猫\nb")
+	end)
+	t.test("editing: typing groups split at commands and redo clears after edits", function()
+		local h = Editing.new("")
+		Editing.record(h, Editing.replace(h.now, "a"), 0)
+		Editing.record(h, Editing.replace(h.now, "b"), 0.3)
+		Editing.record(h, Editing.replace(h.now, "c"), 2)
+		Editing.undo(h, false)
+		t.equal(h.now.text, "ab")
+		Editing.undo(h, false)
+		t.equal(h.now.text, "")
+		Editing.record(h, Editing.replace(h.now, "new"))
+		Editing.undo(h, true)
+		t.equal(h.now.text, "new")
+		t.equal(Editing.new("").now.text, "")
+	end)
+	t.test("search: find and replace are literal and wrap both ways", function()
+		local h = Editing.new("a.*b.*")
+		local hits = Search.matches(h.now.text, ".*", true, false)
+		t.equal(Search.index(hits, 2, h.now, 0), 1)
+		Editing.selectRange(h, 2, 4)
+		t.equal(Search.index(hits, 2, h.now, -1), 2)
+		Editing.selectRange(h, 7, 5)
+		t.equal(Search.index(hits, 2, h.now, 1), 1)
+		t.equal(Search.index({}, 2, h.now, 1), nil)
+		t.equal(Search.replaceAll(h.now, hits, 2, "%1").text, "a%1b%1")
+		t.equal(Search.replaceAll(h.now, {}, 0, "?").text, h.now.text)
+	end)
+	t.test("search: whole words, case and UTF-8 positions", function()
+		local text = "Cat cat! cat_0 2cat 水cat cat."
+		t.equal(#Search.matches(text, "cat", false, false), 6)
+		t.equal(#Search.matches(text, "cat", true, true), 2)
+		t.equal(#Search.matches(text, "cat", false, true), 3)
+		t.equal(#Search.matches(text, "", false, true), 0)
+		t.equal(Search.matches(text, "水", true, false)[1], #"Cat cat! cat_0 2cat " + 1)
+	end)
+	t.test("search: replace all uses the same options and undoes once", function()
+		local h = Editing.new("A=a a_ a")
+		local hits = Search.matches(h.now.text, "a", false, true)
+		Editing.record(h, Search.replaceAll(h.now, hits, 1, "cat"))
+		t.equal(h.now.text, "cat=cat a_ cat")
+		Editing.undo(h, false)
+		t.equal(h.now.text, "A=a a_ a")
+	end)
+	t.test("navigation: follow includes and qualified diverts across files", function()
+		local docs = {
+			main = Editor.scan("INCLUDE dir/side.ink\n-> pier.ramp\n-> pier\n// -> pier\nThe pier"),
+			["side.ink"] = Editor.scan("=== pier ===\n= ramp\n-> END"),
+		}
+		local function at(line: number)
+			return Navigation.resolve(docs, "main", docs.main.offsets[line] + 4)
+		end
+		t.equal(assert(at(1), "missing include").file, "side.ink")
+		t.equal(assert(at(2), "missing stitch").line, 2)
+		t.equal(assert(at(3), "missing knot").line, 1)
+		t.equal(at(4), nil)
+		t.equal(at(5), nil)
+	end)
+	t.test("navigation: the current knot wins for local stitches", function()
+		local doc =
+			Editor.scan("=== a\n= hello\n=== b\n-> hello\n= hello\n=== function go()\n~ return 1")
+		local target = Navigation.resolve({ m = doc }, "m", doc.offsets[4] + 4)
+		t.equal(assert(target, "missing local stitch").line, 5)
+		local outline = Navigation.outline(doc)
+		t.equal(#outline, 5)
+		t.equal(outline[5].kind, "Function")
+		t.equal(outline[4].line, 5)
+	end)
+	t.test("navigation: comments and ambiguous targets have no action", function()
+		local doc = Editor.scan("/*\n=== ghost\n-> pier\n*/\n-> pier")
+		local docs = { m = doc, a = Editor.scan("=== pier"), b = Editor.scan("=== pier") }
+		t.equal(#Navigation.outline(doc), 0)
+		t.equal(Navigation.resolve(docs, "m", doc.offsets[3] + 4), nil)
+		t.equal(Navigation.resolve(docs, "m", doc.offsets[5] + 4), nil)
+	end)
+
+	t.test("editing: selected lines stop at column one, indent and comments round trip", function()
+		local h = Editing.new("first\n  second\n\nthird")
+		Editing.selectRange(h, 1, #"first\n  second\n\n" + 1)
+		local marked = Editing.lines(h.now, "comment")
+		t.equal(marked.text, "// first\n  // second\n\nthird")
+		t.equal(Editing.lines(marked, "comment").text, h.now.text)
+		t.equal(Editing.lines(Editing.lines(h.now, "indent"), "outdent").text, h.now.text)
+	end)
+	t.test("editing: duplicate the current line at boundaries and at EOF", function()
+		local h = Editing.new("one\n貓")
+		Editing.selectRange(h, 4, -1)
+		t.equal(Editing.lines(h.now, "duplicateLines").text, "one\none\n貓")
+		Editing.selectRange(h, #h.now.text + 1, -1)
+		local copy = Editing.lines(h.now, "duplicateLines")
+		t.equal(copy.text, "one\n貓\n貓")
+		t.equal(copy.cursor, #copy.text + 1)
+	end)
+	t.test("editor: the cat mask has a clear background and a visible body", function()
+		local mask, w, h = Logo.cat()
+		t.equal(w, 360)
+		t.equal(h, 324)
+		t.equal(buffer.len(mask), w * h * 4)
+		t.equal(buffer.readu8(mask, 3), 0)
+		t.equal(buffer.readu8(mask, (w * 50 + w / 2) * 4 + 3), 255)
+	end)
+	t.test("editor: welcome icons decode to complete masks with visible strokes", function()
+		for _, key in { "new", "openProject", "import", "book", "newFile" } do
+			local pixels, strokes = 0, 0
+			for count, alpha in string.gmatch(IconData.icons[key], "(%x%x)(%x%x)") do
+				local length = tonumber(count, 16) :: number
+				pixels += length
+				if (tonumber(alpha, 16) :: number) >= 110 then
+					strokes += length
+				end
+			end
+			t.equal(pixels, IconData.size ^ 2)
+			assert(strokes > 0 and strokes < pixels, key)
+		end
+	end)
 
 	t.test("editor: highlighting stays local and escapes rich text", function()
 		local doc = Editor.scan("== west\n* <b>&\n~ temp x = {")
@@ -112,6 +251,40 @@ return function(ink: any, t: harness.Harness)
 			t.equal(text, pair[2])
 		end
 	end)
+	t.test("tabs: insert after active and preserve recency through reordering", function()
+		local open, recent = {}, {}
+		Tabs.visit(open, recent, "", "a")
+		Tabs.visit(open, recent, "a", "c")
+		Tabs.visit(open, recent, "c", "a")
+		Tabs.visit(open, recent, "a", "b")
+		t.equal(table.concat(open), "abc")
+		Tabs.move(open, "b", 3)
+		t.equal(table.concat(open), "acb")
+		Tabs.forget(recent, "b")
+		t.equal(recent[#recent], "a")
+	end)
+	t.test("tabs: use measured midpoints in either direction and accept end drops", function()
+		local widths = { 100, 200, 140, 80 }
+		local index, right = Tabs.drop(widths, 1, 370)
+		t.equal(index, 3)
+		t.equal(right, 440)
+		local before, left = Tabs.drop(widths, 4, 200)
+		t.equal(before, 2)
+		t.equal(left, 100)
+		t.equal(Tabs.drop(widths, 1, 560), 4)
+		t.equal(Tabs.drop(widths, 2, 297), 2)
+	end)
+	t.test("editor: complete a Unicode filename with spaces before a comment", function()
+		local line = "INCLUDE 南 口.ink // included"
+		local symbols = Editor.symbols({ ["西 口.ink"] = Editor.scan("") })
+		local options = assert(Editor.complete(Editor.scan(line), 9, symbols), "missing file")
+		local text = Editor.apply(line, options, options.items[1])
+		t.equal(text, "INCLUDE 西 口.ink // included")
+	end)
+	t.test("authoring: existing source names with apostrophes still import", function()
+		local files, main = Project.fromFiles({ { name = "O'Brien.ink", text = "Hello" } })
+		t.equal(files[main], "Hello")
+	end)
 	t.test("editor: replace the extension when completing inside a filename", function()
 		local symbols = Editor.symbols({ ["route.ink"] = Editor.scan("") })
 		local line = "INCLUDE ro.ink // route"
@@ -134,6 +307,56 @@ return function(ink: any, t: harness.Harness)
 		local valid = Project.compile(ink, files, main)
 		t.equal(ink.Story.new(valid.json):Continue(), "Hello\n")
 	end)
+	t.test("authoring: a file save compiles with the saved siblings", function()
+		local saved = { ["main.ink"] = "INCLUDE route.ink\n-> END", ["route.ink"] = "old" }
+		local files =
+			{ ["main.ink"] = "-> missing", ["route.ink"] = "new", ["extra.ink"] = "added" }
+		local names = { ["main.ink"] = "main.ink", ["route.ink"] = "route.ink" }
+		local copy = assert(Project.fileSnapshot(saved, files, names, "route.ink"))
+		t.equal(copy["main.ink"], saved["main.ink"])
+		t.equal(copy["extra.ink"], nil)
+		t.equal(saved["route.ink"], "old")
+		t.equal(ink.Story.new(Project.compile(ink, copy, "main.ink").json):Continue(), "new\n")
+		t.equal(Project.matches(copy, files), false)
+		t.equal(Project.matches(files, copy), false)
+		t.equal(Project.matches(copy, table.clone(copy)), true)
+		local added = assert(Project.fileSnapshot(copy, files, names, "extra.ink"))
+		t.equal(added["extra.ink"], "added")
+		t.equal(added["main.ink"], saved["main.ink"])
+	end)
+	t.test("authoring: a file save cannot commit a rename or reuse a deleted name", function()
+		local saved = { ["a.ink"] = "A" }
+		local files = { ["b.ink"] = "A", ["a.ink"] = "B" }
+		local names = { ["a.ink"] = "b.ink" }
+		t.equal(Project.fileSnapshot(saved, files, names, "a.ink"), nil)
+		t.equal(Project.fileSnapshot(saved, files, names, "b.ink"), nil)
+		t.equal(Project.fileSnapshot(saved, files, names, "c.ink"), nil)
+		t.equal(Project.fileSnapshot(saved, files, { ["a.ink"] = "" }, "a.ink"), nil)
+	end)
+	t.test("authoring: preview checks the chosen main file and its nested includes", function()
+		local files = {
+			["start.ink"] = "INCLUDE scenes/first.ink\n-> END",
+			["first.ink"] = "INCLUDE 海.ink",
+			["海.ink"] = "Hello",
+		}
+		local message, role = Project.inspect(ink, files, "start.ink")
+		t.equal(role, "success")
+		t.equal(message, Language.text("ready"))
+		local outside, changed = Project.inspect(ink, files, "海.ink")
+		t.equal(changed, "warning")
+		t.equal(outside, Language.text("notIncluded", { count = 2 }))
+		t.equal(files["start.ink"], "INCLUDE scenes/first.ink\n-> END")
+	end)
+	t.test("authoring: preview reports missing includes and source errors", function()
+		local files = { ["main.ink"] = "INCLUDE lost.ink" }
+		local missing, role = Project.inspect(ink, files, "main.ink")
+		t.equal(role, "error")
+		t.equal(string.find(missing, "lost.ink", 1, true) ~= nil, true)
+		files["lost.ink"] = "-> nowhere"
+		local broken, severity = Project.inspect(ink, files, "main.ink")
+		t.equal(severity, "error")
+		t.equal(string.find(broken, "lost.ink:1", 1, true), 1)
+	end)
 	t.test("authoring: add, rename and remove files", function()
 		local files: Project.Files = { ["main.ink"] = "INCLUDE a.ink\nHello" }
 		files["a.ink"] = "INCLUDE scenes/b.ink // b.ink\n"
@@ -148,10 +371,36 @@ return function(ink: any, t: harness.Harness)
 		t.equal(renamed["d.ink"], "VAR b = 1")
 		t.equal(renamed["b.ink"], nil)
 		t.equal(#Project.compile(ink, renamed, "main.ink").diagnostics, 0)
-		local removed = Project.remove(renamed, "a.ink")
+		local removed, entry = Project.remove(renamed, "a.ink", "main.ink")
+		t.equal(entry, "main.ink")
 		t.equal(removed["main.ink"], "INCLUDE c.ink\nHello")
 		t.equal(removed["a.ink"], nil)
 		t.equal(#Project.compile(ink, removed, "main.ink").diagnostics, 0)
+	end)
+	t.test("authoring: replace a deleted entry and preserve the other sources", function()
+		local files = {
+			["main.ink"] = "Start",
+			["pier.ink"] = "INCLUDE main.ink\nHello",
+			["bay.ink"] = "Unused",
+		}
+		local kept, main = Project.remove(files, "main.ink", "main.ink", "pier.ink")
+		t.equal(main, "pier.ink")
+		t.equal(kept[main], "Hello")
+		t.equal(kept["bay.ink"], "Unused")
+		t.equal(files["main.ink"], "Start")
+		t.equal(#Project.compile(ink, kept, main).diagnostics, 0)
+	end)
+	t.test("authoring: reject invalid replacements before changing the project", function()
+		local files = { a = "One", b = "Two" }
+		t.equal(pcall(Project.remove, files, "a", "a", nil), false)
+		t.equal(pcall(Project.remove, files, "a", "a", "a"), false)
+		t.equal(pcall(Project.remove, files, "a", "a", "missing"), false)
+		t.equal(files.a, "One")
+	end)
+	t.test("authoring: deleting the only source leaves no project", function()
+		local kept, main = Project.remove({ ["story.ink"] = "One" }, "story.ink", "story.ink", nil)
+		t.equal(main, "")
+		t.equal(next(kept), nil)
 	end)
 	t.test("authoring: names of files", function()
 		local files = { ["a.ink"] = "", ["b.ink"] = "" }
@@ -160,6 +409,62 @@ return function(ink: any, t: harness.Harness)
 		t.equal(Project.filename(files, "a", "a.ink"), "a.ink")
 		for _, name in { "", "  ", ".ink", "a", "x/y", "x\\y", "it's", 'a"b', "a\nb" } do
 			t.equal(pcall(Project.filename, files, name, nil), false)
+		end
+	end)
+	t.test("authoring: source names keep a single Ink extension", function()
+		t.equal(Project.filename({}, "night", "day.INK"), "night.INK")
+		t.equal(Project.filename({}, "act.2", "act.2.ink"), "act.2.ink")
+		t.equal(Project.filename({}, "act.3.ink"), "act.3.ink")
+		for _, name in { "a.txt", "script.lua", "story.json", "a.", "a.ink.ink", ".INK" } do
+			t.equal(pcall(Project.filename, {}, name, nil), false)
+			t.equal(pcall(Project.filename, {}, name, "old.ink"), false)
+		end
+	end)
+	t.test("authoring: validate complete characters in project and file names", function()
+		for _, name in { "中", "碼頭", "你", "船🚢", "cafe\u{301}" } do
+			t.equal(Project.validName(name), true)
+			t.equal(Project.trimName(" \t" .. name .. "  "), name)
+			t.equal(Project.filename({}, " " .. name .. " "), name .. ".ink")
+		end
+		for _, name in { "a\0b", "a\nb", "a\127b", "a\u{85}b", "a/b", "a\\b", "\255" } do
+			t.equal(Project.validName(name), false)
+			t.equal(pcall(Project.filename, {}, name, nil), false)
+		end
+	end)
+	t.test("authoring: Unicode names survive import, includes and rename", function()
+		for _, stem in
+			{
+				"渡し場",
+				"你",
+				"中",
+				"碼頭",
+				"항구",
+				"الميناء",
+				"café",
+				"ท่าเรือ",
+				"夜🌙",
+				string.rep("海", 32),
+			}
+		do
+			local name = Project.filename({}, stem)
+			t.equal(name, stem .. ".ink")
+			local files, main = Project.fromFiles({
+				{ name = "出発.ink", text = "INCLUDE " .. name .. "\n-> END" },
+				{ name = name, text = "Hello" },
+			})
+			t.equal(main, "出発.ink")
+			t.equal(Project.compile(ink, files, main).story ~= nil, true)
+			local renamed = Project.rename(files, name, "旅.ink")
+			t.equal(renamed[main], "INCLUDE 旅.ink\n-> END")
+			t.equal(Project.compile(ink, renamed, main).story ~= nil, true)
+		end
+	end)
+	t.test("authoring: reject names Studio would truncate", function()
+		for _, name in
+			{ string.rep("海", 33) .. ".ink", string.rep("x", 97) .. ".ink", "\255.ink" }
+		do
+			t.equal(pcall(Project.filename, {}, name, nil), false)
+			t.equal(pcall(Project.fromFiles, { { name = name, text = "" } }), false)
 		end
 	end)
 	t.test("editor: line and column of the cursor", function()
@@ -174,6 +479,77 @@ return function(ink: any, t: harness.Harness)
 		t.equal(at(9), "2:2")
 		t.equal(at(15), "2:8")
 		t.equal(at(16), "3:1")
+	end)
+	t.test("editor: selection counts joined emoji as Unicode code points", function()
+		for _, pair in
+			{
+				{ "👩🏽‍💻", 4 },
+				{ "🏳️‍🌈", 4 },
+				{ "🇹🇼", 2 },
+				{ "1️⃣", 3 },
+			}
+		do
+			local token = tostring(pair[1])
+			local text = "A" .. token .. "B"
+			local count, lines = Editor.selection(Editor.scan(text), text, #text, 2)
+			t.equal(count, pair[2])
+			t.equal(lines, 1)
+		end
+	end)
+	t.test("editor: partial grapheme matches cannot split a joined emoji", function()
+		local text = "👩‍💻👩"
+		local inside = { [#"👩" + 1] = true, [#"👩‍" + 1] = true }
+		local hits = Search.matches(text, "👩", true, false, inside)
+		t.equal(#hits, 1)
+		t.equal(Search.replaceAll(Editing.new(text).now, hits, #"👩", "A").text, "👩‍💻A")
+		t.equal(#Search.matches(text, "💻", true, false, inside), 0)
+		t.equal(Search.matches(text, "👩‍💻", true, false, inside)[1], 1)
+	end)
+	t.test("editor: selection counts Unicode characters in either direction", function()
+		local text = "渡🌙e\u{301}\na\n"
+		local doc = Editor.scan(text)
+		local function check(a: number, b: number, chars: number, lines: number)
+			local count, rows = Editor.selection(doc, text, a, b)
+			t.equal(count, chars)
+			t.equal(rows, lines)
+		end
+		check(1, 1, 0, 0)
+		check(1, -1, 0, 0)
+		check(4, 1, 1, 1)
+		check(4, 8, 1, 1)
+		check(8, 11, 2, 1)
+		check(11, 12, 1, 1)
+		check(1, 12, 5, 1)
+		check(13, 1, 6, 2)
+		check(1, #text + 1, 7, 2)
+	end)
+	t.test("authoring: naming prompts prefill only the actual project name", function()
+		t.equal(Project.nameInput(nil), "")
+		t.equal(Project.nameInput(""), "")
+		t.equal(Project.nameInput("  "), "")
+		for _, name in { "main", "Untitled", "夜の港 🌙" } do
+			t.equal(Project.nameInput(name), name)
+		end
+	end)
+	t.test("authoring: a pending project rename tracks the original name until reverted", function()
+		local first = Project.renameOrigin(nil, "Pier", "港町")
+		t.equal(first, "Pier")
+		local second = Project.renameOrigin(first, "港町", "Pier 2")
+		t.equal(second, "Pier")
+		t.equal(Project.renameOrigin(second, "Pier 2", "Pier"), nil)
+		t.equal(Project.renameOrigin(nil, "Pier", "Pier"), nil)
+		t.equal(Project.renameOrigin(nil, nil, "Untitled"), "")
+		t.equal(Project.renameOrigin("", "Untitled", "Pier"), "")
+	end)
+	t.test("authoring: project and draft titles never fall back to the entry filename", function()
+		t.equal(Project.title("The Last Ferry"), "The Last Ferry")
+		t.equal(Project.title("夜の港 🌙"), "夜の港 🌙")
+		t.equal(Project.title(nil), "Untitled")
+		t.equal(Project.title("  "), "Untitled")
+		Language.use("zh_TW")
+		local title = Project.title("")
+		Language.use("en_US")
+		t.equal(title, "未命名")
 	end)
 	t.test("languages: the same texts and values in each", function()
 		local problems = {}
@@ -257,6 +633,41 @@ return function(ink: any, t: harness.Harness)
 		local changed = play((string.gsub(Project.example, "Show a ticket", "Stay")), session.path)
 		t.equal(#changed.path, 0)
 		t.equal(#changed.story.currentChoices, 2)
+	end)
+	t.test("preview: choices append to the transcript and ignore input while busy", function()
+		local session = play(Project.example)
+		local first = session.lines[1]
+		local chosen = session.story.currentChoices[1].text
+		Preview.choose(session, 1)
+		Preview.choose(session, 2)
+		while session.busy do
+			Preview.tick(session)
+		end
+		t.equal(#session.path, 1)
+		t.equal(session.lines[1], first)
+		t.equal(first.tags[1], "dusk")
+		t.equal(session.lines[2].text, "› " .. chosen)
+		t.equal(session.lines[3].tags[1], "crossing")
+	end)
+	t.test("preview: line and choice tags stay separate through a replay", function()
+		local source = [[The ferry is here. # place: pier # dusk
+* [Board # cost: 3 # ticket]
+    Welcome! # speaker: Captain
+    -> END
+]]
+		local session = play(source)
+		t.same(session.lines[1].tags, { "place: pier", "dusk" })
+		t.same(session.story.currentChoices[1].tags, { "cost: 3", "ticket" })
+		Preview.choose(session, 1)
+		while session.busy do
+			Preview.tick(session)
+		end
+		for _, run in { session, play(source, session.path) } do
+			t.equal(run.failure, nil)
+			t.equal(run.path[1].text, "Board")
+			t.same(run.lines[2].tags, { "cost: 3", "ticket" })
+			t.same(run.lines[3].tags, { "speaker: Captain" })
+		end
 	end)
 	t.test("preview: never bind game functions", function()
 		local session = play("EXTERNAL radio()\n~ radio()")

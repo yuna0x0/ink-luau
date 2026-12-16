@@ -9,7 +9,13 @@ Le paquet npm `@yuna0x0/ink-luau` contient le compilateur, le runtime et les dé
 
 ## Installer
 
-Le paquet n’est pas encore publié. Exécutez `pnpm pack --out ink.tgz` dans une copie du dépôt, puis `pnpm add /path/to/ink.tgz` dans votre jeu.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**À partir des sources** Exécutez `pnpm pack --out ink.tgz` dans le dépôt. Copiez `ink.tgz` dans le dossier du jeu, puis exécutez-y `pnpm add ./ink.tgz`.
 
 Ajoutez le scope à `compilerOptions` dans `tsconfig.json` :
 

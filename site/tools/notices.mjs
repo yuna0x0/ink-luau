@@ -19,6 +19,7 @@ const PACKAGES = [
 	"@lezer/lr",
 	"@marijn/find-cluster-break",
 	"@pagefind/default-ui",
+	"@panzoom/panzoom",
 	"astro",
 	"codemirror",
 	"crelt",
@@ -42,7 +43,7 @@ export function notices() {
 		);
 		if (!folder) throw new Error(`${name} is not installed`);
 		const { version } = JSON.parse(readFileSync(new URL("package.json", folder), "utf8"));
-		const file = readdirSync(folder).find((entry) => /^licen[cs]e/i.test(entry));
+		const file = readdirSync(folder).find((entry) => /^(?:MIT-)?licen[cs]e/i.test(entry));
 		if (!file && !MISSING[name]) throw new Error(`${name} has no licence file`);
 		const licence = file ? new URL(file, folder) : new URL(MISSING[name], import.meta.url);
 		return `## ${name} ${version}\n\n${readFileSync(licence, "utf8").trim()}`;

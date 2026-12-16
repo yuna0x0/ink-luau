@@ -1,0 +1,103 @@
+---
+title: Studio 外掛程式
+description: 在 Roblox Studio 中撰寫、預覽與儲存 ink 故事。
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## 安裝
+
+### 1. Roblox Creator Store
+
+1. 在 <a href={creatorStore}>Roblox Creator Store</a> 中開啟 ink-luau，然後在 Studio 的外掛程式頁面選取**安裝**。
+2. 在編輯模式中，從 Plugins 工具列開啟 **ink**。
+
+### 2. 本機安裝
+
+1. 下載 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm)，或執行 `rojo build plugin.project.json -o InkStudio.rbxm` 從原始碼建置外掛程式。
+2. 將 `InkStudio.rbxm` 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
+3. 在編輯模式中，從 Plugins 工具列開啟 **ink**。
+
+## 開啟或建立專案
+
+尚未開啟專案時，可以按一下貓咪下方的按鈕，也可以從**專案**選單中選擇操作。按一下齒輪圖示，即可分別調整介面和程式碼的字級。
+
+<Screenshot name="editor-welcome" alt="ink 貓下方的專案操作" />
+
+- 選擇**專案 > 新增專案**並輸入專案名稱，即可從空白的 `main.ink` 開始撰寫。若想先試讀故事，請選擇**專案 > 開啟範例**。
+- 使用**專案 > 開啟專案**來查看這個地點已儲存的專案。切換專案前，編輯器會請你確認。也可以在 Explorer 中選取專案資料夾，再從外掛程式工具列開啟 **ink**。
+- 選擇**專案 > 匯入專案**來匯入 UTF-8 編碼的 `.ink` 檔案。按一下**選取專案**，一併選取主檔案和所有引用的檔案。檔名不能重複。請在預覽中確認主檔案並檢查錯誤。按一下**匯入**即可開啟名為「**未命名**」的獨立副本。
+- 在 Explorer 中選取 `InkStories` 以外存放原始碼的 `StringValue`，然後選擇**專案 > 匯入選取的原始檔**。
+- 匯入時，外掛程式會以 `main.ink` 為主檔案。如果找不到，就使用第一個檔案。若要變更，請在側邊欄的檔案上按右鍵，選擇**設為主檔案**。
+
+## 撰寫故事
+
+<Screenshot name="editor" alt="Roblox Studio 中的 ink 編輯器，左側是故事，右側是預覽" />
+
+- 在側邊欄的專案名稱上按一下滑鼠右鍵，選擇**重新命名專案**或**關閉專案**。這兩個指令也在**專案**選單中。專案名稱旁的 `*` 表示新名稱尚未儲存。
+- 按一下側邊欄的 **+**，將檔案加入目前的專案。輸入檔名時省略 `.ink`。編輯器會補上副檔名，並在主檔案中加入一行 `INCLUDE`。檔名支援 Unicode，含副檔名最多 100 個 UTF-8 位元組。
+- 在側邊欄篩選檔案。按一下檔名即可開啟檔案，將游標移到檔名上可重新命名或刪除。編輯器會同步更新相關的引入指令。刪除主檔案時，請指定另一個主檔案。刪除最後一個檔案會關閉專案，已儲存的副本會保留。
+- 拖曳分頁可調整順序。用滑鼠中鍵按一下分頁或按一下 **×** 即可關閉。即使關閉所有分頁，專案仍會保留編輯內容。你可以從側邊欄重新開啟檔案。左下角和右下角的按鈕分別控制側邊欄和預覽。 關閉所有分頁後，選擇貓下方的**新增檔案**即可建立檔案。
+- 分頁和側邊欄會用 `*` 標示已修改的檔案。按一下檔案篩選欄旁標有 `*` 的數字，即可只顯示已修改的檔案，包括已關閉的檔案。再按一下即可清除篩選條件。
+
+<Screenshot name="editor-project" alt="專案選單與尚未儲存的專案名稱旁的星號" />
+
+<Screenshot name="editor-files" alt="專案的檔案清單，附有重新命名與刪除" />
+
+- 在**大綱**中跳到 knot、stitch 或函式。在 include 或 divert 上按右鍵，選擇**移至定義**即可查看參照目標。
+- 拖曳選取文字，或按一下行號選取整行。用 Ctrl 或 Cmd 加上 X、C 或 V 使用系統剪貼簿。**編輯**選單提供復原、重做、註解和縮排指令。狀態列會顯示選取的 Unicode 碼位數，包含換行字元。
+- 按一下放大鏡搜尋目前的檔案。**Aa** 會區分 ASCII 字母的大小寫，**ab** 會比對完整單字。按一下箭頭可展開**取代**和**全部**按鈕。
+- 按一下建議即可插入。按一下底部的錯誤或警告，即可跳到對應的行。游標所在的行與欄顯示在底部角落。
+
+<Screenshot name="editor-search" alt="在目前的檔案中尋找與取代，符合的文字會反白顯示" />
+
+<Screenshot name="editor-suggestion" alt="在 divert 之後顯示的 knot 名稱建議" />
+
+在 **File > Customize Shortcuts** 中，可為**開啟 ink 編輯器**、**ink | 開啟專案**、**ink | 將專案儲存到地點**、**ink | 將檔案儲存到地點**、**ink | 關閉分頁**、**ink | 尋找**和 **ink | 取代** 指定快速鍵。後兩項需先開啟檔案。
+
+## 預覽
+
+停止輸入片刻後，預覽會隨之更新，並保留到目前為止做出的選擇。
+
+- 在**試玩**中選取一個選項即可繼續故事。每個 `#` 標籤都會顯示在對應的文字行或選項旁。
+- **返回**會回到先前的選擇。
+- **狀態**會顯示變數。
+
+<Screenshot name="editor-state" alt="狀態分頁，顯示故事的回合、路徑與變數" />
+
+預覽中沒有遊戲的函式。`EXTERNAL` 函式會使用它在 [ink 中的備用函式](../../guides/game/#external-functions)。
+
+## 儲存與還原專案
+
+**將專案儲存到地點**會將所有原始檔寫入 `ServerStorage.InkStories`，包括已關閉的檔案。接著請在 Studio 中儲存地點。磁碟上的檔案不會變更。若編譯失敗，遊戲仍可使用上次成功編譯的版本（如有）。
+
+首次儲存專案後，在檔案或分頁上按右鍵，選擇**將檔案儲存到地點**。編譯時會使用該檔案和已儲存到地點的其他檔案。其他變更仍會標有星號。重新命名、刪除檔案或更換主檔案時，請儲存整個專案。
+
+按一下**將專案儲存到地點**後，原專案資料夾才會重新命名。請手動更新透過舊名稱尋找該資料夾的指令碼。
+
+在 Explorer 的 `Sources` 下按兩下 ink 檔案的 `ModuleScript`，即可開啟整個專案並跳到該檔案。Studio 可能會詢問是否允許外掛程式建立指令碼。如果只看到資料夾，請使用**專案 > 開啟專案**。
+
+Studio 可能會短暫顯示指令碼分頁。在這個分頁中編輯不會改變故事內容。若要略過這個分頁，請在 **ink** 中開啟專案，再從側邊欄選取檔案。
+
+如果只修改草稿，Studio 可能會直接關閉而不顯示警告。外掛程式會將已修改專案中的所有檔案備份到這台裝置。每個 Roblox 帳號在每個地點 ID 下最多可保留 8 份草稿。請使用**專案 > 本機草稿**還原獨立副本。沒有 ID 的地點共用草稿清單。程式當機或備份失敗可能導致最近的變更遺失。
+
+## 在遊戲中使用故事
+
+請將範例中的 `Ferry` 換成專案資料夾名稱。
+
+`Stories.read` 會傳回專案中編譯後的故事，可以用於 [`Server`](../games/) 或 `ink.Story.new`。
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## 語言
+
+外掛程式使用 Studio 的語言（**File > Studio Settings** 中的 **Language**）：德文、英文、西班牙文、法文、印尼文、義大利文、日文、韓文、波蘭文、巴西葡萄牙文、泰文、土耳其文、越南文，以及簡體中文與繁體中文。其他語言會顯示英文。變更語言後，請重新啟動 Studio。ink 編譯器的訊息為英文。

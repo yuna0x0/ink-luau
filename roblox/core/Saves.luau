@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Saved data with a lock, so that only one server works with a player's save.
 -- The store needs `UpdateAsync` with the behaviour of a Roblox data store.
 
@@ -16,7 +23,7 @@ export type Host = {
 export type Saves = { store: Store, host: Host, busy: { [string]: boolean } }
 
 type Lock = { owner: string, time: number }
-type Record = { version: number, data: any, lock: Lock? }
+type Record = { version: number, data: any, lock: Lock?, releasedBy: string? }
 
 local Saves = {}
 
@@ -124,20 +131,26 @@ function Saves.save(
 		local host = saves.host
 		local data = produce()
 		local lost = false
-		-- A request can fail after it was stored. Trying again must not count
-		-- a lock that this save already gave up as lost.
-		local saved = false
+		-- A release may have committed before the request timed out. Acknowledge
+		-- that release on retry without writing to an unlocked record.
+		local attempted = false
 		local ok, problem = update(saves, key, function(old: Record?): ...any
-			local lock = if type(old) == "table" then old.lock else nil
-			lost = not (lock and lock.owner == host.owner) and not (saved and not lock)
-			if lost then
+			if type(old) ~= "table" or old.version ~= VERSION then
+				lost = true
 				return nil
 			end
-			saved = release
+			local lock = old.lock
+			if not lock or lock.owner ~= host.owner then
+				lost = not (release and attempted and not lock and old.releasedBy == host.owner)
+				return nil
+			end
+			lost = false
+			attempted = true
 			return {
 				version = VERSION,
 				data = data,
 				lock = if release then nil else { owner = host.owner, time = host.now() },
+				releasedBy = if release then host.owner else nil,
 			},
 				userIds
 		end)

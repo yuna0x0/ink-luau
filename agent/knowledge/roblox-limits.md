@@ -19,6 +19,8 @@ Tested with a local plugin in Studio 0.751:
 - `Folder` and `Model` have `ExplorerIconContent`, which draws an uploaded image. `StringValue` and `ModuleScript` have no such property.
 - A double-click on a `Folder` or a `StringValue` gives a plugin only the `Selection.SelectionChanged` of the first click.
 - A double-click on a `ModuleScript` fires `ScriptEditorService.TextDocumentDidOpen`, and a plugin can close that document again. So an item can have the logo or react to a double-click, but not both.
+- [ScriptDocument](https://create.roblox.com/docs/reference/engine/classes/ScriptDocument) is a replica of the open editor. The plugin cannot cancel Explorer's initial open. It can request temporary read-only access and recheck the tab before requesting closure. See [Opening from Explorer](../decisions/0015-editor-projects.md#opening-from-explorer).
+- Studio sessions differed in how Luau treated bytes above 127 in `%c` and `%s`. In one session, `%c` matched a byte of `中` and `%s` matched the last byte of `你`. Trim ASCII whitespace explicitly and check control characters by Unicode code point in project and source names.
 - `ChangeHistoryService:GetCanRedo()` is false in the command bar after an undo from the command bar, also for an ordinary part.
 
 ## Language of Studio
@@ -29,7 +31,11 @@ Tested with a local plugin in Studio 0.751:
 
 ## Games and tests
 
-- `LocalizationService:GetTranslatorForPlayerAsync` fails in a place that is not published. The deprecated `GetTranslatorForPlayer` works there.
+- [Scriptable cameras](https://create.roblox.com/docs/workspace/camera) need a Focus update every frame. The speaker shot stays bound just after the default camera until the return is complete. On 17 December, a scripted prompt test changed CameraType back to Custom before the old approach tween finished. Normal keyboard activation kept Scriptable. Do not infer a particular cause from a single Studio test.
+- [Automatic text capture](https://create.roblox.com/docs/production/localization/automatic-translations) applies to eligible UI. The ferry client translates its tagged prompts and dialogue from the same table. Both have automatic localization disabled. The speaker tag and the prompt name stay in English for character lookup. Refresh the prompts on [translator locale changes](https://create.roblox.com/docs/production/localization/localize-with-scripting#react-to-users-switching-languages).
+
+- In a local Studio place, `GetTranslatorForPlayerAsync` reported that publication was required. The older player translator used English even with a Traditional Chinese test profile. [Player Emulator](https://create.roblox.com/docs/studio/testing-modes#player-emulation) set `LocalizationService.RobloxLocaleId` to `zh-tw` and left `Player.LocaleId` at `en-us`. See the [Studio issue](https://devforum.roblox.com/t/player-emulator-does-not-change-playerlocaleid/4915075).
+- In Studio use the emulator locale. With one local table and no game ID, [LocalizationTable:GetTranslator](https://create.roblox.com/docs/reference/engine/classes/LocalizationTable#GetTranslator) returned immediately. The service call for the same locale took 10 seconds. For multiple tables or a published place use Roblox’s service to resolve priorities. Live games use [GetTranslatorForPlayerAsync](https://create.roblox.com/docs/reference/engine/classes/LocalizationService#GetTranslatorForPlayerAsync).
 - `StudioTestService:ExecuteMultiplayerTestAsync` starts a server and clients from a plugin. `EndTest` on the server returns a value to it.
 - `StudioDeviceSimulatorService` changes the simulated device from the command bar, also during a test. Studio keeps the device after a restart.
 - A `ScrollingFrame` with `ScrollBarThickness` 0 still draws a thin line if its content is as high as the frame. `ScrollBarImageTransparency` hides it.

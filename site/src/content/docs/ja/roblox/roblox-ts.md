@@ -9,7 +9,13 @@ npm パッケージ `@yuna0x0/ink-luau` には、コンパイラ、ランタイ�
 
 ## インストール
 
-このパッケージはまだ公開されていません。リポジトリのコピーで `pnpm pack --out ink.tgz` を実行し、次にゲームのフォルダで `pnpm add /path/to/ink.tgz` を実行してください。
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**ソースからインストール** リポジトリで `pnpm pack --out ink.tgz` を実行します。`ink.tgz` をゲームのフォルダーにコピーし、そこで `pnpm add ./ink.tgz` を実行します。
 
 `tsconfig.json` の `compilerOptions` にスコープを追加します。
 

@@ -21,6 +21,8 @@ hero:
       variant: secondary
 ---
 
+import Screenshot from '~/components/Screenshot.astro';
+import { creatorStore, ferryDemo } from '~/links';
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import Playground from '~/components/Playground.astro';
 import ferry from '~/playground/examples/ko/ferry.ink?raw';
@@ -33,11 +35,9 @@ import ferry from '~/playground/examples/ko/ferry.ink?raw';
 
 ## Roblox에서
 
-<div class="screenshots">
+<Screenshot name="editor" alt="Roblox Studio의 ink 편집기. 왼쪽에 스토리, 오른쪽에 미리 보기가 있음" />
 
-![Roblox 게임에서 선장과 나누는 대화. 선택지가 세 개 있음](~/assets/screenshots/game.webp)
-
-</div>
+<Screenshot name="game" alt="Roblox 게임에서 선장과 나누는 대화. 선택지가 세 개 있음" />
 
 ## 포함된 기능
 
@@ -50,8 +50,12 @@ import ferry from '~/playground/examples/ko/ferry.ink?raw';
 	</Card>
 	<Card title="Studio 플러그인" icon="pencil">
 		실시간 미리 보기를 제공하는 Roblox Studio용 ink 편집기이며 15개 언어를 지원합니다. [Studio 플러그인](roblox/studio-plugin/)을 참고하세요.
+
+		<a href={creatorStore}>Roblox Creator Store</a>
 	</Card>
 	<Card title="Roblox 레이어" icon="puzzle">
 		서버에서 플레이어마다 스토리를 실행하며 저장 데이터, 대화 상자, 번역을 지원합니다. [Roblox 게임](roblox/games/)을 참고하세요.
+
+		<a href={ferryDemo}>Roblox에서 The Last Ferry 플레이하기</a>
 	</Card>
 </CardGrid>

@@ -3,3 +3,7 @@
 /sounds/
 /clips/
 /output/
+
+# Local production of the store and experience videos
+/tools/launch.mjs
+/tools/store-sound.mjs

@@ -16,6 +16,43 @@ const text = new Map(pages.map((file) => [file, readFileSync(new URL(file, dist)
 const headings = (html) => [...html.matchAll(/<h[1-6]\b[^>]*? id="([^"]*)"/g)].map(([, id]) => id).join();
 
 const problems = [];
+const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
+const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+const downloads = ["ink.rbxm", "InkRoblox.rbxm", "InkStudio.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
+const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, ...downloads];
+for (const url of destinations) if (!readme.includes(url)) problems.push(`README is missing ${url}`);
+for (const locale of Object.keys(languages)) {
+	const prefix = locale === "root" ? "" : locale + "/";
+	for (const [path, targets, shots] of [
+		["", [urls.plugin, urls.demo], 2],
+		["roblox/dialogue/", [], 2],
+		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
+		["roblox/roblox-ts/", [urls.npm], 0],
+		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], 7],
+		["roblox/games/", [urls.demo, urls.downloads + "Ferry.rbxl", urls.downloads + "InkRoblox.rbxm"], 0],
+	]) {
+		const file = prefix + path + "index.html";
+		const html = text.get(file) ?? "";
+		for (const url of targets) if (!html.includes(`href="${url}"`)) problems.push(`${file} is missing ${url}`);
+		if (targets.includes(urls.npm)) {
+			const plain = html.replace(/<[^>]*>/g, "");
+			if (!plain.includes("npm install @yuna0x0/ink-luau")) problems.push(`${file} is missing the npm command`);
+		}
+		const images = new Set([...html.matchAll(/<img [^>]*src="([^"]*\/(?:editor|game)[^"]*\.webp)"/g)].map((m) => m[1]));
+		if (images.size !== shots) problems.push(`${file} has ${images.size} screenshots, expected ${shots}`);
+		for (const src of images) {
+			if (!html.includes(`href="${src}"`)) problems.push(`${file} has no link to ${src}`);
+			const name = src.split("/").pop().split(".")[0];
+			const folder = name.startsWith("editor") ? prefix : "";
+			const expected = new URL(`../src/assets/screenshots/${folder}${name}.webp`, import.meta.url);
+			const built = new URL(new URL(src, "https://site.test").pathname.slice(base.length), dist);
+			if (!readFileSync(built).equals(readFileSync(expected))) problems.push(`${file} has the wrong ${name} image`);
+		}
+		if ((html.match(/<dialog\b[^>]*data-pagefind-ignore/g) ?? []).length !== shots) {
+			problems.push(`${file} should have ${shots} screenshot viewers`);
+		}
+	}
+}
 let count = 0;
 for (const [file, html] of text) {
 	const address = new URL(base + file.replace(/index\.html$/, ""), "https://site.test");

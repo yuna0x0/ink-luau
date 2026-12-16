@@ -192,8 +192,12 @@ const options = (file, type, title) => {
 	return fields(file, type, title);
 };
 
-const page = (title, description, order, ...parts) =>
-	`---\ntitle: ${title}\ndescription: ${description}\nsidebar:\n  order: ${order}\neditUrl: false\n---\n\n${parts.join("\n\n").replace(/\n{3,}/g, "\n\n")}\n`;
+// Long API names can break at member and word boundaries without changing copied text.
+const page = (title, description, order, ...parts) => {
+	const body = parts.join("\n\n").replace(/\n{3,}/g, "\n\n")
+		.replace(/^#{2,3} [\w.]{15,}$/gm, (heading) => heading.replace(/\.|[a-z](?=[A-Z])/g, "$&<wbr>"));
+	return `---\ntitle: ${title}\ndescription: ${description}\nsidebar:\n  order: ${order}\neditUrl: false\n---\n\n${body}\n`;
+};
 
 // Pages -----------------------------------------------------------------------
 

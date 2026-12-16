@@ -1,0 +1,103 @@
+---
+title: Studio eklentisi
+description: Roblox Studio'da ink hikâyeleri yazın, önizleyin ve kaydedin.
+sidebar:
+  order: 1
+---
+
+import { creatorStore } from '~/links';
+import Screenshot from '~/components/Screenshot.astro';
+
+## Kurulum
+
+### 1. Roblox Creator Store
+
+1. <a href={creatorStore}>Roblox Creator Store</a> üzerinden ink-luau sayfasını açın. Studio’da eklenti sayfasında **Yükle** seçeneğine tıklayın.
+2. Düzenleme modunda, Plugins araç çubuğundaki **ink** düğmesine tıklayın.
+
+### 2. Yerel kurulum
+
+1. [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) dosyasını indirin veya `rojo build plugin.project.json -o InkStudio.rbxm` komutuyla kaynak koddan derleyin.
+2. `InkStudio.rbxm` dosyasını Studio'nun yerel Plugins klasörüne kopyalayın ve Studio'yu yeniden başlatın.
+3. Düzenleme modunda, Plugins araç çubuğundaki **ink** düğmesine tıklayın.
+
+## Proje açma veya oluşturma
+
+Açık bir proje yoksa kedinin altındaki düğmelerden veya **Proje** menüsünden bir işlem seçin. Dişli simgesinden arayüzün ve kodun yazı boyutunu ayrı ayrı ayarlayabilirsiniz.
+
+<Screenshot name="editor-welcome" alt="ink kedisinin altındaki proje işlemleri" />
+
+- **Proje > Yeni proje** seçeneğini seçip projeyi adlandırarak boş bir `main.ink` dosyasıyla başlayın. Bir hikâye denemek için **Proje > Örneği aç** seçeneğini kullanın.
+- Bu yere kaydedilen projeleri görmek için **Proje > Proje aç** seçeneğini kullanın. Düzenleyici proje değiştirmeden önce onay ister. Explorer’da proje klasörünü seçip Plugins araç çubuğundan **ink** eklentisini de açabilirsiniz.
+- **Proje > Proje içe aktar** ile UTF-8 kodlu `.ink` dosyalarını içe aktarın. **Proje seç** ile ana dosyayı ve içerdiği tüm dosyaları birlikte seçin. Dosya adları benzersiz olmalıdır. Önizlemede ana dosyayı ve hataları kontrol edin. **İçe aktar** ile **Adsız** adlı ayrı bir kopya açılır.
+- Explorer’da `InkStories` dışında kaynak metni içeren `StringValue` nesnelerini seçin ve **Proje > Seçili kaynakları içe aktar** seçeneğine tıklayın.
+- İçe aktarırken varsa `main.ink`, yoksa ilk dosya ana dosya olur. Değiştirmek için kenar çubuğunda bir dosyaya sağ tıklayıp **Ana dosya yap** seçeneğini kullanın.
+
+## Hikâye yazma
+
+<Screenshot name="editor" alt="Roblox Studio'daki ink düzenleyicisi, solda bir hikâye ve sağda önizlemesi" />
+
+- Kenar çubuğunda proje adına sağ tıklayıp **Projeyi yeniden adlandır** veya **Projeyi kapat** seçeneğini seçin. Her iki komut da **Proje** menüsünde bulunur. Proje adının yanındaki `*` işareti, ad değişikliğinin henüz kaydedilmediğini gösterir.
+- Kenar çubuğundaki **+** ile mevcut projeye dosya ekleyin. Adı `.ink` olmadan girin. Düzenleyici uzantıyı ve ana dosyaya bir `INCLUDE` satırı ekler. Unicode dosya adları uzantıyla birlikte en fazla 100 UTF-8 baytı olabilir.
+- Kenar çubuğunda dosyaları filtreleyin. Dosyayı açmak için adına tıklayın, yeniden adlandırmak veya silmek için imleci üzerine getirin. İlgili başvurular güncellenir. Ana dosyayı silerseniz yerine başka bir dosya seçin. Son dosyayı silmek projeyi kapatır ve kayıtlı kopyayı korur.
+- Sekmeleri sürükleyerek sıralayın. Orta fare düğmesiyle veya **×** ile kapatın. Tüm sekmeleri kapatsanız da değişiklikler projede kalır. Dosyaları kenar çubuğundan yeniden açın. Alt köşelerdeki düğmeler kenar çubuğunu ve önizlemeyi açıp kapatır. Tüm sekmeler kapalıyken dosya oluşturmak için kedinin altındaki **Yeni dosya** seçeneğini kullanın.
+- Sekmelerde ve kenar çubuğunda değiştirilen dosyalar `*` ile işaretlenir. Dosya filtresinin yanındaki `*` işaretli sayıya tıklayarak kapalı olanlar dahil yalnızca değiştirilen dosyaları görebilirsiniz. Filtreyi kaldırmak için tekrar tıklayın.
+
+<Screenshot name="editor-project" alt="Proje menüsü ve kaydedilmemiş adın yanındaki yıldız" />
+
+<Screenshot name="editor-files" alt="Yeniden adlandır ve Sil düğmeleriyle bir projenin dosya listesi" />
+
+- **Ana hat** bölümünden bir knot, stitch veya işleve gidin. Bir include veya divert üzerine sağ tıklayıp **Tanıma git** seçeneğini kullanın.
+- Metni seçmek için sürükleyin veya tüm satırı seçmek için satır numarasına tıklayın. Sistem panosu için Ctrl veya Cmd ile X, C veya V kullanın. **Düzen** menüsünde geri alma, yineleme, yorum ve girinti komutları bulunur. Durum çubuğu, satır sonları dahil seçili Unicode kod noktalarını sayar.
+- Büyüteç etkin dosyada arama yapar. **Aa** ASCII harflerinde büyük ve küçük harfleri ayırt eder, **ab** tam sözcükleri arar. Ok düğmesi **Değiştir** ve **Tümü** seçeneklerini gösterir.
+- Öneriyi eklemek için üzerine tıklayın. İlgili satıra gitmek için alttaki hataya veya uyarıya tıklayın. İmlecin satırı ve sütunu alt köşede görünür.
+
+<Screenshot name="editor-search" alt="Etkin dosyada eşleşmelerin vurgulandığı bul ve değiştir görünümü" />
+
+<Screenshot name="editor-suggestion" alt="Bir divert'ten sonra knot adı için bir öneri" />
+
+**File > Customize Shortcuts** altında **ink düzenleyicisini aç**, **ink | Proje aç**, **ink | Projeyi yere kaydet**, **ink | Dosyayı yere kaydet**, **ink | Sekmeyi kapat**, **ink | Bul** ve **ink | Değiştir** için kısayol atayın. Son ikisi dosya açıkken çalışır.
+
+## Önizleme
+
+Önizleme, yazmaya kısa bir ara verdiğinizde güncellenir ve o ana kadar yapılan seçimleri korur.
+
+- Devam etmek için **Oyna** sekmesinde bir seçenek belirleyin. Her `#` etiketi ilgili satırın veya seçeneğin yanında görünür.
+- **Geri**, önceki bir seçime döner.
+- **Durum**, değişkenleri gösterir.
+
+<Screenshot name="editor-state" alt="Hikâyenin turunu, yolunu ve değişkenlerini gösteren Durum sekmesi" />
+
+Önizlemede oyunun fonksiyonları yoktur. Bir `EXTERNAL` fonksiyonu [ink'teki yedeğini](../../guides/game/#external-functions) kullanır.
+
+## Projeyi kaydetme ve kurtarma
+
+**Projeyi yere kaydet** kapalı olanlar dahil tüm kaynak dosyalarını `ServerStorage.InkStories` içine yazar. Ardından yeri Studio’da kaydedin. Diskteki dosyalar değişmez. Derleme başarısız olursa oyun varsa son başarılı derlemeyi kullanmaya devam eder.
+
+Projeyi ilk kez kaydettikten sonra dosyaya veya sekmeye sağ tıklayıp **Dosyayı yere kaydet** seçeneğini kullanın. Derleme bu dosyayı ve yere kaydedilmiş diğer dosyaları kullanır. Diğer değişiklikler yıldızla işaretli kalır. Yeniden adlandırma, silme veya ana dosya değişikliği için tüm projeyi kaydedin.
+
+**Projeyi yere kaydet** mevcut proje klasörünün adını değiştirir. Klasörü eski adıyla arayan betikleri güncelleyin.
+
+Explorer’da `Sources` altındaki bir ink `ModuleScript` nesnesine çift tıklayın. Tüm proje bu dosyada açılır. Studio betik oluşturmak için izin isteyebilir. Yalnızca klasörler görüyorsanız **Proje > Proje aç** seçeneğini kullanın.
+
+Studio kısa bir süreliğine betik sekmesini gösterebilir. Bu sekmedeki değişiklikler hikâyeyi etkilemez. Sekmeyi atlamak için projeyi **ink** içinde açıp kenar çubuğundan bir dosya seçin.
+
+Yalnızca taslak değiştiyse Studio uyarı vermeden kapanabilir. Eklenti, değiştirilen projenin tüm dosyalarını bu cihazda yedekler. Her Roblox hesabı, yer kimliği başına en fazla 8 taslak saklayabilir. Ayrı bir kopya kurtarmak için **Proje > Yerel taslaklar** seçeneğini kullanın. Kimliği olmayan yerler aynı taslak listesini paylaşır. Çökme veya yedekleme hatası son değişikliklerin kaybına neden olabilir.
+
+## Hikâyeyi oyunda kullanma
+
+Örnekteki `Ferry` yerine proje klasörünün adını yazın.
+
+`Stories.read`, bir projenin derlenmiş hikâyesini döndürür. Bu hikâye [`Server`](../games/) veya `ink.Story.new` ile kullanılır.
+
+```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Stories = require(ReplicatedStorage.InkRoblox.Stories)
+local json = Stories.read(ServerStorage.InkStories["Ferry"])
+```
+
+## Dil
+
+Eklenti, Studio'nun dilini kullanır (**File > Studio Settings**, **Language**): Almanca, İngilizce, İspanyolca, Fransızca, Endonezce, İtalyanca, Japonca, Korece, Lehçe, Brezilya Portekizcesi, Tayca, Türkçe, Vietnamca, Basitleştirilmiş Çince ve Geleneksel Çince. Diğer dillerde İngilizce gösterilir. Değişiklikten sonra Studio'yu yeniden başlatın. ink derleyicisinin iletileri İngilizcedir.

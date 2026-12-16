@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- A plugin that starts the multiplayer test when the test place opens in
 -- Studio, and prints the result. See agent/decisions/0009-roblox-layer.md.
 

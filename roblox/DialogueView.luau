@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- A dialogue box: shows a turn line by line, then its choices. Works with
 -- mouse, touch, keyboard and gamepad, on phones, tablets, computers and TVs. It
 -- does not know the server, so it also fits a story that runs on the client.
@@ -28,6 +35,8 @@ export type Options = {
 	onType: ((line: Session.Line, character: string) -> ())?,
 	-- Returns the text to show for a line or a choice.
 	translate: ((item: { text: string, tags: { string } }) -> string)?,
+	-- Returns the displayed name without changing the speaker tag.
+	translateSpeaker: ((speaker: string) -> string)?,
 }
 
 type ViewData = {
@@ -346,7 +355,10 @@ local function showLine(self: DialogueView, index: number)
 	self._choices.Visible = false
 	if line then
 		local speaker = Tags.find(line.tags, "speaker")
-		self._speaker.Text = speaker or ""
+		local translateSpeaker = self._options.translateSpeaker
+		self._speaker.Text = if speaker and translateSpeaker
+			then translateSpeaker(speaker)
+			else speaker or ""
 		self._plate.Visible = speaker ~= nil
 		self._text.Text = if self._options.translate
 			then self._options.translate(line)
@@ -387,6 +399,8 @@ end
 -- Creates the interface, hidden until the first turn.
 function DialogueView.new(options: Options): DialogueView
 	local gui = make("ScreenGui", options.parent, {
+		-- Ink provides the final text, including formatted values and choices.
+		AutoLocalize = false,
 		DisplayOrder = 10,
 		Enabled = false,
 		Name = "InkDialogue",

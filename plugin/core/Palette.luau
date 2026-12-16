@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Colors that Studio themes do not supply. Each one is read against the script
 -- editor's background and current line, so the tests check its contrast there.
 export type Palette = {

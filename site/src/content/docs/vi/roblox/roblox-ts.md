@@ -9,7 +9,13 @@ Gói npm `@yuna0x0/ink-luau` có trình biên dịch, runtime và các khai báo
 
 ## Cài đặt
 
-Gói này chưa được phát hành. Hãy chạy `pnpm pack --out ink.tgz` trong một bản sao của kho mã nguồn, rồi chạy `pnpm add /path/to/ink.tgz` trong trò chơi của bạn.
+[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+
+```sh
+npm install @yuna0x0/ink-luau
+```
+
+**Cài đặt từ mã nguồn** Chạy `pnpm pack --out ink.tgz` trong kho mã nguồn. Chép `ink.tgz` vào thư mục trò chơi rồi chạy `pnpm add ./ink.tgz` tại đó.
 
 Thêm scope của gói vào `compilerOptions` trong `tsconfig.json`:
 

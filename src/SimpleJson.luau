@@ -1,5 +1,13 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+Copyright (c) 2025 inkle Ltd.
+See LICENSE in the root of the source tree.
+]]
+
 -- Reads and writes the JSON of compiled stories and saved states. Whole and
 -- fractional numbers are different types in ink, and the order of keys matters,
 -- so a general JSON library cannot be used here.

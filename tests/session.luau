@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- The parts of the Roblox layer that do not need Roblox.
 
 local Layout = require("../roblox/core/Layout")
@@ -418,6 +425,28 @@ return function(modules: any, t: harness.Harness)
 		equal(Saves.save(a, "1", { 1 }, value("x"), true), true)
 		equal(state.values["1"].data, "x")
 		equal(state.values["1"].lock, nil)
+	end)
+
+	test("saves: a timed out release cannot overwrite a later session", function()
+		local state, server = world()
+		local a, b = server("a"), server("b")
+		Saves.load(a, "1", { 1 })
+		local store: any = a.store
+		local update = store.UpdateAsync
+		local first = true
+		store.UpdateAsync = function(self, key, change)
+			update(self, key, change)
+			if first then
+				first = false
+				assert(Saves.load(b, key, { 1 }))
+				assert(Saves.save(b, key, { 1 }, value("new"), true))
+				error("timed out", 0)
+			end
+		end
+		local saved = Saves.save(a, "1", { 1 }, value("old"), true)
+		equal(state.values["1"].data, "new")
+		equal(state.values["1"].lock, nil)
+		equal(saved, false)
 	end)
 
 	test("saves: an error while preparing the data frees the key", function()

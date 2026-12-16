@@ -1,5 +1,12 @@
 --!strict
 
+--[[
+ink-luau | https://github.com/yuna0x0/ink-luau
+SPDX-License-Identifier: MIT
+Copyright (c) 2026 yuna0x0
+See LICENSE in the root of the source tree.
+]]
+
 -- Plays a story for one player, one turn at a time. A turn is all lines up to
 -- the next choices or the end of the content. The work is spread over several
 -- calls of `step`, so a long or endless turn does not hold up the game.
