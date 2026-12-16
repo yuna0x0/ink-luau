@@ -89,7 +89,8 @@ Build the plugin with `rojo build plugin.project.json -o InkStudio.rbxm`. Copy `
 - Try the example, click **New** to start a story or **Import** to select UTF-8 `.ink` files. Select the main file and all its includes together. Filenames must be unique across folders. The plugin starts with `main.ink` if present, otherwise the first file. Select a tab and click **Set main** to change it.
 - The preview updates after a pause in typing. Click a suggestion to insert it or a diagnostic at the bottom to jump to its line. Use **Play** to choose a path, **Back** to revisit a choice and **State** to inspect variables. Preview supports ink fallbacks for external functions. It has no game bindings.
 - Click **Save to place** after a successful compile, then save the place in Studio. Edits stay in memory until you save. The original files on disk stay unchanged.
-- To reopen a story, select its folder under `ServerStorage.InkStories` in Explorer and click **Open**. You can also select source `StringValue` instances outside that folder and open them as a new project.
+- Saved ink files are in the Explorer under `ServerStorage.InkStories`. Double-click a file to open it in the ink editor. While the editor is open, selecting a file also shows it. The files appear as module scripts, so Studio can ask you to allow the plugin to add scripts. They contain no code. To open the editor with a key, assign one to **Open ink editor** under **File > Customize Shortcuts**.
+- If you have unsaved changes, selecting another project does not replace them, and a double-click asks first. You can also select source `StringValue` instances outside `InkStories` and open them as a new project.
 
 Each project stores the ink files under `Sources` and the JSON in `Compiled`. Large values continue in numbered children. For a project named `main`, load the story from a server script with the ink module installed in `ReplicatedStorage`.
 

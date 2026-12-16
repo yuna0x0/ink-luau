@@ -27,12 +27,14 @@ After 280 ms without a change the compiler checks the whole project. It supplies
 ## Project format
 
 - Import reads only the selected files. Open accepts a saved project or selected source `StringValue` instances. Include paths resolve by filename within that selection. Reject duplicates and invalid UTF-8. Normalize newlines and remove a leading UTF-8 BOM.
-- Save writes a folder under `ServerStorage.InkStories` with `InkProject = true` and `InkMain` set to the entry filename. `Sources` contains one `StringValue` per file. `Compiled` is a `StringValue` containing ink JSON. For any value beyond 180,000 bytes, continue in child values named `2`, `3` and so on, splitting only between UTF-8 characters.
+- Save writes a folder under `ServerStorage.InkStories` with `InkProject = true` and `InkMain` set to the entry filename. `Sources` contains one `ModuleScript` per file. It holds no code, only a comment, and the text is in its child `StringValue` `Text`. If Studio does not let the plugin add scripts, the file is a `Folder` instead, until a later save can replace it. Projects from before 2026-12-16 have a `StringValue` per file. They open as before, and saving converts them. `Compiled` is a `StringValue` containing ink JSON. For any value beyond 180,000 bytes, continue in child values named `2`, `3` and so on, splitting only between UTF-8 characters.
 - Save requires a successful compile. Compare the stored entry, files and JSON with the opened revision before updating. Preserve the folder, existing values and other project children. Group the writes into one Studio undo step. Reopen after undo or an outside change.
+- While the editor is open, it shows the ink file that is selected in the Explorer. It loads another project only without unsaved changes. The toolbar button and the plugin action open the editor at the selected file. A double-click opens the file as a script: the plugin closes that document and shows the file in the editor, and asks before it discards changes.
+- An ink file can have the logo or react to a double-click, see [Roblox limits](../knowledge/roblox-limits.md#explorer). The owner chose the double-click on 2026-12-16. The project folder has the logo.
 - Drafts live in the widget until the plugin unloads. Save the project and then the place to keep them. The plugin does not write to disk or update the source instances it imported.
 
 ## Preview
 
 Run the compiled story locally. Bind no game functions. Allow ink fallbacks. Use `ContinueAsync(3)` in a loop with a five millisecond budget per heartbeat. Stop after 500 transcript entries or 300 advances without a choice. These bounds apply to playback. Compilation is synchronous.
 
-Back, Restart and live edits recompile from the beginning. Replay previous choices as long as their index and text still match. Random outcomes can change. State shows the current turn, flow, path, choice count and globals. Player saves and networked playback belong to stage 5.
+Back, Restart and live edits recompile from the beginning. Replay previous choices as long as their index and text still match. Random outcomes can change. State shows the current turn, flow, path, choice count and globals. Player saves and networked playback are in the Roblox layer.

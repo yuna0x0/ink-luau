@@ -26,6 +26,17 @@ local dispose = mount(widget, require(script.Parent.ink))
 button.Click:Connect(function()
 	widget.Enabled = not widget.Enabled
 end)
+-- Studio lets the user assign a shortcut to this.
+local action = plugin:CreatePluginAction(
+	"InkOpen",
+	"Open ink editor",
+	"Opens the ink editor at the story that is selected in the Explorer",
+	icon(),
+	true
+)
+action.Triggered:Connect(function()
+	widget.Enabled = true
+end)
 local function sync()
 	button:SetActive(widget.Enabled)
 end

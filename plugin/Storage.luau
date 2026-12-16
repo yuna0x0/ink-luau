@@ -7,6 +7,8 @@ local StudioService = game:GetService("StudioService")
 local Project = require(script.Parent.core.Project)
 
 local Storage = {}
+-- The logo in the Explorer, uploaded. This variant reads on both Studio themes.
+local ICON = "rbxassetid://109737400525900"
 export type Revision = { folder: Folder, files: Project.Files, main: string, json: string }
 
 local function put(parent: Instance, name: string, text: string)
@@ -42,13 +44,56 @@ local function read(value: Instance?): string
 	return table.concat(parts)
 end
 
+-- Only a Folder or a Model can have an icon of its own (Studio 0.751).
+local function mark(folder: Folder)
+	pcall(function()
+		folder.ExplorerIconContent = Content.fromUri(ICON)
+	end)
+end
+
+-- Studio tells a plugin about a double-click only for scripts. So an ink file is
+-- a ModuleScript that holds no code, and its text is in the child `Text`.
+local STUB = "-- An ink file. Its text is in the child `Text`.\n"
+	.. "-- With the ink plugin, a double-click opens the ink editor.\n"
+	.. "return nil\n"
+
+local function putFile(parent: Instance, name: string, text: string)
+	local previous = parent:FindFirstChild(name)
+	if previous and previous:IsA("ModuleScript") then
+		put(previous, "Text", text)
+		return
+	end
+	local file: Instance = Instance.new("ModuleScript")
+	file.Name = name
+	local allowed = pcall(function()
+		(file :: any).Source = STUB
+		file.Parent = parent
+	end)
+	if not allowed then
+		-- The user can forbid a plugin to add scripts. The text is kept in a folder
+		-- then, which opens from the toolbar.
+		file = if previous and previous:IsA("Folder") then previous else Instance.new("Folder")
+		file.Name = name
+		file.Parent = parent
+	end
+	put(file, "Text", text)
+	-- Projects saved before had a StringValue here.
+	if previous and previous ~= file then
+		previous.Parent = nil
+	end
+end
+
+local function readFile(file: Instance): string
+	return read(if file:IsA("StringValue") then file else file:FindFirstChild("Text"))
+end
+
 local function snapshot(folder: Folder): Revision
 	local sources = folder:FindFirstChild("Sources")
 	assert(sources and sources:IsA("Folder"), "Missing ink sources")
 	local files: Project.Files = {}
 	for _, source in sources:GetChildren() do
 		assert(not files[source.Name], "Duplicate source file")
-		files[source.Name] = read(source)
+		files[source.Name] = readFile(source)
 	end
 	local main = folder:GetAttribute("InkMain")
 	assert(type(main) == "string" and files[main], "Missing main file")
@@ -60,7 +105,45 @@ local function snapshot(folder: Folder): Revision
 	}
 end
 
-function Storage.open(): (Project.Files, string, Revision?)
+-- The saved project that contains the selected object, and the ink file if the
+-- selection is one.
+function Storage.selected(): (Folder?, string?)
+	local selected: Instance? = Selection:Get()[1]
+	local root = ServerStorage:FindFirstChild("InkStories")
+	local file: string? = nil
+	while selected and selected.Parent ~= root do
+		local parent: Instance? = selected.Parent
+		if
+			parent
+			and parent.Name == "Sources"
+			and parent.Parent
+			and parent.Parent.Parent == root
+		then
+			file = selected.Name
+		end
+		selected = parent
+	end
+	if root and selected and selected:IsA("Folder") and selected:GetAttribute("InkProject") then
+		return selected, file
+	end
+	return nil, nil
+end
+
+-- Whether the object is a saved ink file that Studio opens as a script.
+function Storage.isFile(object: Instance): boolean
+	local sources = object.Parent
+	local project = sources and sources.Parent
+	return object:IsA("ModuleScript")
+		and sources ~= nil
+		and sources.Name == "Sources"
+		and project ~= nil
+		and project:GetAttribute("InkProject") ~= nil
+		and project.Parent ~= nil
+		and project.Parent == ServerStorage:FindFirstChild("InkStories")
+end
+
+-- Also returns the file to show.
+function Storage.open(): (Project.Files, string, Revision?, string?)
 	local selection = Selection:Get()
 	local selected: Instance? = selection[1]
 	if
@@ -80,20 +163,14 @@ function Storage.open(): (Project.Files, string, Revision?)
 			table.insert(list, { name = name, text = value.Value })
 		end
 		local files, main = Project.fromFiles(list)
-		return files, main, nil
+		return files, main, nil, nil
 	end
-	while selected and not selected:GetAttribute("InkProject") do
-		selected = selected.Parent
-	end
-	if
-		not selected
-		or not selected:IsA("Folder")
-		or selected.Parent ~= ServerStorage:FindFirstChild("InkStories")
-	then
+	local folder, file = Storage.selected()
+	if not folder then
 		error("Select an ink project or a source StringValue in Explorer.", 0)
 	end
-	local project = snapshot(selected)
-	return table.clone(project.files), project.main, project
+	local project = snapshot(folder)
+	return table.clone(project.files), project.main, project, file
 end
 
 function Storage.import(): (Project.Files?, string?)
@@ -160,19 +237,21 @@ function Storage.save(
 		error("Studio is busy. Try saving again.", 0)
 	end
 	local ok, problem = pcall(function()
-		local sources = folder:FindFirstChild("Sources") or Instance.new("Folder")
-		sources.Name = "Sources"
-		for filename, text in files do
-			put(sources, filename, text)
-		end
-		sources.Parent = folder
-		put(folder, "Compiled", json)
-		folder:SetAttribute("InkMain", main)
-		folder.Parent = root
+		-- In the place first: Studio checks there whether the plugin may add scripts.
 		if not root.Parent then
 			root.Name = "InkStories"
 			root.Parent = ServerStorage
 		end
+		folder.Parent = root
+		local sources = folder:FindFirstChild("Sources") or Instance.new("Folder")
+		sources.Name = "Sources"
+		sources.Parent = folder
+		for filename, text in files do
+			putFile(sources, filename, text)
+		end
+		put(folder, "Compiled", json)
+		folder:SetAttribute("InkMain", main)
+		mark(folder)
 	end)
 	ChangeHistory:FinishRecording(
 		recording,

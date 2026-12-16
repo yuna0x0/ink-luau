@@ -1,6 +1,8 @@
 --!strict
 
 local RunService = game:GetService("RunService")
+local ScriptEditorService = game:GetService("ScriptEditorService")
+local Selection = game:GetService("Selection")
 local Editor = require(script.Parent.core.Editor)
 local Project = require(script.Parent.core.Project)
 local Preview = require(script.Parent.core.Preview)
@@ -176,7 +178,12 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		entry.Text = if name == main then "Main" else "Set main"
 		UI.paint(entry, "TextColor3", if name == main then "success" else "text")
 	end
-	local function load(sources: Project.Files, filename: string, folder: Storage.Revision?)
+	local function load(
+		sources: Project.Files,
+		filename: string,
+		folder: Storage.Revision?,
+		file: string?
+	)
 		files, main, project = sources, filename, folder
 		docs = {}
 		for name, text in files do
@@ -184,7 +191,7 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		end
 		code.symbols(Editor.symbols(docs))
 		result = nil
-		switch(main)
+		switch(if file and files[file] then file else main)
 		setDirty(false)
 		compile({})
 	end
@@ -248,16 +255,17 @@ return function(widget: DockWidgetPluginGui, ink: any)
 			end)
 		end
 	end)
-	open.Activated:Connect(function()
-		local ok, source, name, folder = pcall(Storage.open)
+	local function openSelected()
+		local ok, source, name, folder, file = pcall(Storage.open)
 		if not ok then
 			notify(tostring(source), "warning")
 		else
 			replace(function()
-				load(source, name, folder)
+				load(source, name, folder, file)
 			end)
 		end
-	end)
+	end
+	open.Activated:Connect(openSelected)
 	entry.Activated:Connect(function()
 		if active == main then
 			return
@@ -304,6 +312,49 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		end
 	end)
 	load({ ["main.ink"] = Project.example }, "main.ink", nil)
+
+	-- Shows the ink file that is selected in the Explorer. A click never replaces
+	-- unsaved changes.
+	local function follow()
+		if not widget.Enabled then
+			return
+		end
+		local folder, file = Storage.selected()
+		if not folder then
+			return
+		elseif project and project.folder == folder then
+			if file and files[file] and file ~= active then
+				switch(file)
+			end
+		elseif dirty then
+			notify(`Save or discard your changes to open {folder.Name}.`, "warning")
+		else
+			local ok, source, name, stored, shown = pcall(Storage.open)
+			if ok then
+				load(source, name, stored, shown)
+			else
+				notify(tostring(source), "warning")
+			end
+		end
+	end
+	local selection = Selection.SelectionChanged:Connect(follow)
+
+	-- A double-click on an ink file opens it as a script. Show it here instead.
+	local opened = ScriptEditorService.TextDocumentDidOpen:Connect(function(document)
+		local found, file = pcall(document.GetScript, document)
+		if not found or not file or not Storage.isFile(file) then
+			return
+		end
+		task.spawn(pcall, document.CloseAsync, document)
+		Selection:Set({ file })
+		widget.Enabled = true
+		if project and project.folder == Storage.selected() then
+			follow()
+		else
+			openSelected()
+		end
+	end)
+	local enabled = widget:GetPropertyChangedSignal("Enabled"):Connect(follow)
 	local heartbeat = RunService.Heartbeat:Connect(function()
 		if widget.Enabled then
 			play.tick()
@@ -318,6 +369,9 @@ return function(widget: DockWidgetPluginGui, ink: any)
 		alive = false
 		theme:Disconnect()
 		heartbeat:Disconnect()
+		selection:Disconnect()
+		opened:Disconnect()
+		enabled:Disconnect()
 		root:Destroy()
 	end
 end
