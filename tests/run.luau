@@ -8,6 +8,7 @@ local passed, failures = spec({
 	ink = require("../src"),
 	Numbers = require("../src/Numbers"),
 	SeededRandom = require("../src/SeededRandom"),
+	SimpleJson = require("../src/SimpleJson"),
 	Text = require("../src/Text"),
 })
 

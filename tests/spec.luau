@@ -9,8 +9,9 @@ local compiler = require("./compiler")
 local conformance = require("./conformance")
 local harness = require("./harness")
 local numbers = require("./numbers")
+local session = require("./session")
 
-export type Modules = { ink: any, Numbers: any, SeededRandom: any, Text: any }
+export type Modules = { ink: any, Numbers: any, SeededRandom: any, SimpleJson: any, Text: any }
 
 return function(modules: Modules): (number, { string })
 	local t = harness.new()
@@ -19,5 +20,6 @@ return function(modules: Modules): (number, { string })
 	authoring(modules.ink, t)
 	compiler(modules.ink, t)
 	conformance(modules.ink, t)
+	session(modules, t)
 	return t.finish()
 end

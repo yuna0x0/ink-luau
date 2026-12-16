@@ -13,6 +13,7 @@ return function(): (number, { string })
 		ink = require(library),
 		Numbers = require(library.Numbers),
 		SeededRandom = require(library.SeededRandom),
+		SimpleJson = require(library.SimpleJson),
 		Text = require(library.Text),
 	})
 end

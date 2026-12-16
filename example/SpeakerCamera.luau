@@ -1,0 +1,213 @@
+--!strict
+
+-- A close view of the character who speaks: a longer lens, black bars, a soft
+-- background and a slow approach. Players do not stand in the picture.
+-- Afterwards the camera returns to the player.
+
+local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local MOVE = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+local APPROACH = TweenInfo.new(14, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+local LENS = 40
+local BAR = 0.09
+
+local SpeakerCamera = {}
+
+local current: Model? = nil
+-- Where the camera was, relative to the player
+local home: CFrame? = nil
+local homeLens = 70
+-- Counts the moves, so that an older one does not go on after a newer one.
+local move = 0
+
+local bars: { Frame } = {}
+local blur = Instance.new("DepthOfFieldEffect")
+blur.Enabled = false
+blur.FarIntensity = 0
+blur.InFocusRadius = 6
+blur.NearIntensity = 0
+blur.Parent = Lighting
+
+local function createBars()
+	local gui = Instance.new("ScreenGui")
+	gui.DisplayOrder = 5
+	gui.Name = "CinemaBars"
+	gui.ResetOnSpawn = false
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	for side = 0, 1 do
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0, side)
+		bar.BackgroundColor3 = Color3.new(0, 0, 0)
+		bar.BorderSizePixel = 0
+		bar.Position = UDim2.fromScale(0, side)
+		bar.Size = UDim2.fromScale(1, 0)
+		bar.Parent = gui
+		table.insert(bars, bar)
+	end
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+createBars()
+
+local function playerRoot(): BasePart?
+	local character = Players.LocalPlayer.Character
+	return if character then character.PrimaryPart else nil
+end
+
+-- Waits until the change is complete.
+local function animate(object: Instance, info: TweenInfo, goal: { [string]: any })
+	if GuiService.ReducedMotionEnabled then
+		for name, value in goal do
+			(object :: any)[name] = value
+		end
+		return
+	end
+	local tween = TweenService:Create(object, info, goal)
+	tween:Play()
+	tween.Completed:Wait()
+end
+
+-- Only this client hides the players. The scripts of the default camera set the
+-- same property, so it is set in each frame.
+local hiding: RBXScriptConnection? = nil
+local paused: { [any]: boolean } = {}
+
+local function hidePlayers()
+	hiding = hiding
+		or RunService.PreRender:Connect(function()
+			for _, player in Players:GetPlayers() do
+				local descendants = if player.Character
+					then player.Character:GetDescendants()
+					else {}
+				for _, object: any in descendants do
+					if object:IsA("BasePart") or object:IsA("Decal") then
+						object.LocalTransparencyModifier = 1
+					elseif
+						(object:IsA("ParticleEmitter") or object:IsA("Light")) and object.Enabled
+					then
+						paused[object] = true
+						object.Enabled = false
+					end
+				end
+			end
+		end)
+end
+
+local function showPlayers()
+	if hiding then
+		hiding:Disconnect()
+		hiding = nil
+	end
+	for _, player in Players:GetPlayers() do
+		local descendants = if player.Character then player.Character:GetDescendants() else {}
+		for _, object: any in descendants do
+			if object:IsA("BasePart") or object:IsA("Decal") then
+				object.LocalTransparencyModifier = 0
+			end
+		end
+	end
+	for object in paused do
+		object.Enabled = true
+	end
+	table.clear(paused)
+end
+
+local function setEffects(on: boolean)
+	blur.Enabled = true
+	task.spawn(animate, blur, MOVE, { FarIntensity = if on then 0.55 else 0 })
+	for _, bar in bars do
+		task.spawn(animate, bar, MOVE, { Size = UDim2.fromScale(1, if on then BAR else 0) })
+	end
+end
+
+-- Moves the camera to a picture of the speaker that fits the screen.
+local function frame(character: Model)
+	local root = character.PrimaryPart
+	if not root then
+		return
+	end
+	move += 1
+	local this = move
+	local camera = Workspace.CurrentCamera
+
+	-- From the front and a little to the side, with the face above the box. A tall
+	-- screen shows less to the sides, so stay further away.
+	local size = camera.ViewportSize
+	local distance = if size.X < size.Y then 14 else 10
+	local head = character:FindFirstChild("Head")
+	local face = if head and head:IsA("BasePart") then head.Position else root.Position
+	local direction = (root.CFrame * CFrame.Angles(0, math.rad(-32), 0)).LookVector
+	local from = face + direction * distance + Vector3.yAxis * 0.3
+	local target = face - Vector3.yAxis * distance * 0.14
+	if size.X > size.Y then
+		-- The speaker stands at the left, and the choices are at the right.
+		local side = direction:Cross(Vector3.yAxis) * -distance * 0.095 * size.X / size.Y
+		from += side
+		target += side
+	end
+	blur.FocusDistance = distance
+	task.spawn(function()
+		animate(camera, MOVE, { CFrame = CFrame.lookAt(from, target), FieldOfView = LENS })
+		if move == this and not GuiService.ReducedMotionEnabled then
+			animate(camera, APPROACH, { CFrame = CFrame.lookAt(from:Lerp(target, 0.14), target) })
+		end
+	end)
+end
+
+local resized: RBXScriptConnection? = nil
+
+function SpeakerCamera.focus(character: Model)
+	if not character.PrimaryPart or current == character then
+		return
+	end
+	local camera = Workspace.CurrentCamera
+	local player = playerRoot()
+	if not current and player and camera.CameraType == Enum.CameraType.Custom then
+		home = player.CFrame:ToObjectSpace(camera.CFrame)
+		homeLens = camera.FieldOfView
+	end
+	current = character
+	camera.CameraType = Enum.CameraType.Scriptable
+	setEffects(true)
+	hidePlayers()
+	frame(character)
+	-- A phone can be turned, and a window can change its size.
+	resized = resized
+		or camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			if current then
+				frame(current)
+			end
+		end)
+end
+
+function SpeakerCamera.release()
+	if not current then
+		return
+	end
+	current = nil
+	move += 1
+	local this = move
+	if resized then
+		resized:Disconnect()
+		resized = nil
+	end
+	setEffects(false)
+	local camera = Workspace.CurrentCamera
+	local player = playerRoot()
+	if player and home then
+		animate(camera, MOVE, { CFrame = player.CFrame * home, FieldOfView = homeLens })
+	end
+	-- Another conversation can have started in the meantime.
+	if move == this then
+		camera.FieldOfView = homeLens
+		camera.CameraType = Enum.CameraType.Custom
+		showPlayers()
+		blur.Enabled = false
+	end
+end
+
+return SpeakerCamera

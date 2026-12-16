@@ -7,7 +7,7 @@
 
 A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative scripting language, to Luau. It runs in Roblox and in standalone Luau runtimes such as Lune and the Luau CLI.
 
-Compile ink source directly in Luau, load story JSON from inklecate or Inky, or write and play stories in the Studio plugin.
+Compile ink source directly in Luau, load story JSON from inklecate or Inky, write and play stories in the Studio plugin, or run them in a multiplayer Roblox game with saves and a dialogue UI.
 
 Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/ink/commit/4011b8c0a01828c61dd2331613c1038a3a5f294b)). Story format 21 (18 and later can be loaded), save format 10.
 
@@ -103,6 +103,85 @@ for i = 2, #compiled:GetChildren() + 1 do
 end
 local story = ink.Story.new(table.concat(parts))
 ```
+
+## Roblox games
+
+`InkRoblox` runs a story for every player on the server and shows it on their client. Build it with `rojo build roblox.project.json -o InkRoblox.rbxm` and put the model in `ReplicatedStorage`. It contains the ink module.
+
+On the server:
+
+```luau
+local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
+local Server = require(InkRoblox.Server)
+local Stories = require(InkRoblox.Stories)
+
+local server = Server.new({
+	-- A project saved by the Studio plugin, or any compiled story as JSON
+	story = Stories.read(game:GetService("ServerStorage").InkStories.ferry),
+	-- Optional: keeps the story of each player
+	store = game:GetService("DataStoreService"):GetDataStore("Stories"),
+	setup = function(player, story)
+		story:BindExternalFunction("coins", function()
+			return player.leaderstats.Coins.Value
+		end, true)
+	end,
+})
+
+-- Starts at the knot `captain`
+workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
+	if not server:IsTalking(player) then
+		server:Start(player, "captain")
+	end
+end)
+```
+
+On the client:
+
+```luau
+local InkRoblox = game:GetService("ReplicatedStorage"):WaitForChild("InkRoblox")
+local Client = require(InkRoblox.Client)
+local DialogueView = require(InkRoblox.DialogueView)
+
+local client
+local view = DialogueView.new({
+	parent = game:GetService("Players").LocalPlayer.PlayerGui,
+	onChoose = function(index)
+		client:Choose(index)
+	end,
+})
+client = Client.new({
+	onTurn = function(turn)
+		view:Show(turn)
+	end,
+	onStop = function()
+		view:Hide()
+	end,
+})
+```
+
+- Bind a function with `true` as the last argument only if it changes nothing in the game. ink can call such a function before its line is shown.
+- The tag `# speaker: Captain` shows a name above the text. `onLine` of the view receives each line with its tags, for animations, sounds or the camera.
+- `DialogueView` works with mouse, touch, keyboard and gamepad. It is a sample: copy and change it, or show the turns in a UI of your own.
+- Text that a player typed has to pass Roblox's text filter before the story shows it to others.
+
+To translate a story, mark lines and choices with a key, and pass variables with `arg`:
+
+```
+You have {coins} coins. # loc: purse # arg coins: {coins}
+```
+
+`lune run tools/lune/strings story.ink.json strings.csv` writes a table that Roblox can import as a `LocalizationTable`. Run it again after a change to the story: it keeps the translations. On the client, pass `translate` to the view:
+
+```luau
+local Localisation = require(InkRoblox.Localisation)
+local translator = Localisation.getTranslator()
+-- In the options of DialogueView.new
+translate = function(item)
+	return Localisation.translate(translator, item)
+end,
+```
+
+The example place has two characters, a shop, an item in the backpack and a camera that follows the speaker. Build it with `rojo build example.project.json -o example.rbxl`, open it in Studio and press Play.
 
 ## roblox-ts
 

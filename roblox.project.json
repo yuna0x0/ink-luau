@@ -1,0 +1,7 @@
+{
+	"name": "InkRoblox",
+	"tree": {
+		"$path": "roblox",
+		"ink": { "$path": "src" }
+	}
+}

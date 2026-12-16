@@ -12,6 +12,10 @@
 				"$className": "Folder",
 				"core": { "$path": "plugin/core" }
 			},
+			"roblox": {
+				"$className": "Folder",
+				"core": { "$path": "roblox/core" }
+			},
 			"runTests": {
 				"$path": "tests/roblox.server.luau"
 			},
@@ -25,6 +29,7 @@
 				"harness": { "$path": "tests/harness.luau" },
 				"numbers": { "$path": "tests/numbers.luau" },
 				"roblox": { "$path": "tests/roblox.luau" },
+				"session": { "$path": "tests/session.luau" },
 				"spec": { "$path": "tests/spec.luau" },
 				"trace": { "$path": "tests/trace.luau" }
 			}

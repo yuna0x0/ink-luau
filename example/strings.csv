@@ -1,0 +1,18 @@
+Key,Source,Context,Example,fr
+captain.again,Back again!,,,Te revoilà !
+captain.hello,Ahoy! The ferry leaves soon.,,,Ohé ! Le ferry part bientôt.
+captain.ask_where,Where does the ferry go?,,,Où va le ferry ?
+captain.ask_board,Here is my ticket.,,,Voici mon billet.
+captain.ask_free,May I come aboard?,,,Puis-je monter à bord ?
+captain.ask_bye,Goodbye.,,,Au revoir.
+captain.where,"Across the bay, to the old lighthouse.",,,"De l'autre côté de la baie, au vieux phare."
+captain.aboard,Welcome aboard! This is trip number {trips}.,,,Bienvenue à bord ! Voici le voyage numéro {trips}.
+captain.no_ticket,Only with a ticket. The clerk sells them.,,,Seulement avec un billet. L'employée les vend.
+captain.bye,Fair winds!,,,Bon vent !
+clerk.ask_buy,Buy a ticket.,,,Acheter un billet.
+clerk.ask_no,Not now.,,,Pas maintenant.
+clerk.has_ticket,You have a ticket. The captain is waiting.,,,Tu as un billet. Le capitaine attend.
+clerk.offer,A ticket is 3 coins. You have {purse}.,,,Un billet coûte 3 pièces. Tu en as {purse}.
+clerk.sold,Here you are. Show it to the captain.,,,Voilà. Montre-le au capitaine.
+clerk.poor,"That is not enough, sorry.",,,"Ce n'est pas assez."
+clerk.no,The ferry will not wait forever.,,,Le ferry n'attendra pas éternellement.

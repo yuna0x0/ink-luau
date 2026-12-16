@@ -37,4 +37,4 @@ After 280 ms without a change the compiler checks the whole project. It supplies
 
 Run the compiled story locally. Bind no game functions. Allow ink fallbacks. Use `ContinueAsync(3)` in a loop with a five millisecond budget per heartbeat. Stop after 500 transcript entries or 300 advances without a choice. These bounds apply to playback. Compilation is synchronous.
 
-Back, Restart and live edits recompile from the beginning. Replay previous choices as long as their index and text still match. Random outcomes can change. State shows the current turn, flow, path, choice count and globals. Player saves and networked playback are in the Roblox layer.
+Back, Restart and live edits recompile from the beginning. Replay previous choices as long as their index and text still match. Random outcomes can change. State shows the current turn, flow, path, choice count and globals. Player saves and networked playback are in the Roblox layer, see [0009](0009-roblox-layer.md).

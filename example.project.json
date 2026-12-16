@@ -1,0 +1,30 @@
+{
+	"name": "ink example",
+	"syncRules": [{ "pattern": "*.ink", "use": "text", "suffix": ".ink" }],
+	"tree": {
+		"$className": "DataModel",
+		"LocalizationService": {
+			"Story": { "$path": "example/strings.csv" }
+		},
+		"ReplicatedStorage": {
+			"InkRoblox": {
+				"$path": "roblox",
+				"ink": { "$path": "src" }
+			}
+		},
+		"ServerScriptService": {
+			"Items": { "$path": "example/Items.luau" },
+			"Pier": { "$path": "example/Pier.luau" },
+			"Server": { "$path": "example/Server.server.luau" }
+		},
+		"ServerStorage": {
+			"ferry": { "$path": "example/ferry.ink" }
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Client": { "$path": "example/Client.client.luau" },
+				"SpeakerCamera": { "$path": "example/SpeakerCamera.luau" }
+			}
+		}
+	}
+}

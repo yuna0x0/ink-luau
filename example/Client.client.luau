@@ -1,0 +1,77 @@
+--!strict
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local Workspace = game:GetService("Workspace")
+
+local InkRoblox = ReplicatedStorage:WaitForChild("InkRoblox")
+local Client = require(InkRoblox.Client)
+local DialogueView = require(InkRoblox.DialogueView)
+local Localisation = require(InkRoblox.Localisation)
+local Tags = require(InkRoblox.core.Tags)
+-- Roblox copies the scripts of a player one by one.
+local SpeakerCamera = require(script.Parent:WaitForChild("SpeakerCamera"))
+
+-- The story names an animation, and the game decides what that is.
+local ANIMATIONS = {
+	cheer = "rbxassetid://507770677",
+	point = "rbxassetid://507770453",
+	wave = "rbxassetid://507770239",
+}
+
+local function perform(line: Client.Line)
+	local character = Workspace:FindFirstChild(Tags.find(line.tags, "speaker") or "")
+	if not character or not character:IsA("Model") then
+		return
+	end
+	SpeakerCamera.focus(character)
+	local id = ANIMATIONS[Tags.find(line.tags, "anim") or ""]
+	local animator = character:FindFirstChildWhichIsA("Animator", true)
+	if id and animator then
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local track = animator:LoadAnimation(animation)
+		track.Looped = false
+		track:Play()
+	end
+end
+
+local function setTalking(talking: boolean)
+	ProximityPromptService.Enabled = not talking
+	GuiService.TouchControlsEnabled = not talking
+	-- The backpack of Roblox is where the dialogue box is.
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, not talking)
+end
+
+local function finish()
+	setTalking(false)
+	SpeakerCamera.release()
+end
+
+local translator = Localisation.getTranslator()
+
+local client: Client.Client
+local view = DialogueView.new({
+	parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	onChoose = function(index)
+		client:Choose(index)
+	end,
+	onClose = finish,
+	onLine = perform,
+	translate = function(item)
+		return Localisation.translate(translator, item)
+	end,
+})
+client = Client.new({
+	onTurn = function(turn)
+		setTalking(true)
+		view:Show(turn)
+	end,
+	onStop = function()
+		view:Hide()
+		finish()
+	end,
+})

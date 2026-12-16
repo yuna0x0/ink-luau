@@ -11,3 +11,20 @@ From the Roblox Creator documentation and local Studio tests on 2026-12-16.
 - Script Sync is documented for Luau scripts. Rojo's `syncRules` can map a pattern such as `*.ink` to a text instance.
 
 The plugin stores source in data instances. It does not need a Luau wrapper or a script analysis callback. See [0008](../decisions/0008-studio-plugin.md).
+
+## Explorer
+
+Tested with a local plugin in Studio 0.751:
+
+- `Folder` and `Model` have `ExplorerIconContent`, which draws an uploaded image. `StringValue` and `ModuleScript` have no such property.
+- A double-click on a `Folder` or a `StringValue` gives a plugin only the `Selection.SelectionChanged` of the first click.
+- A double-click on a `ModuleScript` fires `ScriptEditorService.TextDocumentDidOpen`, and a plugin can close that document again. So an item can have the logo or react to a double-click, but not both.
+- `ChangeHistoryService:GetCanRedo()` is false in the command bar after an undo from the command bar, also for an ordinary part.
+
+## Games and tests
+
+- `LocalizationService:GetTranslatorForPlayerAsync` fails in a place that is not published. The deprecated `GetTranslatorForPlayer` works there.
+- `StudioTestService:ExecuteMultiplayerTestAsync` starts a server and clients from a plugin. `EndTest` on the server returns a value to it.
+- `StudioDeviceSimulatorService` changes the simulated device from the command bar, also during a test. Studio keeps the device after a restart.
+- A `ScrollingFrame` with `ScrollBarThickness` 0 still draws a thin line if its content is as high as the frame. `ScrollBarImageTransparency` hides it.
+- Scripts in `StarterPlayerScripts` can start before the modules next to them are copied. Use `WaitForChild`.

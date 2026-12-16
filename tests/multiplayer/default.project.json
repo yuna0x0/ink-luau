@@ -1,0 +1,26 @@
+{
+	"name": "ink multiplayer test",
+	"tree": {
+		"$className": "DataModel",
+		"LocalizationService": {
+			"Story": { "$path": "strings.csv" }
+		},
+		"ReplicatedStorage": {
+			"InkRoblox": {
+				"$path": "../../roblox",
+				"ink": { "$path": "../../src" }
+			}
+		},
+		"ServerScriptService": {
+			"Server": { "$path": "Server.server.luau" }
+		},
+		"ServerStorage": {
+			"InkMultiplayerTest": { "$className": "Folder" }
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Client": { "$path": "Client.client.luau" }
+			}
+		}
+	}
+}
