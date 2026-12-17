@@ -1,0 +1,11 @@
+{
+	"name": "InkOverwriteTest",
+	"tree": {
+		"$className": "DataModel",
+		"ServerStorage": {
+			"Kit": { "$path": "../plugin.project.json" },
+			"harness": { "$path": "harness.luau" },
+			"CheckSave": { "$path": "roblox-save.luau" }
+		}
+	}
+}

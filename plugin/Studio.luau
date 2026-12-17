@@ -23,6 +23,7 @@ local Controls = require(script.Parent.Controls)
 local Explorer = require(script.Parent.Explorer)
 local Recovery = require(script.Parent.Recovery)
 local ProjectDialog = require(script.Parent.ProjectDialog)
+local SaveDialog = require(script.Parent.SaveDialog)
 local ImportDialog = require(script.Parent.ImportDialog)
 local Projects = require(script.Parent.Projects)
 local Preferences = require(script.Parent.Preferences)
@@ -889,20 +890,13 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end,
 	})
 
-	local function saveProject(name: string?): string?
+	local function saveProject(name: string, replacement: Storage.Revision?): string?
 		code.sync()
 		if main == "" or saving then
 			return Language.text("busy")
 		end
 		if not result then
 			compile(nil)
-		end
-		if name then
-			name = Project.trimName(name)
-			local invalid = Storage.validateName(name, if project then project.folder else nil)
-			if invalid then
-				return invalid
-			end
 		end
 		saving = true
 		local version = revision
@@ -912,7 +906,8 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			main,
 			if result then result.json else nil,
 			project,
-			name
+			name,
+			replacement
 		)
 		saving = false
 		if not ok then
@@ -943,19 +938,11 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if main == "" or saving then
 			return
 		end
-		if not project and (not sourceName or Storage.validateName(sourceName)) then
-			dialog.show({
-				title = Language.text("save"),
-				body = Language.text("saveProject"),
-				confirm = Language.text("saveAction"),
-				initial = Project.nameInput(sourceName),
-				submit = saveProject,
-			})
-		else
-			local problem = saveProject(sourceName)
-			if problem then
-				notify(problem, "error")
-			end
+		local problem = if project
+			then saveProject(sourceName or project.name, nil)
+			else SaveDialog(sourceName, dialog.show, saveProject)
+		if problem then
+			notify(problem, "error")
 		end
 	end
 	save.Activated:Connect(requestSave)

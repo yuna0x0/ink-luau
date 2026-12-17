@@ -276,23 +276,90 @@ function Storage.unchanged(previous: Revision): boolean
 	return Project.matches(previous.files, current.files)
 end
 
--- The project name is the folder name, independent of the entry filename.
-function Storage.validateName(name: string, current: Folder?): string?
+-- A detached save may offer to replace one unambiguous ink project.
+-- New Project, Rename and the write itself still reject every collision.
+local function destination(name: string, current: Folder?): (string?, Folder?)
 	if #name > 100 then
-		return Language.text("nameLimit")
+		return Language.text("nameLimit"), nil
 	end
 	if not Project.validName(name) then
-		return Language.text("badProjectName")
+		return Language.text("badProjectName"), nil
 	end
-	local root = ServerStorage:FindFirstChild("InkStories")
+	local root: Instance? = nil
+	for _, child in ServerStorage:GetChildren() do
+		if child.Name == "InkStories" then
+			if root or not child:IsA("Folder") then
+				return Language.text("rootFolder"), nil
+			end
+			root = child
+		end
+	end
+	local target: Folder? = nil
 	if root then
 		for _, item in root:GetChildren() do
 			if item.Name == name and item ~= current then
-				return Language.text("projectExists", { name = name })
+				if current or target or not item:IsA("Folder") or not valid(item) then
+					return Language.text("projectExists", { name = name }), nil
+				end
+				target = item
 			end
 		end
 	end
-	return nil
+	return nil, target
+end
+
+function Storage.validateName(name: string, current: Folder?): string?
+	local problem, target = destination(name, current)
+	return if target then Language.text("projectExists", { name = name }) else problem
+end
+
+-- A matching name alone does not give the editor ownership of other Studio data.
+local function replaceable(folder: Folder): boolean
+	local sources = folder:FindFirstChild("Sources")
+	if not sources or not sources:IsA("Folder") then
+		return false
+	end
+	local compiled = folder:FindFirstChild("Compiled")
+	for _, child in folder:GetChildren() do
+		if
+			(child.Name == "Sources" and child ~= sources)
+			or (child.Name == "Compiled" and child ~= compiled)
+		then
+			return false
+		end
+	end
+	for _, source in sources:GetChildren() do
+		if source:IsA("StringValue") then
+			continue
+		end
+		if
+			not (source:IsA("Folder") or source:IsA("ModuleScript"))
+			or #source:GetChildren() ~= 1
+		then
+			return false
+		end
+		if source:IsA("ModuleScript") and source.Source ~= STUB then
+			return false
+		end
+	end
+	return true
+end
+
+function Storage.saveTarget(name: string): (string?, Revision?)
+	local problem, folder = destination(name, nil)
+	if not folder then
+		return problem, nil
+	end
+	local ok, previous = pcall(function(): Revision?
+		if replaceable(folder) then
+			return Storage.open(folder)
+		end
+		return nil
+	end)
+	if not ok or not previous then
+		return Language.text("projectExists", { name = name }), nil
+	end
+	return nil, previous
 end
 
 -- Save one source and its derived build in one Studio undo step. Preserve sibling
@@ -358,7 +425,8 @@ function Storage.save(
 	main: string,
 	json: string?,
 	previous: Revision?,
-	name: string?
+	name: string?,
+	replacement: Revision?
 ): Revision
 	assert(files[main], Language.text("missingMain"))
 	for filename in files do
@@ -367,6 +435,12 @@ function Storage.save(
 	local root = ServerStorage:FindFirstChild("InkStories") or Instance.new("Folder")
 	if not root:IsA("Folder") then
 		error(Language.text("rootFolder"), 0)
+	end
+	if replacement then
+		if previous or replacement.name ~= name or not replaceable(replacement.folder) then
+			error(Language.text("changed"), 0)
+		end
+		previous = replacement
 	end
 	if previous and not Storage.unchanged(previous) then
 		error(Language.text("changed"), 0)

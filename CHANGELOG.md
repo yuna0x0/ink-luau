@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Studio editor asks before replacing a saved project with a restored draft or import. Choose **Save as…** to keep both versions.
+
 ## 0.1.0 (2026-12-17)
 
 - Added the [documentation](https://ink-luau.yuna0x0.com) with guides in 15 languages, an API reference and a playground.

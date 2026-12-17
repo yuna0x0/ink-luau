@@ -12,7 +12,7 @@ local Language = require(script.Parent.core.Language)
 local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
 
-type Request = {
+export type Request = {
 	title: string,
 	body: string?,
 	warning: string?,
@@ -21,7 +21,8 @@ type Request = {
 	choices: { string }?,
 	initial: string?,
 	extension: string?,
-	submit: (string?) -> string?,
+	alternative: { label: string, request: Request }?,
+	submit: (string?) -> (string | Request)?,
 }
 
 -- Projects and files share the same naming, confirmation and validation UI.
@@ -36,6 +37,7 @@ return function(root: Frame)
 	local list = UI.scroll(panel, "Choices", UDim2.new(), UDim2.new())
 	list.ScrollingDirection = Enum.ScrollingDirection.Y
 	local answers = UI.row(panel, "Answers", UDim2.new(0, 18, 1, -48), UDim2.new(1, -36, 0, 32), 8)
+	local alternative = UI.fit(answers, "Alternative", "", 32, "flat")
 	UI.fill(UI.make("Frame", answers, { Name = "Space" }))
 	local cancel = UI.fit(answers, "Cancel", Language.text("cancel"), 32, "flat")
 	local accept = UI.fit(answers, "Accept", "", 32, "primary")
@@ -54,7 +56,10 @@ return function(root: Frame)
 		local y = Controls.wrap(title, 18, 14, content, 70)
 		if body.Text ~= "" then
 			-- Keep the recovery path and validation visible even for a long project name.
-			local limit = if field.Visible and hint.Visible then body.TextSize * 2 + 4 else 84
+			local limit = if alternative.Visible
+				then 116
+				elseif field.Visible and hint.Visible then body.TextSize * 2 + 4
+				else 84
 			y = Controls.wrap(body, 18, y + 6, content, limit)
 		else
 			body.Visible = false
@@ -102,6 +107,7 @@ return function(root: Frame)
 		shield.Visible = false
 		UI.clear(list)
 	end
+	local show: (Request) -> ()
 	local function submit()
 		local request = pending
 		if not request or busy or not allowed() then
@@ -111,7 +117,10 @@ return function(root: Frame)
 		enable()
 		local ok, problem = pcall(request.submit, if field.Visible then field.Text else selected)
 		busy = false
-		if not ok or problem then
+		if ok and type(problem) == "table" then
+			close()
+			show(problem)
+		elseif not ok or problem then
 			issue.Text = tostring(problem)
 			enable()
 			layout()
@@ -123,8 +132,20 @@ return function(root: Frame)
 		end
 	end
 	cancel.Activated:Connect(close)
-	accept.Activated:Connect(submit)
-	remove.Activated:Connect(submit)
+	alternative.Activated:Connect(function()
+		local nextStep = pending and pending.alternative
+		if nextStep and not busy then
+			close()
+			show(nextStep.request)
+		end
+	end)
+	for _, button in { accept, remove } do
+		button.Activated:Connect(function()
+			if button == confirm then
+				submit()
+			end
+		end)
+	end
 	field:GetPropertyChangedSignal("Text"):Connect(function()
 		if not pending then
 			return
@@ -136,22 +157,25 @@ return function(root: Frame)
 		enable()
 	end)
 	field.FocusLost:Connect(function(enter, input)
+		if not field.Visible then
+			return
+		end
 		if enter then
 			submit()
 		elseif input and input.KeyCode == Enum.KeyCode.Escape then
 			close()
 		end
 	end)
-	local function show(request: Request)
+	function show(request: Request)
 		if pending then
 			return
 		end
 		pending = request
-		width = if request.body
-				or request.choices
-				or request.danger
-				or request.warning
-			then 520
+		alternative.Visible = request.alternative ~= nil
+		alternative.Text = if request.alternative then request.alternative.label else ""
+		width = if request.alternative
+			then 592
+			elseif request.body or request.choices or request.danger or request.warning then 520
 			else 440
 		title.Text, body.Text, issue.Text = request.title, request.body or "", ""
 		hint.Text = request.warning or ""

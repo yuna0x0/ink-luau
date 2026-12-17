@@ -1,5 +1,5 @@
 std = "luau"
-exclude = ["tests/roblox.luau", "tests/roblox.server.luau", "tests/multiplayer/**"]
+exclude = ["tests/roblox.luau", "tests/roblox.server.luau", "tests/roblox-save.luau", "tests/multiplayer/**"]
 
 [lints]
 # selene's "luau" standard library reports Luau escapes such as \u{200D}.

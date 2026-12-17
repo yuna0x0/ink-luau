@@ -125,6 +125,8 @@ For your own story, choose **Project > New project** for a blank `main.ink` or [
 
 Studio can close without warning about unsaved edits in ink. To [recover a draft](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), check **Project > Local drafts** on the same device.
 
+If the name matches a saved project, choose **Save as…** to keep both. **Overwrite** removes files missing from the draft.
+
 <details>
 <summary>Load a story with the standalone ink module</summary>
 

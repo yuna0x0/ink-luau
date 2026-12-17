@@ -41,3 +41,11 @@ Align the main toolbar controls at 32 px. Leave 6 px between them. If the transl
 [Zed's position indicator](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/go_to_line/src/cursor_position.rs#L114-L138) uses [Unicode scalar counts](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/rope/src/rope.rs#L1335-L1345). Include line breaks. Exclude a trailing line touched only at column one from the line count. Keep the character count when a narrow footer needs to omit the line count.
 
 Use the native TextBox for typing, keyboard movement, selection and deletion. Use Studio's [utf8.graphemes](https://create.roblox.com/docs/reference/engine/libraries/utf8#graphemes) for contextual pointer placement and exclude partial graphemes from search and replacement. A joined emoji can count as multiple code points and move as one. Preserve source bytes without normalization.
+
+## Replacing a saved project
+
+A draft or import stays detached until the project save succeeds. A matching name can refer to a different story, especially in local places that share a draft list. Show the saved name as plain text, warn about files that will be removed and offer **Save as…**, **Cancel** and **Overwrite**. Enter in a name field can open the warning. Only the destructive button confirms it.
+
+Allow replacement only for one readable, marked project with the expected source layout. Check the same folder and revision again at write time. Keep the folder and use the existing Studio undo recording. A failed or cancelled save leaves recovery active. Ordinary project saves, file saves, creation and rename keep their existing collision rules.
+
+For the Studio checks, build `tests/overwrite.project.json`, open the isolated place in Edit mode and run `require(game.ServerStorage.CheckSave)()` from the command bar.
