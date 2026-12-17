@@ -24,7 +24,7 @@ for (const url of destinations) if (!readme.includes(url)) problems.push(`README
 for (const locale of Object.keys(languages)) {
 	const prefix = locale === "root" ? "" : locale + "/";
 	for (const [path, targets, shots] of [
-		["", [urls.plugin, urls.demo], 2],
+		["", [urls.plugin, urls.demo, urls.trailer], 2],
 		["roblox/dialogue/", [], 2],
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
@@ -34,6 +34,13 @@ for (const locale of Object.keys(languages)) {
 		const file = prefix + path + "index.html";
 		const html = text.get(file) ?? "";
 		for (const url of targets) if (!html.includes(`href="${url}"`)) problems.push(`${file} is missing ${url}`);
+		if (path === "") {
+			const id = new URL(urls.trailer).searchParams.get("v");
+			if (!id || !html.includes(`https://www.youtube-nocookie.com/embed/${id}?`) ||
+				(html.match(/<a\b[^>]*\bdata-trailer-link\b/g) ?? []).length !== 1) {
+				problems.push(`${file} should offer the trailer once`);
+			}
+		}
 		if (path === "roblox/studio-plugin/") {
 			if (!html.includes('data-shot="editor"')) problems.push(`${file} is missing the editor preview`);
 			for (const id of ["install", "open-or-create-a-project", "save-and-recover-a-project"]) {

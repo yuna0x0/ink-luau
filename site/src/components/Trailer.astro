@@ -1,0 +1,100 @@
+---
+import Close from '../../../assets/branding/lucide/x.svg';
+import urls from '../destinations.json';
+
+const { t } = Astro.locals;
+const title = t('site.trailer');
+const id = new URL(urls.trailer).searchParams.get('v');
+---
+
+<dialog id="trailer" aria-label={title} closedby="any">
+	<header>
+		<a href={urls.trailer}>YouTube ↗</a>
+		<form method="dialog">
+			<button aria-label={t('image.close')} autofocus><Close width={22} height={22} aria-hidden="true" /></button>
+		</form>
+	</header>
+	<template>
+		<iframe
+			{title}
+			src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`}
+			allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+			referrerpolicy="strict-origin-when-cross-origin"
+			allowfullscreen
+		></iframe>
+	</template>
+</dialog>
+
+<script>
+	const link = document.querySelector<HTMLAnchorElement>('[data-trailer-link]');
+	const dialog = document.querySelector<HTMLDialogElement>('#trailer');
+	if (link && dialog?.showModal) {
+		const template = dialog.querySelector('template')!;
+		link.setAttribute('aria-haspopup', 'dialog');
+		link.addEventListener('click', (event) => {
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+			event.preventDefault();
+			dialog.showModal();
+			dialog.append(template.content.cloneNode(true));
+		});
+		dialog.addEventListener('close', () => dialog.querySelector('iframe')?.remove());
+	}
+</script>
+
+<style>
+	:global(html:has(#trailer[open])) {
+		overflow: hidden;
+	}
+
+	dialog {
+		width: min(70rem, 96vw, max(200px, (100dvh - 5rem) * 16 / 9));
+		max-width: 100%;
+		max-height: 100dvh;
+		margin: auto;
+		padding: 0;
+		border: none;
+		border-radius: 0.75rem;
+		color: white;
+		background: #111;
+	}
+
+	dialog::backdrop {
+		background: rgb(0 0 0 / 75%);
+	}
+
+	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.25rem 0.375rem 0.25rem 1rem;
+	}
+
+	a {
+		color: inherit;
+		font-size: var(--sl-text-sm);
+	}
+
+	button {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		cursor: pointer;
+		color: inherit;
+		background: none;
+		border: 0;
+		border-radius: 0.5rem;
+	}
+
+	button:hover {
+		background: rgb(255 255 255 / 15%);
+	}
+
+	iframe {
+		display: block;
+		border: none;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		min-height: 200px;
+	}
+</style>

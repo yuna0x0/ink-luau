@@ -136,6 +136,15 @@ mobile-starlight-toc .display-current {
 	line-height: 1.25;
 }
 
+.hero .actions:has([data-trailer-link]) {
+	gap: 0.5rem 1.25rem;
+}
+
+[data-trailer-link]:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
 /* Cards in the colours of the logo instead of one colour each */
 .card.card {
 	--sl-card-border: var(--sl-color-gray-5);

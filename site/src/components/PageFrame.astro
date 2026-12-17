@@ -5,6 +5,7 @@
 import Default from '@astrojs/starlight/components/PageFrame.astro';
 import { Image } from 'astro:assets';
 import cat from '../assets/blob-cat.svg';
+import Trailer from './Trailer.astro';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import { creatorStore, link } from '../links';
 
@@ -45,6 +46,7 @@ const sections = [
 	<slot name="header" slot="header" />
 	<slot name="sidebar" slot="sidebar" />
 	<slot />
+	{Astro.locals.starlightRoute.entry.data.hero && <Trailer />}
 </Default>
 {
 	!hasSidebar && (

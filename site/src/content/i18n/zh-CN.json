@@ -1,5 +1,6 @@
 {
 	"site.description": "由社区制作的 ink 移植版，将 inkle 的叙事脚本语言 ink 带到 Luau，适用于 Roblox 和独立的 Luau 运行时。",
+	"site.trailer": "观看预告片",
 	"site.learn": "学习",
 	"site.api": "API",
 	"site.playground": "演练场",

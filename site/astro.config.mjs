@@ -52,6 +52,7 @@ export default defineConfig({
 				"@fontsource-variable/inter/wght-italic.css",
 				"@fontsource-variable/jetbrains-mono/wght.css",
 			],
+			routeMiddleware: "./src/routeData.ts",
 			components: {
 				Header: "./src/components/Header.astro",
 				Footer: "./src/components/Footer.astro",
