@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       module:
-        description: Choose one package (ink-luau, ink-roblox or ink-debugger)
+        description: Choose one package (ink-luau, ink-roblox or ink-roblox-debugger)
         required: true
         type: choice
         options: [ink, roblox, debugger]
@@ -50,7 +50,7 @@ jobs:
           case "$MODULE" in
             ink) package=ink-luau ;;
             roblox) package=ink-roblox ;;
-            debugger) package=ink-debugger ;;
+            debugger) package=ink-roblox-debugger ;;
             *) exit 1 ;;
           esac
           manifest="modules/$MODULE/package.json"

@@ -1,5 +1,5 @@
 {
-	"name": "@yuna0x0/ink-debugger",
+	"name": "@yuna0x0/ink-roblox-debugger",
 	"version": "0.2.0",
 	"description": "Inspect ink story variables on the server during Roblox Studio playtests",
 	"main": "src/init.luau",

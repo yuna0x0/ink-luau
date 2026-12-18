@@ -80,7 +80,7 @@ def check(path, folder, manifest, kind):
         require(not any(data.get(key) for key in (
             "optionalDependencies", "devDependencies", "bundledDependencies", "bundleDependencies", "peerDependenciesMeta"
         )), "Unexpected npm dependency settings")
-        name = "@yuna0x0/" + ("ink-luau" if kind == "ink" else names[kind])
+        name = "@yuna0x0/" + npm_names[kind]
     elif manifest == "wally.toml":
         doc = tomllib.loads(files[manifest].decode())
         data = doc["package"]
@@ -216,6 +216,7 @@ def pack_npm(kind):
 
 
 names = {"ink": "ink", "roblox": "ink-roblox", "debugger": "ink-debugger", "cli": "ink-cli"}
+npm_names = {"ink": "ink-luau", "roblox": "ink-roblox", "debugger": "ink-roblox-debugger"}
 projects = {"ink": "default", "roblox": "roblox", "debugger": "debugger"}
 workspace = json.loads(Path("package.json").read_text())
 require(workspace.get("private") is True, "Keep the repository root private on npm")

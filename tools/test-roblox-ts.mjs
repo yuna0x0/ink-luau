@@ -19,7 +19,7 @@ try {
 	symlinkSync(resolve("node_modules/@rbxts"), `${project}/node_modules/@rbxts`, "junction");
 	run(compiler, []);
 	run("rojo", ["build", "default.project.json", "--output", output]);
-	writeFileSync(`${project}/src/client/reject.client.ts`, 'import { detach } from "@yuna0x0/ink-debugger";\ndetach();\n');
+	writeFileSync(`${project}/src/client/reject.client.ts`, 'import { detach } from "@yuna0x0/ink-roblox-debugger";\ndetach();\n');
 	const invalid = spawnSync(compiler, [], { cwd: project, encoding: "utf8" });
 	if (invalid.status === 0 || !(invalid.stdout + invalid.stderr).includes("Cannot import a server file")) {
 		throw Error("Expected a server import error. " + invalid.stdout + invalid.stderr);

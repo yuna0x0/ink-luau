@@ -347,7 +347,9 @@ Install only the [compiler and runtime](https://www.npmjs.com/package/@yuna0x0/i
 npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
 ```
 
-Add `node_modules/@yuna0x0` to `compilerOptions.typeRoots`. Map each package separately in Rojo. If you add `@yuna0x0/ink-debugger`, map it only under `ServerScriptService`. See the [roblox-ts guide](https://ink-luau.yuna0x0.com/roblox/roblox-ts/) and [example Rojo project](tests/roblox-ts/default.project.json).
+Add `node_modules/@yuna0x0` to `compilerOptions.typeRoots`. Map each package separately in Rojo.
+
+For the optional Studio debugger, install `@yuna0x0/ink-roblox-debugger` and map it only under `ServerScriptService`. See the [roblox-ts guide](https://ink-luau.yuna0x0.com/roblox/roblox-ts/) and [example Rojo project](tests/roblox-ts/default.project.json).
 
 ```ts
 import ink from "@yuna0x0/ink-luau";

@@ -57,7 +57,7 @@ const server = new Server({ story: json });
 將 InkDebugger 放在 ServerScriptService 下。請只使用測試資料。
 
 ```sh
-npm install @yuna0x0/ink-debugger
+npm install @yuna0x0/ink-roblox-debugger
 ```
 
 **ServerScriptService**
@@ -67,13 +67,13 @@ npm install @yuna0x0/ink-debugger
   "$className": "Folder",
   "@yuna0x0": {
     "$className": "Folder",
-    "ink-debugger": { "$path": "node_modules/@yuna0x0/ink-debugger" }
+    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-debugger";
+import { attach } from "@yuna0x0/ink-roblox-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");

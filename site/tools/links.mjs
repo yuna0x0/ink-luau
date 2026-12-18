@@ -22,7 +22,9 @@ const studioShots = [
 ];
 const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
 const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
+const debuggerPackage = JSON.parse(readFileSync(new URL("../../modules/debugger/package.json", import.meta.url), "utf8")).name;
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+if (!readme.includes(debuggerPackage)) problems.push(`README is missing ${debuggerPackage}`);
 const downloads = ["ink.rbxm", "InkRoblox.rbxm", "InkStudio.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
 const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, urls.release, ...downloads];
 for (const url of destinations) if (!readme.includes(url)) problems.push(`README is missing ${url}`);
@@ -50,7 +52,10 @@ for (const locale of Object.keys(languages)) {
 	const prefix = locale === "root" ? "" : locale + "/";
 	for (const [path, examples] of [
 		["getting-started/installation", [`yuna0x0/ink-roblox@${version}`, `yuna0x0/ink-debugger@${version}`, "server-dependencies", "yuna0x0/ink_roblox", "yuna0x0/ink_debugger", "roblox_server_packages"]],
-		["roblox/roblox-ts", ["@yuna0x0/ink-roblox", "@yuna0x0/ink-debugger", "ServerScriptService"]],
+		["roblox/roblox-ts", [
+			"npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox", "ServerScriptService",
+			`npm install ${debuggerPackage}`, `node_modules/${debuggerPackage}`, `import { attach } from "${debuggerPackage}"`,
+		]],
 		["guides/command-line", ["yuna0x0/ink_cli", "ink-luau compile", "ink-luau strings"]],
 	]) {
 		const file = prefix + path + "/index.html";

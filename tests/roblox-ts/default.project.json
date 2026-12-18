@@ -35,8 +35,8 @@
 				"$className": "Folder",
 				"@yuna0x0": {
 					"$className": "Folder",
-					"ink-debugger": {
-						"$path": "node_modules/@yuna0x0/ink-debugger"
+					"ink-roblox-debugger": {
+						"$path": "node_modules/@yuna0x0/ink-roblox-debugger"
 					}
 				}
 			}

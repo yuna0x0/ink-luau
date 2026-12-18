@@ -287,6 +287,7 @@ const coreIntro = "Part of [ink](../ink/) for Luau and Roblox.";
 
 export function reference() {
 	const debuggerApi = readFunctions("modules/debugger/src/InkDebugger.luau");
+	const debuggerPackage = JSON.parse(read("modules/debugger/package.json")).name;
 	const compiler = readFunctions("modules/ink/src/compiler/Compiler.luau");
 	const story = readFunctions("modules/ink/src/Story.luau");
 	const list = readFunctions("modules/ink/src/InkList.luau");
@@ -452,6 +453,7 @@ Interaction.bind(group.Shop, workspace.Shop.Torso.Talk, nil, 12)`),
 		"roblox-ts.md": page(
 			"roblox-ts", "TypeScript declarations for ink, InkRoblox and InkDebugger", 22,
 			"[Install and map packages](../../roblox/roblox-ts/). Import InkDebugger only from server scripts.",
+			block(`import { attach } from "${debuggerPackage}";`, "ts"),
 			...["roblox", "debugger"].map((kind) => {
 				const title = kind === "roblox" ? "InkRoblox" : "InkDebugger";
 				return `<details>\n<summary>${title}</summary>\n\n${block(read(`modules/${kind}/index.d.ts`).trim(), "ts")}\n\n</details>`;

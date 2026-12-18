@@ -8,7 +8,7 @@ Keep one repository and one version. `modules/ink` is portable. `modules/roblox`
 
 The repository root is private to npm. Each module owns its manifests, source and package README. The staging script builds clean trees, adds the license and notices, writes the platform-specific import and checks the resulting archives. Source folders alone are not publishable builds. The Studio model keeps its own runtime for drag-and-drop use. Registry installs resolve one matching runtime through the package manager. The debugger shares the caller’s server and never starts another one.
 
-Use `ink`, `InkRoblox` and `InkDebugger` in code. Keep the existing compiler names. Use `ink-roblox` and `ink-debugger` on Wally and npm, and `ink_roblox` and `ink_debugger` on pesde. The pesde command is `ink_cli`, with the local alias `ink-luau`.
+Use `ink`, `InkRoblox` and `InkDebugger` in code. Keep the existing compiler names. Use `ink-roblox` and `ink-debugger` on Wally and `ink_roblox` and `ink_debugger` on pesde. On npm, pair `@yuna0x0/ink-roblox` with `@yuna0x0/ink-roblox-debugger`. The shared prefix identifies the Roblox integration the debugger requires. The portable runtime has no debugger dependency. The pesde command is `ink_cli`, with the local alias `ink-luau`.
 
 ## Registry rules and choices
 
