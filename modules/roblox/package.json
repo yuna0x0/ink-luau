@@ -1,0 +1,37 @@
+{
+	"name": "@yuna0x0/ink-roblox",
+	"version": "0.2.0",
+	"description": "Multiplayer ink dialogue, NPC interactions and dialogue UI for Roblox",
+	"main": "src/init.luau",
+	"types": "index.d.ts",
+	"files": [
+		"src",
+		"index.d.ts",
+		"THIRD-PARTY-NOTICES.md"
+	],
+	"keywords": [
+		"ink",
+		"roblox",
+		"roblox-ts",
+		"luau",
+		"dialogue",
+		"npc"
+	],
+	"author": "yuna0x0 <yuna@yuna0x0.com>",
+	"license": "MIT",
+	"homepage": "https://ink-luau.yuna0x0.com/roblox/games/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yuna0x0/ink-luau.git",
+		"directory": "modules/roblox"
+	},
+	"bugs": {
+		"url": "https://github.com/yuna0x0/ink-luau/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@yuna0x0/ink-luau": "0.2.0"
+	}
+}

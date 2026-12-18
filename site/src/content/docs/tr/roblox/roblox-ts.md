@@ -1,21 +1,23 @@
 ---
 title: roblox-ts
-description: ink modülünü bir roblox-ts oyununda kullanın.
+description: TypeScript ile ink, InkRoblox ve InkDebugger kullanın.
 sidebar:
   order: 5
 ---
 
-`@yuna0x0/ink-luau` npm paketi derleyiciyi, çalışma zamanını ve TypeScript bildirimlerini içerir. Roblox katmanını içermez.
-
-## Kurulum
-
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[Yalnızca derleyici ve çalışma zamanı](https://www.npmjs.com/package/@yuna0x0/ink-luau)
 
 ```sh
 npm install @yuna0x0/ink-luau
 ```
 
-**Kaynak koddan kurulum** Depoda `pnpm pack --out ink.tgz` komutunu çalıştırın. `ink.tgz` dosyasını oyun klasörüne kopyalayın ve orada `pnpm add ./ink.tgz` komutunu çalıştırın.
+## Kurulum
+
+**Çok oyunculu diyalog**
+
+```sh
+npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+```
 
 Kapsamı (scope) `tsconfig.json` dosyasındaki `compilerOptions` bölümüne ekleyin:
 
@@ -23,15 +25,64 @@ Kapsamı (scope) `tsconfig.json` dosyasındaki `compilerOptions` bölümüne ekl
 "typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
 ```
 
-Rojo proje dosyasında, `ReplicatedStorage.rbxts_include` altında her iki kapsamı da eşleyin:
+Rojo’da her paketi ayrı eşleyin. InkDebugger içeren kapsamın tamamını paylaşmayın.
+
+Yalnızca ink kullanıyorsanız Rojo’da `ink-roblox` satırını atlayın.
+
+[default.project.json](https://github.com/yuna0x0/ink-luau/blob/main/tests/roblox-ts/default.project.json)
+
+**ReplicatedStorage > rbxts_include**
 
 ```json
 "node_modules": {
-	"$className": "Folder",
-	"@rbxts": { "$path": "node_modules/@rbxts" },
-	"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+  "$className": "Folder",
+  "@rbxts": { "$path": "node_modules/@rbxts" },
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
+    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+  }
 }
 ```
+
+```ts
+import { Server } from "@yuna0x0/ink-roblox";
+
+const server = new Server({ story: json });
+```
+
+<details>
+<summary>İsteğe bağlı Studio hata ayıklayıcısı</summary>
+
+InkDebugger paketini ServerScriptService altına yerleştirin. Yalnızca test verilerini kullanın.
+
+```sh
+npm install @yuna0x0/ink-debugger
+```
+
+**ServerScriptService**
+
+```json
+"node_modules": {
+  "$className": "Folder",
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-debugger": { "$path": "node_modules/@yuna0x0/ink-debugger" }
+  }
+}
+```
+
+```ts
+import { attach } from "@yuna0x0/ink-debugger";
+
+if (game.GetService("RunService").IsStudio()) {
+    attach(server, "View");
+}
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## Kullanım
 

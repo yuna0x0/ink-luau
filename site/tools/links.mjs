@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { referenceGroups } from "../src/reference.mjs";
 import { languages } from "../src/languages.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -16,19 +17,68 @@ const text = new Map(pages.map((file) => [file, readFileSync(new URL(file, dist)
 const headings = (html) => [...html.matchAll(/<h[1-6]\b[^>]*? id="([^"]*)"/g)].map(([, id]) => id).join();
 
 const problems = [];
+const studioShots = [
+	"editor", "editor-starter", "editor-blocked", "editor-tour", "editor-linked", "editor-links", "editor-debug", "editor-remove", "editor-libraries", "editor-update",
+];
 const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
+const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 const downloads = ["ink.rbxm", "InkRoblox.rbxm", "InkStudio.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
-const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, ...downloads];
+const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, urls.release, ...downloads];
 for (const url of destinations) if (!readme.includes(url)) problems.push(`README is missing ${url}`);
+if (!urls.downloads.endsWith("/v" + version + "/")) problems.push("Update the download version");
+if (!urls.release.endsWith("/v" + version)) problems.push("Update the release tag");
+
+// Package pages link to the published domain even in local builds.
+for (const folder of ["", "modules/ink/", "modules/roblox/", "modules/debugger/", "modules/cli/"]) {
+	const source = new URL("../../" + folder, import.meta.url);
+	const markdown = readFileSync(new URL("README.md", source), "utf8");
+	const links = [...markdown.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map(([, href]) => href);
+	const manifest = new URL("package.json", source);
+	if (folder && existsSync(manifest)) links.push(JSON.parse(readFileSync(manifest, "utf8")).homepage);
+	for (const link of links) {
+		if (!link.startsWith(urls.docs)) continue;
+		const { pathname, hash } = new URL(link);
+		const html = text.get(pathname.slice(1) + "index.html");
+		if (!html || (hash && !html.includes(` id="${decodeURIComponent(hash.slice(1))}"`))) {
+			problems.push(`${folder || "README"} links to missing documentation at ${link}`);
+		}
+	}
+}
+
 for (const locale of Object.keys(languages)) {
 	const prefix = locale === "root" ? "" : locale + "/";
+	for (const [path, examples] of [
+		["getting-started/installation", [`yuna0x0/ink-roblox@${version}`, `yuna0x0/ink-debugger@${version}`, "server-dependencies", "yuna0x0/ink_roblox", "yuna0x0/ink_debugger", "roblox_server_packages"]],
+		["roblox/roblox-ts", ["@yuna0x0/ink-roblox", "@yuna0x0/ink-debugger", "ServerScriptService"]],
+		["guides/command-line", ["yuna0x0/ink_cli", "ink-luau compile", "ink-luau strings"]],
+	]) {
+		const file = prefix + path + "/index.html";
+		const content = (text.get(file) ?? "").replace(/<[^>]*>/g, "");
+		for (const sample of examples) if (!content.includes(sample)) problems.push(`${file} is missing ${sample}`);
+	}
+	// Each locale must link to its own module pages, including the English fallback pages.
+	const api = `${prefix}reference/`;
+	const overview = text.get(api + "overview/index.html") ?? "";
+	const article = overview.match(/<main\b[^]*?<\/main>/)?.[0] ?? "";
+	for (const { pages } of referenceGroups) {
+		for (const slug of pages) {
+			const link = `href="../${slug}/"`;
+			const absolute = `href="${base}${api}${slug}/"`;
+			if (!article.includes(link) && !article.includes(absolute)) problems.push(`${api}overview is missing ${slug}`);
+			if (!overview.includes(absolute)) problems.push(`${api}sidebar is missing ${slug}`);
+		}
+	}
+	const plugin = text.get(api + "studio-plugin/index.html") ?? "";
+	for (const action of ["InkOpen", "InkOpenProject", "InkSaveProject", "InkSaveFile", "InkCloseTab", "InkFind", "InkReplace"]) {
+		if (!plugin.includes(">" + action + "<")) problems.push(`${api}studio-plugin is missing ${action}`);
+	}
 	for (const [path, targets, shots] of [
 		["", [urls.plugin, urls.demo, urls.trailer], 2],
 		["roblox/dialogue/", [], 2],
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
-		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], 1],
+		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], studioShots.length],
 		["roblox/games/", [urls.demo, urls.downloads + "Ferry.rbxl", urls.downloads + "InkRoblox.rbxm"], 0],
 	]) {
 		const file = prefix + path + "index.html";
@@ -42,7 +92,9 @@ for (const locale of Object.keys(languages)) {
 			}
 		}
 		if (path === "roblox/studio-plugin/") {
-			if (!html.includes('data-shot="editor"')) problems.push(`${file} is missing the editor preview`);
+			for (const shot of studioShots) {
+				if (!html.includes(`data-shot="${shot}"`)) problems.push(`${file} is missing ${shot}`);
+			}
 			for (const id of ["install", "open-or-create-a-project", "save-and-recover-a-project"]) {
 				if (!html.includes(` id="${id}"`)) problems.push(`${file} is missing #${id}`);
 			}
@@ -61,7 +113,7 @@ for (const locale of Object.keys(languages)) {
 			const built = new URL(new URL(src, "https://site.test").pathname.slice(base.length), dist);
 			if (!readFileSync(built).equals(readFileSync(expected))) problems.push(`${file} has the wrong ${name} image`);
 		}
-		if ((html.match(/<dialog\b[^>]*data-pagefind-ignore/g) ?? []).length !== shots) {
+		if ((html.match(/<dialog\b(?:[^>"]|"[^"]*")*data-pagefind-ignore/g) ?? []).length !== shots) {
 			problems.push(`${file} should have ${shots} screenshot viewers`);
 		}
 	}

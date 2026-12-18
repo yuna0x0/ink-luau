@@ -23,7 +23,7 @@ pnpm dev
 ## Sayfalar
 
 - Kılavuzlar `site/src/content/docs` içindedir.
-- `reference` içindeki sayfaları `tools/reference.mjs` yazar. Bunun için `src`, `roblox` ve `index.d.ts` içindeki türleri ve yorumları kullanır. Sayfayı değil, oradaki yorumu değiştirin. Sayfaları yeniden yazmak için `pnpm prepare-files` komutunu çalıştırın.
+- `reference` içindeki sayfaları `tools/reference.mjs` yazar. Bunun için `modules/ink/src`, `modules/roblox/src` ve `modules/ink/index.d.ts` içindeki türleri ve yorumları kullanır. Sayfayı değil, oradaki yorumu değiştirin. Sayfaları yeniden yazmak için `pnpm prepare-files` komutunu çalıştırın.
 - Diğer sayfalara `../../guides/play/` gibi göreli adreslerle bağlantı verin.
 
 ## Çeviriler
@@ -40,4 +40,4 @@ Site, Roblox Studio'nun dillerinde sunulur. API başvurusu yalnızca İngilizced
 
 ## Deneme alanı
 
-`tools/engine.mjs`, `src` modüllerini Luau'nun resmî web derlemesiyle tek bir betikte birleştirir. Web derlemesi bir kez indirilir ve bir sağlama toplamıyla doğrulanır. Tarayıcıdaki bir worker, hikâyeyi bu betikle derleyip oynatır ve her değişiklikten sonra seçimleri tekrarlar.
+`tools/engine.mjs`, `modules/ink/src` modüllerini Luau'nun resmî web derlemesiyle tek bir betikte birleştirir. Web derlemesi bir kez indirilir ve bir sağlama toplamıyla doğrulanır. Tarayıcıdaki bir worker, hikâyeyi bu betikle derleyip oynatır ve her değişiklikten sonra seçimleri tekrarlar.

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Kurulum
@@ -15,9 +16,103 @@ ink-luau eklentisini <a href={creatorStore}>Roblox Creator Store</a> üzerinden 
 <details>
 <summary>Dosyadan yükleme</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## İlk NPC ile konuş
+
+Kendi betiklerini kullanıyorsan şablonu atla ve **Proje > Kitaplıklar** menüsünü aç.
+
+1. **Diyalog ekle** seçeneğini kullanın. Kurulumu atladıysanız **Proje > Diyalog şablonu** menüsünü açın.
+2. Noob zaten sahnede. **Proje > Diyalog şablonu > Gezgin’de seç** ile bulup Studio’da istediğin yere taşı.
+3. Studio’da Play’e bas ve konuşmak için Noob’a yaklaş.
+4. Testi durdurun, `main.ink` dosyasını düzenleyip **Projeyi yere kaydet** seçeneğini kullanın. Yeri Studio’da kaydedin.
+
+`Hello` projesi Noob’un repliklerini ve yanıt seçeneklerini içerir. Turu atlayabilir ve **Proje > Diyalog şablonu > Hızlı tur** menüsünden yeniden açabilirsin.
+
+<Tabs>
+  <TabItem label="Diyalog ekle">
+    <Screenshot name="editor-starter" alt="Yerini değiştirebileceğin Noob karakterini, Hello hikâyesini, çok oyunculu diyalog ve arayüz betiklerini ekle." />
+  </TabItem>
+  <TabItem label="Hızlı tur">
+    <Screenshot name="editor-tour" alt="Hello projesi Noob’un repliklerini ve yanıt seçeneklerini içerir" />
+  </TabItem>
+  <TabItem label="Gezgin’de seç">
+    <Screenshot name="editor-linked" alt="Bağlı karakter (Workspace > Noob), Proje (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Şablonu kaldır</summary>
+
+**Proje > Diyalog şablonu > Şablonu kaldır**
+
+Onaylamadan önce karakteri ve betikleri kontrol et. Değişiklikler veya başka nesnelerin başvuruları kaldırmayı engelleyebilir. Şablonu geri yüklemek için Studio’da Geri Al komutunu kullan.
+
+Hikâyeler ve kitaplıklar yerinde kalır. Şablon, boş bir yerde Noob için bir platform ekler (`Workspace > InkPlatform`). Bu platform da yerinde kalır.
+
+Birden fazla hikâye varsa yalnızca birini bağlı bırak. `Main` kalırsa Noob ve iki şablon betiği kaldırılır. `Main` bağlantısını kestiysen yalnızca betikler ve bağlantıları kaldırılır.
+
+<Screenshot name="editor-remove" alt="Şablonu kaldır (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>İkinci bir NPC bağlayın</summary>
+
+Ana dosya ve `INCLUDE` ile eklenen dosyalar tek bir hikâye oluşturur. Her `VAR` değişkenini bir kez tanımlayın. İki NPC farklı düğümler üzerinden aynı ilerlemeyi paylaşabilir.
+
+İlerlemeyi ayırmak için başka bir projeyi `Shop` adıyla kaydedin. Başlangıç şablonu iki hikâyeyi gruplar. Her hikâyenin kendi `reply` değişkeni olabilir.
+
+1. **Proje > Diyalog şablonu > Bağlı hikâyeler > Proje bağla**
+2. `Shop` projesini seçin. Bir Noob ekle veya Gezgin’de sabitlenmiş bir parçanın `ProximityPrompt` nesnesini seç.
+
+Sunucu betiği her etkileşimi projesine bağlar. İstemci betiği diyaloğu gösterir.
+
+İlk hikâyenin kimliği `Main` olur. Projenin adını değiştirdiğinizde kimlik aynı kalır. Sunucu görünümünde Alex adlı oyuncunun verileri şöyle görünür.
+
+| Proje | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Bağlı hikâyeler (Hello, Shop)" />
+
+**Bağlantıyı kes**
+
+`Main` veya `Shop` bağlantısını kaldırabilirsin. Diğer hikâyenin kimliği değişmez. Yalnızca bağlantı kaldırılır. Karakter, etkileşim istemi ve proje yerinde kalır.
+
+Şablon için çalışan en az bir hikâye gerekir. Son bağlantıyı kaldırmak için **Şablonu kaldır**’ı seç.
+
+</details>
+
+<details>
+<summary>Diyalog ekle neden devre dışı?</summary>
+
+InkRoblox eskiyse **Proje > Kitaplıklar** bölümünü aç, InkRoblox yanındaki **Güncelle** seçeneğini seç ve onayla. **Proje > Diyalog şablonu** bölümünü yeniden aç.
+
+<Screenshot name="editor-blocked" alt="Şablon yüklenemiyor (InkRoblox 0.1.0)" />
+
+</details>
+
+## Studio’da değişkenleri inceleyin
+
+Şablon InkDebugger’ı otomatik bağlar. Kendi sunucunuz için **Proje > Kitaplıklar** üzerinden yükleyip [betiğinizde bağlayın](../../reference/ink-debugger/).
+
+1. **Proje > Kitaplıklar > InkDebugger > Ayarlar**
+2. Panel kapalıyken de sunucu görünümünü kullanabilirsiniz. Değerleri görmek için **Görüntüle**, değiştirmek için **Düzen** seçin. Enter ile onaylayın.
+3. Test sırasında Sunucu’ya geçin. Gezgin’de oyuncu klasörünüzü açın ve değişkenin özelliklerinden Value alanını değiştirin. `ServerScriptService > InkDebugger > Debug`
+
+Hata ayıklayıcı canlı oyunlarda ve hikâye deposu kullanan sunucularda çalışmaz.
+
+Grupta önce hikâye kimliğini, sonra oyuncuyu açın. Panel konuşmayı takip eder. Şablon yalnızca biten hikâyeyi sıfırlar.
+
+<Screenshot name="editor-debug" alt="Hata ayıklama (InkDebugger)" />
 
 ## Önizleme
 
@@ -41,13 +136,57 @@ Bir ink projesi, bir veya daha fazla `.ink` dosyasından oluşan tek bir hikâye
 
 ## Projeyi kaydetme ve kurtarma
 
+Betik izniniz yoksa **Klasör kullan** seçeneğini kullanın. Hikâyeyi **Proje > Proje aç** ile tekrar açın.
+
 1. **Projeyi yere kaydet** ile tüm dosyaları `ServerStorage.InkStories` altına kaydedin.
 2. Kapatmadan önce **yeri Studio’da kaydedin**.
 
 İlk kayıttan sonra tek bir dosyayı kaydetmek için sekmesine sağ tıklayıp **Dosyayı yere kaydet** seçeneğini seçin.
+
+Studio’da değişiklikleri geri aldığında veya yinelediğinde açık proje güncellenir. Kaydedilmemiş değişikliklerle çakışma olursa dosyaların taslak olarak açık kalır.
 
 Değişiklikler eksik mi? Aynı cihazda **Proje > Yerel taslaklar** bölümüne bakın. Geri yüklenen taslak ayrı bir kopya olarak açılır.
 
 Aynı adlı bir proje varsa iki sürümü de saklamak için **Farklı kaydet…** seçeneğini kullan. **Üzerine yaz** seçeneği taslakta olmayan dosyaları siler.
 
 [InkRoblox](../games/) ile her oyuncu hikâyede kendi seçimlerine göre ilerler.
+
+<details>
+<summary>Proje klasörünü yeniden adlandırın</summary>
+
+Doğrudan `ServerStorage` altında tek bir klasör kullanın. Adını değiştirmeden önce `InkStoriesRoot` mantıksal özniteliğinin `true` olduğunu kontrol edin. Yeni klasörlerde bu ayar hazırdır. Betiklerinizde `Stories.root()` kullanın.
+
+</details>
+
+## Kitaplıklar
+
+**Proje > Kitaplıklar**
+
+- **Güncelle** seçeneği InkStudio ile gelen sürümü yükler. Yalnızca doğrulanmış eski kopyalarda görünür.
+- InkRoblox ile birlikte içindeki ink de güncellenir.
+- Wally, pesde, roblox-ts veya bağlı paketler için sürümü paket yöneticisinden değiştir.
+- Eklentiyi Studio’da Manage Plugins üzerinden güncelle. Yerel kurulumda InkStudio.rbxm dosyasını yeniden derle ve eski dosyanın yerine koy.
+
+<Tabs>
+  <TabItem label="Kitaplıklar">
+    <Screenshot name="editor-libraries" alt="Kitaplıklar (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Güncelle">
+    Onaylamadan önce konumu ve her iki sürümü kontrol et. Elle yüklediğin kopyayı yalnızca yönetimini InkStudio’ya bırakmak istiyorsan güncelle.
+
+    <Screenshot name="editor-update" alt="Güncelle (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Özel kütüphaneler ve geri yükleme</summary>
+
+Düzenlemeden önce kütüphanenin `InkCustom` adlı mantıksal niteliğini `true` olarak ayarlayın. Asıl sürüm numarasını koruyun.
+
+Editör, kodunuzu çalıştırmadan eksik dosyaları arar. Değişiklikleri Studio’da test edin.
+
+**Geri yükle** ile sürümün asıl dosyaları geri yüklenir ve `ServerStorage` içinde yedek saklanır.
+
+Kitaplığı başka bir araç yönetiyorsa salt okunur yapmak için `InkExternal` özelliğini açın.
+
+</details>

@@ -1,0 +1,25 @@
+{
+	"name": "InkDebugger",
+	"tree": {
+		"$path": "modules/debugger/src/InkDebugger.luau",
+		"$attributes": {
+			"InkLibrary": "InkDebugger",
+			"InkVersion": "0.2.0",
+			"InkDebug": "Off"
+		},
+		"Policy": { "$path": "modules/debugger/src/Policy.luau" },
+		"Panel": {
+			"$path": "modules/debugger/src/Panel.client.luau",
+			"$properties": { "Disabled": true },
+			"$attributes": {
+				"turn": "Turn",
+				"choiceCount": "Choices",
+				"debugState": "Story state",
+				"debugReadOnly": "Read-only",
+				"debugHint": "Press Enter to apply a value.",
+				"debugRejected": "Change rejected. Check the current value.",
+				"debugNoVars": "No global variables"
+			}
+		}
+	}
+}

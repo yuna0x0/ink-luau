@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalasi
@@ -15,9 +16,103 @@ Instal ink-luau dari <a href={creatorStore}>Roblox Creator Store</a>. Di Studio,
 <details>
 <summary>Instal dari file</summary>
 
-Salin [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) ke folder Plugins lokal Studio, lalu mulai ulang Studio.
+Salin [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) ke folder Plugins lokal Studio, lalu mulai ulang Studio.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Bicara dengan NPC pertamamu
+
+Jika memakai skrip sendiri, lewati templat dan buka **Proyek > Pustaka**.
+
+1. Pilih **Tambah dialog**. Jika pengaturan dilewati, buka **Proyek > Templat dialog**.
+2. Noob sudah ada di tempat ini. Gunakan **Proyek > Templat dialog > Pilih di Explorer** untuk menemukannya, lalu pindahkan di Studio.
+3. Tekan Play di Studio, lalu dekati Noob untuk berbicara.
+4. Hentikan pengujian, edit `main.ink` lalu pilih **Simpan proyek ke place**. Simpan tempat di Studio.
+
+Proyek `Hello` berisi dialog Noob dan pilihan jawaban. Kamu bisa melewati panduan dan membukanya lagi lewat **Proyek > Templat dialog > Panduan singkat**.
+
+<Tabs>
+  <TabItem label="Tambah dialog">
+    <Screenshot name="editor-starter" alt="Tambahkan Noob yang bisa dipindahkan, cerita Hello, serta skrip dialog dan UI untuk multipemain." />
+  </TabItem>
+  <TabItem label="Panduan singkat">
+    <Screenshot name="editor-tour" alt="Proyek Hello berisi dialog Noob dan pilihan jawaban" />
+  </TabItem>
+  <TabItem label="Pilih di Explorer">
+    <Screenshot name="editor-linked" alt="Karakter tertaut (Workspace > Noob), Proyek (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Hapus templat</summary>
+
+**Proyek > Templat dialog > Hapus templat**
+
+Periksa karakter dan skrip sebelum mengonfirmasi. Perubahan atau rujukan dari objek lain dapat mencegah penghapusan. Gunakan Undo di Studio untuk memulihkan templat.
+
+Cerita dan pustaka tetap ada. Di tempat kosong, templat menambahkan platform untuk Noob (`Workspace > InkPlatform`). Platform ini juga tetap ada setelah templat dihapus.
+
+Jika ada beberapa cerita, sisakan satu yang tertaut. Jika yang tersisa adalah `Main`, Noob dan kedua skrip templat akan dihapus. Jika tautan `Main` sudah dilepas, hanya skrip dan tautannya yang dihapus.
+
+<Screenshot name="editor-remove" alt="Hapus templat (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Hubungkan NPC kedua</summary>
+
+File utama dan file yang dimuat lewat `INCLUDE` membentuk satu cerita. Deklarasikan setiap `VAR` sekali saja. Dua NPC bisa berbagi progres lewat knot yang berbeda.
+
+Untuk progres terpisah, simpan proyek lain dengan nama `Shop`. Templat mengelompokkan kedua cerita. Masing-masing bisa memiliki variabel `reply` sendiri.
+
+1. **Proyek > Templat dialog > Cerita tertaut > Tautkan proyek**
+2. Pilih `Shop`. Tambahkan Noob atau pilih `ProximityPrompt` pada bagian yang ditambatkan di Explorer.
+
+Skrip server menghubungkan setiap interaksi ke proyeknya. Skrip klien menampilkan dialog.
+
+ID cerita pertama adalah `Main`. ID tetap sama saat nama proyek berubah. Berikut data pemain Alex dalam tampilan server.
+
+| Proyek | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Cerita tertaut (Hello, Shop)" />
+
+**Lepas tautan**
+
+Kamu bisa melepas tautan `Main` atau `Shop`. ID cerita yang tersisa tetap sama. Hanya tautan yang dihapus. Karakter, prompt, dan proyek tetap ada di tempat ini.
+
+Templat perlu satu cerita yang berfungsi. Pilih **Hapus templat** untuk melepas tautan terakhir.
+
+</details>
+
+<details>
+<summary>Mengapa Tambah dialog dinonaktifkan?</summary>
+
+Jika InkRoblox sudah usang, buka **Proyek > Pustaka**, pilih **Perbarui** di samping InkRoblox, lalu konfirmasi. Buka kembali **Proyek > Templat dialog**.
+
+<Screenshot name="editor-blocked" alt="Templat tidak dapat dipasang (InkRoblox 0.1.0)" />
+
+</details>
+
+## Periksa variabel di Studio
+
+Templat otomatis menghubungkan InkDebugger. Untuk server sendiri, instal dari **Proyek > Pustaka** dan [hubungkan di skrip](../../reference/ink-debugger/).
+
+1. **Proyek > Pustaka > InkDebugger > Pengaturan**
+2. Tampilan server tetap berfungsi saat panel mati. Pilih **Lihat** untuk melihat nilai atau **Edit** untuk mengubahnya. Tekan Enter untuk menerapkan nilai.
+3. Saat menguji, pilih Server. Buka folder pemainmu di Explorer dan ubah Value di properti variabel. `ServerScriptService > InkDebugger > Debug`
+
+Debugger tidak aktif di game yang sedang berjalan di luar Studio atau jika server memakai penyimpanan cerita.
+
+Dalam grup, buka ID cerita lalu pemain. Panel mengikuti percakapan. Templat hanya mengatur ulang cerita yang selesai.
+
+<Screenshot name="editor-debug" alt="Debug (InkDebugger)" />
 
 ## Pratinjau
 
@@ -41,13 +136,57 @@ Awali baris dengan `*` untuk [memberi pemain pilihan](../../getting-started/tour
 
 ## Simpan dan pulihkan proyek
 
+Tanpa izin skrip, pilih **Pakai folder**. Buka kembali cerita lewat **Proyek > Buka proyek**.
+
 1. Pilih **Simpan proyek ke place** untuk menyimpan semua file di `ServerStorage.InkStories`.
 2. **Simpan place di Studio** sebelum menutupnya.
 
 Setelah proyek disimpan pertama kali, klik kanan tab lalu pilih **Simpan file ke tempat** untuk menyimpan file itu saja.
+
+Saat kamu membatalkan atau mengulang perubahan di Studio, proyek yang terbuka ikut diperbarui. Jika ada konflik dengan perubahan yang belum disimpan, ink membiarkan file kamu terbuka sebagai draf.
 
 Ada perubahan yang hilang? Periksa **Proyek > Draf lokal** di perangkat yang sama. Saat dipulihkan, draf terbuka sebagai salinan terpisah.
 
 Jika namanya sama, pilih **Simpan sebagai…** untuk menyimpan kedua versi. **Timpa** menghapus file yang tidak ada di draf.
 
 Dengan [InkRoblox](../games/), setiap pemain dapat mengikuti alur ceritanya sendiri.
+
+<details>
+<summary>Ganti nama folder proyek</summary>
+
+Gunakan satu folder langsung di bawah `ServerStorage`. Sebelum mengganti namanya, pastikan atribut boolean `InkStoriesRoot` bernilai `true`. Folder baru sudah memilikinya. Gunakan `Stories.root()` di skrip Anda.
+
+</details>
+
+## Pustaka
+
+**Proyek > Pustaka**
+
+- **Perbarui** memasang versi bawaan InkStudio. Tombol ini hanya muncul untuk salinan lama yang terverifikasi.
+- Saat InkRoblox diperbarui, ink di dalamnya ikut diperbarui.
+- Untuk Wally, pesde, roblox-ts, atau paket tertaut, ubah versi di pengelola paket.
+- Perbarui di Manage Plugins di Studio. Untuk instalasi lokal, build ulang dan ganti InkStudio.rbxm.
+
+<Tabs>
+  <TabItem label="Pustaka">
+    <Screenshot name="editor-libraries" alt="Pustaka (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Perbarui">
+    Periksa lokasi dan kedua versi sebelum mengonfirmasi. Perbarui salinan manual hanya jika kamu ingin InkStudio mengelolanya.
+
+    <Screenshot name="editor-update" alt="Perbarui (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Pustaka kustom dan perbaikan</summary>
+
+Sebelum mengedit, atur atribut boolean `InkCustom` pada pustaka ke `true`. Pertahankan nomor versi asli.
+
+Editor mencari file yang hilang tanpa menjalankan kode Anda. Uji perubahan di Studio.
+
+**Pulihkan** memulihkan versi yang dipilih dan menyimpan cadangan di `ServerStorage`.
+
+Jika alat lain mengelola pustaka, aktifkan `InkExternal` agar pustaka hanya bisa dibaca.
+
+</details>

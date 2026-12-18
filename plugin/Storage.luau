@@ -14,7 +14,11 @@ local StudioService = game:GetService("StudioService")
 local Language = require(script.Parent.core.Language)
 local Project = require(script.Parent.core.Project)
 
+local Stories = require(script.Parent.InkRoblox.Stories)
+
 local Storage = {}
+local PROJECT_VERSION = 1
+
 -- The logo in the Explorer, uploaded. This variant reads on both Studio themes.
 local ICON = "rbxassetid://109737400525900"
 export type Revision = {
@@ -59,10 +63,29 @@ local function read(value: Instance?): string
 	return table.concat(parts)
 end
 
+local requested = false
+
+-- Fetch once when the editor opens, without delaying project reads or saves.
+function Storage.preloadIcon()
+	if requested then
+		return
+	end
+	requested = true
+	task.defer(function()
+		local image = Instance.new("ImageLabel")
+		image.Image = ICON
+		local provider = game:GetService("ContentProvider")
+		pcall(provider.PreloadAsync, provider, { image })
+		image:Destroy()
+	end)
+end
+
 -- Only a Folder or a Model can have an icon of its own (Studio 0.751).
 local function mark(folder: Folder)
 	pcall(function()
-		folder.ExplorerIconContent = Content.fromUri(ICON)
+		if folder.ExplorerIconContent == Content.none then
+			folder.ExplorerIconContent = Content.fromUri(ICON)
+		end
 	end)
 end
 
@@ -72,30 +95,66 @@ local STUB = "-- An ink file. Its text is in the child `Text`.\n"
 	.. "-- With the ink plugin, a double-click opens the ink editor.\n"
 	.. "return nil\n"
 
-local function putFile(parent: Instance, name: string, text: string)
+local foldersOnly = false
+
+-- An explicit opt-out never attempts a script write, including on later saves.
+function Storage.useFolders()
+	foldersOnly = true
+end
+
+-- A name already backed by a module needs no additional script permission.
+function Storage.needsScript(previous: Revision?, names: Project.Files): boolean
+	if foldersOnly then
+		return false
+	end
+	local sources = previous and previous.folder:FindFirstChild("Sources")
+	for name in names do
+		local file = sources and sources:FindFirstChild(name)
+		if not file or not file:IsA("ModuleScript") then
+			return true
+		end
+	end
+	return false
+end
+
+function Storage.hasFolders(folder: Folder): boolean
+	local sources = folder:FindFirstChild("Sources")
+	return sources ~= nil and sources:FindFirstChildOfClass("Folder") ~= nil
+end
+
+local function putFile(parent: Instance, name: string, text: string, allowScript: boolean): boolean
 	local previous = parent:FindFirstChild(name)
 	if previous and previous:IsA("ModuleScript") then
 		put(previous, "Text", text)
-		return
+		return allowScript
 	end
-	local file: Instance = Instance.new("ModuleScript")
+	local file: Instance
+	if allowScript then
+		local module = Instance.new("ModuleScript")
+		module.Name = name
+		local ok = pcall(function()
+			module.Source = STUB
+			module.Parent = parent
+		end)
+		if ok then
+			put(module, "Text", text)
+			if previous then
+				previous.Parent = nil
+			end
+			return allowScript
+		end
+		module:Destroy()
+	end
+	-- After a denial, save the rest of this batch without asking again.
+	file = if previous and previous:IsA("Folder") then previous else Instance.new("Folder")
 	file.Name = name
-	local allowed = pcall(function()
-		(file :: any).Source = STUB
-		file.Parent = parent
-	end)
-	if not allowed then
-		-- The user can forbid a plugin to add scripts. The text is kept in a folder
-		-- then, which opens from the toolbar.
-		file = if previous and previous:IsA("Folder") then previous else Instance.new("Folder")
-		file.Name = name
-		file.Parent = parent
-	end
+	file.Parent = parent
 	put(file, "Text", text)
 	-- Projects saved before had a StringValue here.
 	if previous and previous ~= file then
 		previous.Parent = nil
 	end
+	return false
 end
 
 local function readFile(file: Instance): string
@@ -103,6 +162,10 @@ local function readFile(file: Instance): string
 end
 
 local function snapshot(folder: Folder): Revision
+	local version = folder:GetAttribute("InkProjectVersion")
+	if version ~= nil and version ~= PROJECT_VERSION then
+		error(Language.text("newerProject"), 0)
+	end
 	local sources = folder:FindFirstChild("Sources")
 	assert(sources and sources:IsA("Folder"), Language.text("missingSources"))
 	local files: Project.Files = {}
@@ -125,43 +188,29 @@ local function snapshot(folder: Folder): Revision
 	}
 end
 
--- Only direct children of InkStories that carry the plugin marker are projects.
 local function valid(folder: Instance): boolean
-	return folder:IsA("Folder")
-		and folder:GetAttribute("InkProject") == true
-		and folder.Parent ~= nil
-		and folder.Parent == ServerStorage:FindFirstChild("InkStories")
+	return Stories.locate(folder) == folder
 end
 
-function Storage.projects(): { Folder }
-	local root = ServerStorage:FindFirstChild("InkStories")
-	local list: { Folder } = {}
+-- Call only inside the recording that creates the first project.
+function Storage.ensureRoot(): Folder
+	local root, conflict = Stories.root()
+	if conflict then
+		error(Language.text("rootFolder"), 0)
+	end
 	if root then
-		for _, folder in root:GetChildren() do
-			if folder:IsA("Folder") and valid(folder) then
-				table.insert(list, folder)
-			end
-		end
+		return root
 	end
-	table.sort(list, function(a, b)
-		return string.lower(a.Name) < string.lower(b.Name)
-	end)
-	return list
+	local folder = Instance.new("Folder")
+	folder.Name = "InkStories"
+	folder:SetAttribute("InkStoriesRoot", true)
+	folder.Parent = ServerStorage
+	return folder
 end
 
--- Use the object that Studio actually opened, even if selection changed.
-function Storage.locate(object: Instance?): (Folder?, string?)
-	local child: Instance? = nil
-	local grandchild: Instance? = nil
-	while object do
-		if object:IsA("Folder") and valid(object) then
-			return object,
-				if child and child.Name == "Sources" and grandchild then grandchild.Name else nil
-		end
-		grandchild, child, object = child, object, object.Parent
-	end
-	return nil, nil
-end
+Storage.root = Stories.root
+Storage.projects = Stories.list
+Storage.locate = Stories.locate
 
 function Storage.selected(): (Folder?, string?)
 	local selection = Selection:Get()
@@ -222,9 +271,13 @@ function Storage.open(folder: Folder): Revision
 end
 
 function Storage.hasSources(): boolean
+	local root, conflict = Stories.root()
+	if conflict then
+		return false
+	end
 	local selected = Selection:Get()
 	for _, value in selected do
-		if not value:IsA("StringValue") or value:FindFirstAncestor("InkStories") then
+		if not value:IsA("StringValue") or (root and value:IsDescendantOf(root)) then
 			return false
 		end
 	end
@@ -260,9 +313,8 @@ function Storage.import(): (Project.Files?, string?)
 end
 
 function Storage.unchanged(previous: Revision): boolean
-	local root = ServerStorage:FindFirstChild("InkStories")
 	local folder = previous.folder
-	if not root or folder.Parent ~= root or not valid(folder) or previous.name ~= folder.Name then
+	if not valid(folder) or previous.name ~= folder.Name then
 		return false
 	end
 	local current = snapshot(folder)
@@ -285,14 +337,9 @@ local function destination(name: string, current: Folder?): (string?, Folder?)
 	if not Project.validName(name) then
 		return Language.text("badProjectName"), nil
 	end
-	local root: Instance? = nil
-	for _, child in ServerStorage:GetChildren() do
-		if child.Name == "InkStories" then
-			if root or not child:IsA("Folder") then
-				return Language.text("rootFolder"), nil
-			end
-			root = child
-		end
+	local root, conflict = Stories.root()
+	if conflict then
+		return Language.text("rootFolder"), nil
 	end
 	local target: Folder? = nil
 	if root then
@@ -396,7 +443,7 @@ function Storage.saveFile(
 				put(file, "Text", savedFiles[filename])
 			end
 		else
-			putFile(sources, filename, savedFiles[filename])
+			putFile(sources, filename, savedFiles[filename], not foldersOnly)
 		end
 		if output.json then
 			put(folder, "Compiled", output.json)
@@ -420,6 +467,27 @@ function Storage.saveFile(
 	}
 end
 
+-- Prepare a new project before the place setup commits its single undo step.
+function Storage.prepare(name: string, files: Project.Files, main: string, json: string): Folder
+	assert(files[main], Language.text("missingMain"))
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	folder:SetAttribute("InkProject", true)
+	folder:SetAttribute("InkProjectVersion", PROJECT_VERSION)
+	folder:SetAttribute("InkMain", main)
+	local sources = Instance.new("Folder")
+	sources.Name = "Sources"
+	sources.Parent = folder
+	local allowScript = not foldersOnly
+	for filename, text in files do
+		Project.checkName(filename)
+		allowScript = putFile(sources, filename, text, allowScript)
+	end
+	put(folder, "Compiled", json)
+	mark(folder)
+	return folder
+end
+
 function Storage.save(
 	files: Project.Files,
 	main: string,
@@ -431,10 +499,6 @@ function Storage.save(
 	assert(files[main], Language.text("missingMain"))
 	for filename in files do
 		Project.checkName(filename)
-	end
-	local root = ServerStorage:FindFirstChild("InkStories") or Instance.new("Folder")
-	if not root:IsA("Folder") then
-		error(Language.text("rootFolder"), 0)
 	end
 	if replacement then
 		if previous or replacement.name ~= name or not replaceable(replacement.folder) then
@@ -462,17 +526,15 @@ function Storage.save(
 	end
 	local ok, problem = pcall(function()
 		-- In the place first: Studio checks there whether the plugin may add scripts.
-		if not root.Parent then
-			root.Name = "InkStories"
-			root.Parent = ServerStorage
-		end
+		local root = Storage.ensureRoot()
 		folder.Name = destination
 		folder.Parent = root
 		local sources = folder:FindFirstChild("Sources") or Instance.new("Folder")
 		sources.Name = "Sources"
 		sources.Parent = folder
+		local allowScript = not foldersOnly
 		for filename, text in files do
-			putFile(sources, filename, text)
+			allowScript = putFile(sources, filename, text, allowScript)
 		end
 		for _, source in sources:GetChildren() do
 			if not files[source.Name] then
@@ -485,6 +547,7 @@ function Storage.save(
 		end
 		folder:SetAttribute("InkCompileFailed", if json then nil else true)
 		folder:SetAttribute("InkMain", main)
+		folder:SetAttribute("InkProjectVersion", PROJECT_VERSION)
 		mark(folder)
 	end)
 	ChangeHistory:FinishRecording(

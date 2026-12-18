@@ -9,13 +9,13 @@ See LICENSE in the root of the source tree.
 
 -- The parts of the Roblox layer that do not need Roblox.
 
-local Layout = require("../roblox/core/Layout")
-local Limiter = require("../roblox/core/Limiter")
-local Saves = require("../roblox/core/Saves")
-local Session = require("../roblox/core/Session")
+local Layout = require("../modules/roblox/src/core/Layout")
+local Limiter = require("../modules/roblox/src/core/Limiter")
+local Saves = require("../modules/roblox/src/core/Saves")
+local Session = require("../modules/roblox/src/core/Session")
 local SimpleJson: any = nil
-local Strings = require("../roblox/core/Strings")
-local Tags = require("../roblox/core/Tags")
+local Strings = require("../modules/roblox/src/core/Strings")
+local Tags = require("../modules/roblox/src/core/Tags")
 local harness = require("./harness")
 
 local STORY = [[
@@ -308,6 +308,56 @@ return function(modules: any, t: harness.Harness)
 		equal(play(session), "turn")
 	end)
 
+	test("session: leaving before a purchase never runs the purchase", function()
+		local charges = 0
+		local session = new(function()
+			charges += 1
+		end)
+		Session.start(session, "captain")
+		play(session)
+		local id = turn(session).id
+		assert(Session.choose(session, id, 1))
+		Session.stop(session)
+		local saved = Session.checkpoint(session)
+		equal(play(session), "stopped")
+		equal(charges, 0)
+		local restored = new()
+		Session.load(restored, saved)
+		assert(Session.start(restored))
+		play(restored)
+		same(texts(turn(restored).choices), { "Pay", "Leave" })
+		equal(restored.story.variablesState.coins, 5)
+	end)
+
+	test("session: closing during a game action does not replay the action", function()
+		local calls = 0
+		local session = new(function()
+			calls += 1
+			coroutine.yield("waiting")
+		end)
+		Session.start(session, "captain")
+		play(session)
+		local id = turn(session).id
+		assert(Session.choose(session, id, 1))
+		local thread = coroutine.create(function()
+			return play(session)
+		end)
+		local ok, event = coroutine.resume(thread)
+		assert(ok and event == "waiting", "Expected a suspended payment")
+		Session.stop(session)
+		local before = Session.checkpoint(session)
+		local finished, result = coroutine.resume(thread)
+		assert(finished and result == "stopped", "Interrupted turn was delivered")
+		local restored = new()
+		Session.load(restored, before)
+		equal(restored.story.variablesState.coins, 5)
+		equal(session.story.variablesState.coins, 3)
+		assert(Session.start(session))
+		play(session)
+		equal(calls, 1)
+		equal(Session.choose(session, id, 1), false)
+	end)
+
 	-- Saves ------------------------------------------------------------------
 
 	-- Two servers with one store and one clock
@@ -343,6 +393,39 @@ return function(modules: any, t: harness.Harness)
 			return data
 		end
 	end
+
+	test("saves: a departed player cannot claim a lock while waiting", function()
+		local state, server = world()
+		local a, b = server("a"), server("b")
+		assert(Saves.load(a, "1", { 1 }))
+		local before = state.time
+		local ok = Saves.load(b, "1", { 1 }, function()
+			return state.time == before
+		end)
+		equal(ok, false)
+		equal(state.values["1"].lock.owner, "a")
+		equal(Saves.owns(b, "1"), false)
+		equal(state.time - before < Saves.LOCK_SECONDS, true)
+	end)
+
+	test("saves: stop before expiry and require a successful renewal", function()
+		local state, server = world()
+		local a = server("visit 1")
+		local b = server("visit 2")
+		assert(Saves.load(a, "1", { 1 }))
+		equal(Saves.owns(a, "1"), true)
+		state.time += Saves.LOCK_SECONDS - 1
+		equal(Saves.owns(a, "1"), false)
+		assert(Saves.save(a, "1", { 1 }, value("turn"), false))
+		equal(Saves.owns(a, "1"), true)
+		state.time += Saves.LOCK_SECONDS
+		assert(Saves.load(b, "1", { 1 }))
+		equal(Saves.save(a, "1", { 1 }, value("late"), true), false)
+		equal(Saves.owns(a, "1"), false)
+		equal(state.values["1"].data, "turn")
+		assert(Saves.save(b, "1", { 1 }, value("next"), true))
+		equal(Saves.owns(b, "1"), false)
+	end)
 
 	test("saves: stores, releases and loads on another server", function()
 		local _, server = world()

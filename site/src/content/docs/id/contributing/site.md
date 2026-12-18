@@ -23,7 +23,7 @@ pnpm dev
 ## Halaman
 
 - Panduan ada di `site/src/content/docs`.
-- Halaman di `reference` ditulis oleh `tools/reference.mjs` dari tipe dan komentar di `src`, `roblox`, dan `index.d.ts`. Ubah komentarnya di sana, bukan halamannya. Jalankan `pnpm prepare-files` untuk menulis ulang halaman-halaman itu.
+- Halaman di `reference` ditulis oleh `tools/reference.mjs` dari tipe dan komentar di `modules/ink/src`, `modules/roblox/src`, dan `modules/ink/index.d.ts`. Ubah komentarnya di sana, bukan halamannya. Jalankan `pnpm prepare-files` untuk menulis ulang halaman-halaman itu.
 - Buat tautan ke halaman lain dengan alamat relatif, seperti `../../guides/play/`.
 
 ## Terjemahan
@@ -40,4 +40,4 @@ Terjemahan dibuat dengan AI dan belum ditinjau oleh penutur asli. Koreksi dipers
 
 ## Playground
 
-`tools/engine.mjs` menggabungkan modul-modul `src` dengan build web resmi Luau menjadi satu skrip. Build web tersebut diunduh satu kali dan dicocokkan dengan checksum. Sebuah worker di browser memakai skrip itu untuk mengompilasi dan memainkan cerita, serta mengulangi pilihan setelah setiap perubahan.
+`tools/engine.mjs` menggabungkan modul-modul `modules/ink/src` dengan build web resmi Luau menjadi satu skrip. Build web tersebut diunduh satu kali dan dicocokkan dengan checksum. Sebuah worker di browser memakai skrip itu untuk mengompilasi dan memainkan cerita, serta mengulangi pilihan setelah setiap perubahan.

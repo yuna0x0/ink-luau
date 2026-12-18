@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` exécute une histoire pour chaque joueur sur le serveur. Le client reçoit les lignes et les choix de son tour actuel, et renvoie un choix. Construisez le modèle avec `rojo build roblox.project.json -o InkRoblox.rbxm` et placez-le dans `ReplicatedStorage`.
+[Parlez à votre premier PNJ](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>Fonctionnement du modèle</summary>
+
+- `ServerScriptService > InkDialogue` relie l’interaction du personnage à l’histoire. Les liens `NPC` et `Project` restent valides après un changement de nom.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` affiche le dialogue et les choix. Chaque joueur choisit sa réponse.
+
+Le modèle inclut déjà `InkRoblox`. Pour un autre jeu, suivez les étapes d’installation manuelle ci-dessous.
+
+</details>
+
+`InkRoblox` exécute une histoire pour chaque joueur sur le serveur. Le client reçoit les lignes et les choix de son tour actuel, et renvoie un choix.
+
+Téléchargez [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) et placez le modèle dans `ReplicatedStorage`.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Serveur
+
+[Interaction](../../reference/interaction/) lance une conversation à partir d’un ProximityPrompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Un projet enregistré par le plugin Studio, ou toute histoire compilée en JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- Commence au knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` s’exécute pour chaque joueur. Liez-y les fonctions et les observateurs. Toutes les options figurent dans la [référence de l’API](../../reference/server/#options).
+
+Pour tester dans Studio, [connectez InkDebugger](../../reference/ink-debugger/) après `Server.new` dans le script du serveur.
+
+Pour des histoires indépendantes, appelez [`Server.group`](../../reference/server/#servergroup) une seule fois à la place de `Server.new`. Donnez un identifiant stable à chaque histoire et définissez `store` sur le groupe pour les sauvegarder ensemble.
 
 ## Client
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+Le modèle autorise la réinitialisation. Activez `DisableResetDuringDialogue` pour la bloquer durant le dialogue. Laissez cette option désactivée si le jeu gère déjà la réinitialisation.
+
 [`DialogueView`](../dialogue/) est un exemple d’interface. Pour utiliser la vôtre, affichez-y `turn.lines` et `turn.choices`.
 
 ## Tours
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 Le serveur enregistre chaque minute, au départ du joueur et à la fermeture du serveur. Un verrou protège la session active. `server:Save(player)` demande un enregistrement à la fin du tour en cours.
 
+La mort ou l’éloignement ferme le dialogue. En cas de déconnexion, `store` enregistre le dernier tour complet. Le modèle ne configure pas de stockage.
+
+Enregistrez les récompenses avec le récit ou évitez de les accorder deux fois. ink ne peut pas annuler les changements dans un inventaire séparé.
+
 ## Limites et vérifications
 
 - L’histoire compilée et l’état restent sur le serveur. Un client ne peut envoyer que le numéro de son tour et l’index d’un choix, au maximum 5 fois par seconde en moyenne, et jusqu’à 10 fois en succession rapide.
@@ -93,7 +114,12 @@ Le serveur enregistre chaque minute, au départ du joueur et à la fermeture du 
 
 ## Exemple
 
-<a href={ferryDemo}>Jouer à The Last Ferry sur Roblox</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Jouer à The Last Ferry sur Roblox</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+Ouvrez **Projet > Ouvrir un projet > Ferry**, modifiez `ferry.ink` et choisissez **Enregistrer le projet dans la place** avant de jouer.
+
+Pour le lieu d’origine de la v0.1.0, choisissez d’abord **Projet > The Last Ferry > Convertir le projet**.
 
 La place d’exemple contient deux personnages, une boutique, un objet dans le sac à dos, un son de frappe et une caméra qui suit le personnage qui parle :
 

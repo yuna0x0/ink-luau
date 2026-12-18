@@ -23,7 +23,7 @@ pnpm dev
 ## Strony
 
 - Poradniki są w `site/src/content/docs`.
-- Strony w `reference` tworzy `tools/reference.mjs` z typów i komentarzy w `src`, `roblox` i `index.d.ts`. Zmień komentarz tam, a nie stronę. Uruchom `pnpm prepare-files`, aby utworzyć je ponownie.
+- Strony w `reference` tworzy `tools/reference.mjs` z typów i komentarzy w `modules/ink/src`, `modules/roblox/src` i `modules/ink/index.d.ts`. Zmień komentarz tam, a nie stronę. Uruchom `pnpm prepare-files`, aby utworzyć je ponownie.
 - Do innych stron linkuj adresami względnymi, takimi jak `../../guides/play/`.
 
 ## Tłumaczenia
@@ -40,4 +40,4 @@ Tłumaczenia powstały przy użyciu AI i nie zostały sprawdzone przez rodzimych
 
 ## Playground
 
-`tools/engine.mjs` łączy moduły z `src` z oficjalną kompilacją Luau dla przeglądarek w jeden skrypt. Ta kompilacja jest pobierana raz i sprawdzana za pomocą sumy kontrolnej. Worker w przeglądarce kompiluje i odtwarza za jej pomocą historię i powtarza wybory po każdej zmianie.
+`tools/engine.mjs` łączy moduły z `modules/ink/src` z oficjalną kompilacją Luau dla przeglądarek w jeden skrypt. Ta kompilacja jest pobierana raz i sprawdzana za pomocą sumy kontrolnej. Worker w przeglądarce kompiluje i odtwarza za jej pomocą historię i powtarza wybory po każdej zmianie.

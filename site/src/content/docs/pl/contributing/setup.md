@@ -28,22 +28,23 @@ Otwórz `test.rbxl` w Roblox Studio, naciśnij Run i odczytaj wyniki w oknie Out
 | Test | Jak go uruchomić |
 | --- | --- |
 | Serwer, klienci i zapisy | Zbuduj `tests/multiplayer` jako miejsce, a `tests/multiplayer/plugin.project.json` jako lokalną wtyczkę, a potem otwórz miejsce w Studio |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` i `pnpm test:roblox-ts`, a potem uruchom `build/ink-roblox-ts.rbxl` w Studio |
 | Pokrycie kodu | `lune run tools/lune/coverage` |
 
 ## Sprawdzanie zmiany
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI uruchamia te kontrole, testy w Lune i Luau oraz buduje wszystkie modele i miejsca. Nie uruchamia Roblox Studio, więc napisz w pull requeście, co zostało tam sprawdzone.
 
 ## Konwencje
 
-- `src` używa tylko biblioteki standardowej Luau.
+- `modules/ink/src` używa tylko biblioteki standardowej Luau.
 - Działanie jest zgodne z oficjalnym kompilatorem i runtime'em. Jeśli różnią się one od dokumentacji inkle, rozstrzyga program.
-- Jeśli zmieniasz publiczne API, zmień też `index.d.ts`. Każdy publiczny element musi mieć komentarz, ponieważ z komentarzy powstaje dokumentacja API.
+- Jeśli zmieniasz publiczne API, zmień też `modules/*/index.d.ts`. Każdy publiczny element musi mieć komentarz, ponieważ z komentarzy powstaje dokumentacja API.
 - Przeczytaj `agent/rules/sources.md`, zanim skopiujesz lub przeniesiesz kod z innego projektu.

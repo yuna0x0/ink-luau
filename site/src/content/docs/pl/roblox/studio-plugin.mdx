@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalacja
@@ -15,9 +16,103 @@ Zainstaluj ink-luau z <a href={creatorStore}>Roblox Creator Store</a>. W Studio 
 <details>
 <summary>Instalacja z pliku</summary>
 
-Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
+Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Porozmawiaj z pierwszym NPC
+
+Masz własne skrypty? Pomiń szablon i otwórz **Projekt > Biblioteki**.
+
+1. Wybierz **Dodaj dialog**. Po pominięciu konfiguracji otwórz **Projekt > Szablon dialogu**.
+2. Noob jest już na scenie. Użyj opcji **Projekt > Szablon dialogu > Zaznacz w Eksploratorze**, aby znaleźć postać i przesunąć ją w Studio.
+3. Kliknij Play w Studio i podejdź do postaci Noob, aby porozmawiać.
+4. Zatrzymaj test, edytuj `main.ink` i wybierz **Zapisz projekt w miejscu**. Zapisz miejsce w Studio.
+
+Projekt `Hello` zawiera kwestie postaci Noob i odpowiedzi do wyboru. Samouczek można pominąć i otworzyć ponownie w menu **Projekt > Szablon dialogu > Samouczek**.
+
+<Tabs>
+  <TabItem label="Dodaj dialog">
+    <Screenshot name="editor-starter" alt="Dodaj postać Noob, którą możesz przesuwać, historię Hello oraz skrypty dialogu wieloosobowego i jego interfejsu." />
+  </TabItem>
+  <TabItem label="Samouczek">
+    <Screenshot name="editor-tour" alt="Projekt Hello zawiera kwestie postaci Noob i odpowiedzi do wyboru" />
+  </TabItem>
+  <TabItem label="Zaznacz w Eksploratorze">
+    <Screenshot name="editor-linked" alt="Powiązana postać (Workspace > Noob), Projekt (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Usuń szablon</summary>
+
+**Projekt > Szablon dialogu > Usuń szablon**
+
+Sprawdź postać i skrypty przed potwierdzeniem. Zmiany lub odwołania z innych obiektów mogą uniemożliwić usunięcie. Użyj polecenia Cofnij w Studio, aby przywrócić szablon.
+
+Historie i biblioteki pozostaną na miejscu. W pustym miejscu szablon dodaje platformę dla Nooba (`Workspace > InkPlatform`). Ona również pozostanie po usunięciu szablonu.
+
+Jeśli połączono kilka historii, zostaw tylko jedną. Jeśli zostanie `Main`, usunięte zostaną postać Noob i oba skrypty szablonu. Po odłączeniu `Main` usunięte zostaną tylko skrypty i ich połączenia.
+
+<Screenshot name="editor-remove" alt="Usuń szablon (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Połącz drugiego NPC</summary>
+
+Plik główny i pliki wczytane przez `INCLUDE` tworzą jedną historię. Każdą zmienną `VAR` zadeklaruj tylko raz. Dwie postacie mogą współdzielić postęp przez różne węzły.
+
+Aby rozdzielić postęp, zapisz drugi projekt jako `Shop`. Szablon grupuje obie historie. Każda może mieć własną zmienną `reply`.
+
+1. **Projekt > Szablon dialogu > Połączone historie > Połącz projekt**
+2. Wybierz `Shop`. Dodaj Nooba lub wybierz w Eksploratorze `ProximityPrompt` na zakotwiczonej części.
+
+Skrypt serwera łączy każdą interakcję z projektem. Skrypt klienta wyświetla dialog.
+
+Pierwsza historia ma ID `Main`. Zmiana nazwy projektu nie zmienia ID. Tak wyglądają dane gracza Alex w widoku serwera.
+
+| Projekt | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Połączone historie (Hello, Shop)" />
+
+**Odłącz**
+
+Możesz odłączyć `Main` lub `Shop`. Druga historia zachowa swój identyfikator. Zniknie tylko połączenie. Postać, monit i projekt pozostaną na miejscu.
+
+Szablon wymaga jednej działającej historii. Aby odłączyć ostatnią, wybierz „**Usuń szablon**”.
+
+</details>
+
+<details>
+<summary>Dlaczego opcja Dodaj dialog jest nieaktywna?</summary>
+
+Jeśli InkRoblox jest nieaktualny, otwórz **Projekt > Biblioteki**, wybierz **Aktualizuj** obok InkRoblox i potwierdź. Ponownie otwórz **Projekt > Szablon dialogu**.
+
+<Screenshot name="editor-blocked" alt="Nie można zainstalować szablonu (InkRoblox 0.1.0)" />
+
+</details>
+
+## Sprawdzanie zmiennych w Studio
+
+Szablon automatycznie łączy InkDebugger. Na własnym serwerze zainstaluj go w **Projekt > Biblioteki** i [podłącz w skrypcie](../../reference/ink-debugger/).
+
+1. **Projekt > Biblioteki > InkDebugger > Ustawienia**
+2. Widok serwera działa także po wyłączeniu panelu. Wybierz **Podgląd**, by sprawdzać wartości, lub **Edycja**, by je zmieniać. Zatwierdź klawiszem Enter.
+3. Podczas testu przełącz na serwer. W Eksploratorze otwórz folder swojego gracza i zmień Value we właściwościach zmiennej. `ServerScriptService > InkDebugger > Debug`
+
+Debugger jest wyłączony w grze poza Studio i na serwerach korzystających z magazynu zapisów historii.
+
+W grupie otwórz najpierw ID historii, a potem gracza. Panel śledzi rozmowę. Szablon resetuje tylko zakończoną historię.
+
+<Screenshot name="editor-debug" alt="Debugowanie (InkDebugger)" />
 
 ## Podgląd
 
@@ -41,13 +136,57 @@ Zacznij wiersz od `*`, aby [dać graczowi wybór](../../getting-started/tour/#ch
 
 ## Zapisz i odzyskaj projekt
 
+Bez uprawnień do skryptów wybierz **Użyj folderów**. Otwórz ponownie historię przez **Projekt > Otwórz projekt**.
+
 1. Wybierz **Zapisz projekt w miejscu**, aby zapisać wszystkie pliki w `ServerStorage.InkStories`.
 2. Przed zamknięciem **zapisz miejsce w Studio**.
 
 Po pierwszym zapisie projektu kliknij kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**, aby zapisać tylko ten plik.
+
+Cofanie i ponawianie zmian w Studio aktualizuje otwarty projekt. W razie konfliktu z niezapisanymi zmianami pliki pozostają otwarte jako wersja robocza.
 
 Brakuje zmian? Sprawdź **Projekt > Szkice lokalne** na tym samym urządzeniu. Przywrócony szkic otworzy się jako osobna kopia.
 
 Jeśli nazwa jest zajęta, wybierz **Zapisz jako…**, aby zachować obie wersje. Opcja **Nadpisz** usuwa pliki, których nie ma w szkicu.
 
 Dzięki [InkRoblox](../games/) każdy gracz może przejść historię własną drogą.
+
+<details>
+<summary>Zmień nazwę folderu projektów</summary>
+
+Użyj jednego folderu bezpośrednio w `ServerStorage`. Przed zmianą nazwy sprawdź, czy atrybut logiczny `InkStoriesRoot` ma wartość `true`. Nowe foldery mają ją domyślnie. W skryptach używaj `Stories.root()`.
+
+</details>
+
+## Biblioteki
+
+**Projekt > Biblioteki**
+
+- Opcja **Aktualizuj** instaluje wersję dołączoną do InkStudio. Jest dostępna tylko dla zweryfikowanych starszych kopii.
+- Aktualizacja InkRoblox obejmuje też dołączoną kopię ink.
+- W przypadku Wally, pesde, roblox-ts lub połączonych pakietów zmień wersję w menedżerze pakietów.
+- Zaktualizuj wtyczkę w Manage Plugins w Studio. Przy instalacji lokalnej ponownie zbuduj i zastąp plik InkStudio.rbxm.
+
+<Tabs>
+  <TabItem label="Biblioteki">
+    <Screenshot name="editor-libraries" alt="Biblioteki (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Aktualizuj">
+    Przed potwierdzeniem sprawdź lokalizację i obie wersje. Ręcznie zainstalowaną kopię aktualizuj tylko wtedy, gdy ma nią zarządzać InkStudio.
+
+    <Screenshot name="editor-update" alt="Aktualizuj (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Własne biblioteki i naprawa</summary>
+
+Przed edycją ustaw atrybut logiczny `InkCustom` biblioteki na `true`. Zachowaj oryginalny numer wersji.
+
+Edytor wykrywa brakujące pliki bez uruchamiania kodu. Sprawdź zmiany w Studio.
+
+Opcja **Przywróć** przywraca pliki tej wersji i zapisuje kopię w `ServerStorage`.
+
+Jeśli biblioteką zarządza inne narzędzie, włącz `InkExternal`, aby chronić ją przed zmianami.
+
+</details>

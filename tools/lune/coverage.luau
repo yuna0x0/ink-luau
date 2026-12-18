@@ -7,7 +7,7 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
--- Runs the tests in the Luau CLI and lists the lines of src/ that no test
+-- Runs the tests in the Luau CLI and lists the lines of modules/ink/src/ that no test
 -- reaches: `lune run tools/lune/coverage`.
 
 local fs = require("@lune/fs")
@@ -27,7 +27,7 @@ local current: { [number]: number }? = nil
 for line in string.gmatch(report, "[^\n]+") do
 	local file = string.match(line, "^SF:(.+)$")
 	if file then
-		local name = string.match(file, "src/(.+)$")
+		local name = string.match(file, "modules/ink/src/(.+)$")
 		current = if name then hits[name] or {} else nil
 		if name and current then
 			hits[name] = current
@@ -49,7 +49,7 @@ table.sort(names)
 
 local allCovered, allLines = 0, 0
 for _, name in names do
-	local source = string.split(fs.readFile(`src/{name}`), "\n")
+	local source = string.split(fs.readFile(`modules/ink/src/{name}`), "\n")
 	local covered, total = 0, 0
 	local missed = {}
 	for i, text in source do

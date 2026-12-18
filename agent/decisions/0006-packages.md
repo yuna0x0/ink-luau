@@ -12,6 +12,8 @@ Wally and pesde already target Luau. Omit the language from their package names 
 
 ## Packaging
 
+[0032](0032-registry-distribution.md) replaces the original layout below. The manifests and TypeScript declarations for ink now live in `modules/ink/`.
+
 - All three packages use `src/init.luau` and include the licence and third-party notices. Keep the runtime free of host and package dependencies.
 - pesde has one active target at a time. Use the commented Roblox target in a separate copy when checking both archives. Keep the Luau target active in the repository.
 - Follow the package layout of `../dollcode-luau`. Track `pnpm-lock.yaml` for the test toolchain. Ignore `pesde.lock` and `wally.lock` for the dependency-free library.

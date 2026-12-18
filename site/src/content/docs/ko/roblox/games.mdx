@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox`는 서버에서 플레이어마다 스토리를 실행합니다. 클라이언트는 현재 턴의 줄과 선택지를 받고, 고른 선택지를 다시 보냅니다. `rojo build roblox.project.json -o InkRoblox.rbxm`으로 모델을 빌드해 `ReplicatedStorage`에 넣으세요.
+[첫 NPC와 대화해 보세요](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>템플릿 작동 방식</summary>
+
+- `ServerScriptService > InkDialogue`는 캐릭터의 대화 버튼과 이야기를 연결합니다. 이름을 바꿔도 `NPC` 및 `Project` 참조는 유지됩니다.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue`는 대사와 선택지를 표시합니다. 플레이어마다 직접 답을 고릅니다.
+
+템플릿에는 이미 `InkRoblox`이 포함되어 있습니다. 다른 게임은 아래의 수동 설정 방법을 따르세요.
+
+</details>
+
+`InkRoblox`는 서버에서 플레이어마다 스토리를 실행합니다. 클라이언트는 현재 턴의 줄과 선택지를 받고, 고른 선택지를 다시 보냅니다.
+
+[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)을 다운로드해 `ReplicatedStorage`에 넣으세요.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## 서버
+
+[Interaction](../../reference/interaction/)은 ProximityPrompt로 대화를 시작합니다.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Studio 플러그인으로 저장한 프로젝트 또는 컴파일된 스토리의 JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- knot `captain`에서 시작합니다
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup`은 플레이어마다 실행됩니다. 함수 바인딩과 관찰자 등록은 여기에서 하세요. 모든 옵션은 [API 레퍼런스](../../reference/server/#options)에 있습니다.
+
+Studio에서 테스트하려면 서버 스크립트의 `Server.new` 다음에 [InkDebugger를 연결하세요](../../reference/ink-debugger/).
+
+독립적인 이야기에는 `Server.new` 대신 [`Server.group`](../../reference/server/#servergroup)을 한 번 호출하세요. 각 이야기에 고정 ID를 지정하세요. 그룹에 `store`를 설정하면 함께 저장됩니다.
 
 ## 클라이언트
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+기본적으로 캐릭터를 초기화할 수 있습니다. 대화 중에만 막으려면 `DisableResetDuringDialogue` 설정을 켜세요. 게임에서 직접 초기화를 처리한다면 꺼 두세요.
+
 [`DialogueView`](../dialogue/)는 예시 인터페이스입니다. 직접 만든 인터페이스를 사용하려면 `turn.lines`와 `turn.choices`를 그 안에 표시하세요.
 
 ## 턴
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 서버는 매분, 플레이어가 나갈 때, 서버가 종료될 때 저장합니다. 잠금으로 활성 세션을 보호합니다. `server:Save(player)` 호출은 현재 턴이 끝난 뒤 저장을 요청합니다.
 
+사망하거나 멀어지면 대화가 닫힙니다. `store` 설정이 있으면 연결이 끊길 때 마지막으로 완료한 턴을 저장합니다. 기본 템플릿에는 저장소가 없습니다.
+
+보상은 이야기와 함께 저장하거나 중복 지급을 방지하세요. ink는 별도 인벤토리의 변경을 되돌릴 수 없습니다.
+
 ## 제한과 검사
 
 - 컴파일된 스토리와 상태는 서버에 남습니다. 클라이언트는 턴 번호와 선택지 인덱스만 보낼 수 있습니다. 평균 초당 최대 5번 보낼 수 있고, 짧은 시간에 연달아서는 10번까지 보낼 수 있습니다.
@@ -93,7 +114,12 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 ## 예제
 
-<a href={ferryDemo}>Roblox에서 The Last Ferry 플레이하기</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Roblox에서 The Last Ferry 플레이하기</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+**프로젝트 > 프로젝트 열기 > Ferry** 메뉴에서 `ferry.ink` 파일을 편집하고 **프로젝트를 플레이스에 저장** 버튼을 누른 뒤 플레이하세요.
+
+v0.1.0 장소에서는 먼저 **프로젝트 > The Last Ferry > 프로젝트 변환** 메뉴를 선택하세요.
 
 예제 플레이스에는 캐릭터 두 명, 상점, 배낭에 들어가는 아이템, 타자 소리, 화자를 따라가는 카메라가 있습니다.
 

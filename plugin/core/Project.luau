@@ -256,6 +256,28 @@ function Project.matches(saved: Files, working: Files): boolean
 	return true
 end
 
+-- Follow place history for unchanged files. A concurrent edit of the same
+-- file needs explicit review, including a removal or a conflicting addition.
+function Project.reconcile(saved: Files, working: Files, restored: Files): Files?
+	local merged = table.clone(working)
+	for name, text in saved do
+		if working[name] == text then
+			merged[name] = restored[name]
+		elseif restored[name] ~= text and working[name] ~= restored[name] then
+			return nil
+		end
+	end
+	for name, text in restored do
+		if not saved[name] then
+			if working[name] and working[name] ~= text then
+				return nil
+			end
+			merged[name] = text
+		end
+	end
+	return merged
+end
+
 -- Imported files expose their names, not their original filesystem paths.
 -- Only resolve names in this project. Do not load modules or read the disk.
 function Project.compile(

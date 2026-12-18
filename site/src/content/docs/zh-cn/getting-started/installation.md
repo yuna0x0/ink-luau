@@ -5,9 +5,100 @@ sidebar:
   order: 2
 ---
 
-要在 Studio 中编写和预览故事，可以从 Roblox Creator Store 或本地文件[安装编辑器](../../roblox/studio-plugin/#install)。如需编译器、运行时和游戏模块，请先复制[仓库](https://github.com/yuna0x0/ink-luau)。
+[与第一个 NPC 对话](../../roblox/studio-plugin/#talk-to-your-first-npc)
 
-[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+要在 Studio 中编写和预览故事，可以从 Roblox Creator Store 或本地文件[安装编辑器](../../roblox/studio-plugin/#install)。
+
+- [ink 模块（ink.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
+- [InkRoblox，包含 ink 模块（InkRoblox.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [Studio 插件（InkStudio.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm)
+- [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+## 多人对话
+
+选择一个包管理器。InkRoblox 会一并安装 ink。在项目文件中更改包版本。InkStudio 不会修改这些副本。
+
+<details>
+<summary>Wally</summary>
+
+```toml
+[dependencies]
+InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`Packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+<details>
+<summary>pesde</summary>
+
+[Rojo](https://docs.pesde.dev/guides/roblox/) → `pesde init` → `roblox` → `pesde/scripts_rojo`
+
+```sh
+pesde add yuna0x0/ink_roblox --alias InkRoblox
+pesde install
+```
+
+`roblox_packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+[npm (roblox-ts)](../../roblox/roblox-ts/)
+
+自己的脚本可按以下方式加载。入门模板使用 Studio 模型。
+
+```luau
+local packages = game:GetService("ReplicatedStorage"):WaitForChild("Packages")
+local InkRoblox = require(packages:WaitForChild("InkRoblox"))
+local Server, Stories, Interaction = InkRoblox.Server, InkRoblox.Stories, InkRoblox.Interaction
+local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
+```
+
+[InkRoblox API](../../reference/server/)
+
+<details>
+<summary>Studio 调试器（可选）</summary>
+
+将 InkDebugger 放在 ServerScriptService 下。请只使用测试数据。
+
+**Wally**
+
+```toml
+[server-dependencies]
+InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`ServerPackages` → `ServerScriptService.ServerPackages`
+
+**pesde**
+
+```sh
+pesde add yuna0x0/ink_debugger --target roblox_server --alias InkDebugger
+pesde install
+```
+
+`roblox_server_packages` → `ServerScriptService.ServerPackages`
+
+```luau
+if game:GetService("RunService"):IsStudio() then
+    local scripts = game:GetService("ServerScriptService")
+    local InkDebugger = require(scripts.ServerPackages.InkDebugger)
+    InkDebugger.attach(server, "View")
+end
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## 编译器和运行时
 
@@ -15,7 +106,7 @@ sidebar:
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.1.0"
+ink = "yuna0x0/ink@0.2.0"
 ```
 
 ```sh
@@ -31,7 +122,7 @@ pesde install
 
 ## Luau、Lune 和其他环境
 
-将文件夹 `src` 复制到你的项目中，并命名为 `ink`：
+将文件夹 `modules/ink/src` 复制到你的项目中，并命名为 `ink`：
 
 ```luau
 local ink = require("./ink")
@@ -55,7 +146,7 @@ rokit install
 local ink = require(game:GetService("ReplicatedStorage").ink)
 ```
 
-在 Rojo 项目中，也可以将 `$path` 指向 `src` 文件夹。
+在 Rojo 项目中，也可以将 `$path` 指向 `modules/ink/src` 文件夹。
 
 ## roblox-ts
 

@@ -23,7 +23,7 @@ pnpm dev
 ## Pages
 
 - Les guides sont dans `site/src/content/docs`.
-- Les pages de `reference` sont écrites par `tools/reference.mjs` à partir des types et des commentaires de `src`, `roblox` et `index.d.ts`. Modifiez le commentaire à cet endroit, pas la page. Exécutez `pnpm prepare-files` pour les réécrire.
+- Les pages de `reference` sont écrites par `tools/reference.mjs` à partir des types et des commentaires de `modules/ink/src`, `modules/roblox/src` et `modules/ink/index.d.ts`. Modifiez le commentaire à cet endroit, pas la page. Exécutez `pnpm prepare-files` pour les réécrire.
 - Utilisez des adresses relatives pour les liens vers d’autres pages, comme `../../guides/play/`.
 
 ## Traductions
@@ -40,4 +40,4 @@ Les traductions ont été faites avec l’IA et n’ont pas été relues par des
 
 ## Bac à sable
 
-`tools/engine.mjs` réunit les modules de `src` et la version web officielle de Luau en un seul script. Cette version web est téléchargée une fois et vérifiée avec une somme de contrôle. Un worker dans le navigateur s’en sert pour compiler et jouer l’histoire, et refait les choix après chaque modification.
+`tools/engine.mjs` réunit les modules de `modules/ink/src` et la version web officielle de Luau en un seul script. Cette version web est téléchargée une fois et vérifiée avec une somme de contrôle. Un worker dans le navigateur s’en sert pour compiler et jouer l’histoire, et refait les choix après chaque modification.

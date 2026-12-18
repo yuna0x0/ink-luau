@@ -7,16 +7,48 @@
 				"$path": "include",
 				"node_modules": {
 					"$className": "Folder",
-					"@rbxts": { "$path": "node_modules/@rbxts" },
-					"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+					"@rbxts": {
+						"$path": "node_modules/@rbxts"
+					},
+					"@yuna0x0": {
+						"$className": "Folder",
+						"ink-luau": {
+							"$path": "node_modules/@yuna0x0/ink-luau"
+						},
+						"ink-roblox": {
+							"$path": "node_modules/@yuna0x0/ink-roblox"
+						}
+					}
 				}
 			}
 		},
 		"ServerStorage": {
-			"stories": { "$path": "stories.luau" }
+			"stories": {
+				"$path": "stories.luau"
+			}
 		},
 		"ServerScriptService": {
-			"tests": { "$path": "out" }
+			"tests": {
+				"$path": "out/server"
+			},
+			"node_modules": {
+				"$className": "Folder",
+				"@yuna0x0": {
+					"$className": "Folder",
+					"ink-debugger": {
+						"$path": "node_modules/@yuna0x0/ink-debugger"
+					}
+				}
+			}
+		},
+		"StarterPlayer": {
+			"$path": "place/starterplayer.project.json",
+			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
+				"tests": {
+					"$path": "out/client"
+				}
+			}
 		}
 	}
 }

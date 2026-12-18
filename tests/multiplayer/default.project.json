@@ -7,8 +7,8 @@
 		},
 		"ReplicatedStorage": {
 			"InkRoblox": {
-				"$path": "../../roblox",
-				"ink": { "$path": "../../src" }
+				"$path": "../../modules/roblox/src",
+				"ink": { "$path": "../../modules/ink/src" }
 			}
 		},
 		"ServerScriptService": {

@@ -1,5 +1,5 @@
 // The playground runs the ink library in Luau's own web build. This joins that
-// build, the modules of src/ and the code that connects them into one script.
+// build, the modules of modules/ink/src/ and the code that connects them into one script.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,7 +30,7 @@ async function download() {
 
 // The web build has no `require`, so the modules become functions in one chunk.
 function library() {
-	const source = new URL("src/", root);
+	const source = new URL("modules/ink/src/", root);
 	const names = readdirSync(source, { recursive: true })
 		.map((file) => file.replaceAll("\\", "/"))
 		.filter((file) => file.endsWith(".luau"))

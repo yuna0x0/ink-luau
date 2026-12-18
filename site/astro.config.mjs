@@ -7,6 +7,7 @@ import { defineConfig, passthroughImageService } from "astro/config";
 
 import { headingIds } from "./src/heading-ids.mjs";
 import ink from "./src/ink-grammar.mjs";
+import { referenceGroups, referenceLabels } from "./src/reference.mjs";
 import { languages } from "./src/languages.mjs";
 
 // The address of the published site, with its folder if it has one
@@ -70,7 +71,19 @@ export default defineConfig({
 				group("site.gettingStarted", "getting-started"),
 				group("site.guides", "guides"),
 				group("site.roblox", "roblox"),
-				group("site.reference", "reference"),
+				{
+					...translated("site.reference"),
+					items: [
+						{ slug: "reference/overview", ...translated("site.apiOverview") },
+						...referenceGroups.map(({ label, pages }) => ({
+							...(label.startsWith("site.") ? translated(label) : { label }),
+							items: pages.map((page) => ({
+								slug: "reference/" + page,
+								...(referenceLabels[page] ? translated(referenceLabels[page]) : {}),
+							})),
+						})),
+					],
+				},
 				group("site.contributing", "contributing"),
 			],
 		}),

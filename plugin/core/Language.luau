@@ -35,6 +35,7 @@ Language.all = {
 } :: { [string]: any }
 
 local current: Texts = English
+local selected = "en"
 
 -- The language for a locale such as `de_DE`, `pt-PT` or `zh_TW`
 function Language.find(locale: string): string
@@ -55,7 +56,13 @@ function Language.find(locale: string): string
 end
 
 function Language.use(locale: string)
-	current = Language.all[Language.find(locale)]
+	selected = Language.find(locale)
+	current = Language.all[selected]
+end
+
+-- Match the tutorial screenshot to the current translation.
+function Language.locale(): string
+	return selected
 end
 
 -- Replaces `{name}` in a text with the value of that name.

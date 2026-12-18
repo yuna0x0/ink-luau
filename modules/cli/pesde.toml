@@ -1,0 +1,17 @@
+name = "yuna0x0/ink_cli"
+version = "0.2.0"
+description = "Compile ink stories and export Roblox translation tables with Lune"
+license = "MIT"
+authors = ["yuna0x0 <yuna@yuna0x0.com>"]
+repository = "https://github.com/yuna0x0/ink-luau"
+includes = ["pesde.toml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "src/**/*.luau"]
+
+[target]
+environment = "lune"
+bin = "src/main.luau"
+
+[indices]
+default = "https://github.com/pesde-pkg/index"
+
+[dependencies]
+ink = { workspace = "yuna0x0/ink", version = "=", target = "luau" }

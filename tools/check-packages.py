@@ -1,5 +1,6 @@
 """Build and inspect the release archives without publishing. Requires Python 3.11+."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -43,65 +44,201 @@ def read_package(path):
     return files
 
 
-def check(path, manifest, extra=()):
+def check(path, folder, manifest, kind):
     files = read_package(path)
-    expected = common | {name: Path(name).read_bytes() for name in extra}
+    expected = {p.relative_to(folder).as_posix(): p for p in (folder / "src").rglob("*") if p.is_file()}
+    for name in ["LICENSE", "THIRD-PARTY-NOTICES.md", "README.md"]:
+        expected[name] = folder / name
+    if path.suffix == ".tgz":
+        expected["index.d.ts"] = folder / "index.d.ts"
+    if path.suffix == ".zip":
+        expected["default.project.json"] = folder / "default.project.json"
     diff = files.keys() ^ (expected.keys() | {manifest})
     require(not diff, f"{path}: unexpected or missing files {sorted(diff)}")
-    for name, data in expected.items():
-        # Wally serializes the Rojo project with its own indentation.
+    for name, source in expected.items():
         if name == "default.project.json":
-            require(json.loads(files[name]) == json.loads(data), f"{path}: changed Rojo project")
+            require(json.loads(files[name]) == json.loads(source.read_bytes()), "Changed Rojo project")
         else:
-            require(files[name] == data, f"{path}: content mismatch in {name}")
-    print(f"Verified {len(files)} files in {path}")
-    return files[manifest].decode()
+            require(files[name] == source.read_bytes(), f"{path}: content mismatch in {name}")
+    if manifest == "package.json":
+        data = json.loads(files[manifest])
+        original = json.loads((folder / manifest).read_bytes())
+        require(data == original, f"Changed npm manifest in {path}")
+        require(data["main"] in files and data["types"] in files, "Missing entry point")
+        require("scripts" not in data and not data.get("private"), "Unexpected npm lifecycle or scope")
+        require(data["publishConfig"] == {"access": "public"}, "Unexpected npm publish settings")
+        require(data["repository"] == {
+            "type": "git",
+            "url": "git+https://github.com/yuna0x0/ink-luau.git",
+            "directory": f"modules/{kind}",
+        }, "Check npm provenance repository")
+        require(len(set(data["keywords"])) == len(data["keywords"]), "Duplicate npm keywords")
+        deps = {"@yuna0x0/ink-luau": version} if kind == "roblox" else {}
+        peers = {"@yuna0x0/ink-roblox": version} if kind == "debugger" else {}
+        require(data.get("dependencies", {}) == deps and data.get("peerDependencies", {}) == peers,
+                f"Wrong npm dependencies for {kind}")
+        require(not any(data.get(key) for key in (
+            "optionalDependencies", "devDependencies", "bundledDependencies", "bundleDependencies", "peerDependenciesMeta"
+        )), "Unexpected npm dependency settings")
+        name = "@yuna0x0/" + ("ink-luau" if kind == "ink" else names[kind])
+    elif manifest == "wally.toml":
+        doc = tomllib.loads(files[manifest].decode())
+        data = doc["package"]
+        name = "yuna0x0/" + names[kind]
+        require(data["realm"] == ("server" if kind == "debugger" else "shared"), "Wrong realm")
+        if kind == "roblox":
+            require(doc["dependencies"]["ink"] == "yuna0x0/ink@=" + version, "Wrong Wally dependency")
+    else:
+        data = tomllib.loads(files[manifest].decode())
+        name = "yuna0x0/" + names[kind].replace("-", "_")
+        target = data["target"]
+        env = {"debugger": "roblox_server", "cli": "lune"}.get(kind, "luau" if folder.parent.name == "tools" else "roblox")
+        require(target["environment"] == env, f"Expected {env}")
+        require(target.get("lib", target.get("bin")) == ("src/main.luau" if kind == "cli" else "src/init.luau"), "Wrong entry point")
+        if env.startswith("roblox"):
+            require(target["build_files"] == ["src"], "Wrong build files")
+        if kind in ("cli", "roblox"):
+            dep = data["dependencies"]["ink"]
+            require((dep["name"], dep["version"], dep["target"]) ==
+                    ("yuna0x0/ink", "=" + version, "luau" if kind == "cli" else "roblox"), "Wrong pesde dependency")
+    require((data["name"], data["version"], data["license"]) == (name, version, "MIT"), f"Check {name}")
+    author = workspace["author"]
+    require(data.get("authors", [data.get("author")]) == [author], f"Check {name} author")
+    print(f"Verified {name} ({len(files)} files) in {path}")
 
 
-package = json.loads(Path("package.json").read_text())
-version = package["version"]
-name = "yuna0x0/ink"
-require(package["name"] == "@yuna0x0/ink-luau" and package["main"] == "src/init.luau"
-        and package["types"] == "index.d.ts", "Check npm name and entry points")
-common = {p.as_posix(): p.read_bytes() for p in Path("src").rglob("*.luau")}
-require("src/init.luau" in common, "Run from the repository root")
-for notice in ("README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"):
-    common[notice] = Path(notice).read_bytes()
+def write_json(file, data):
+    file.write_text(json.dumps(data, indent=2) + "\n")
 
+
+def stage(parent, kind, registry):
+    module = Path("modules") / kind
+    folder = parent / kind
+    src = folder / "src"
+    src.mkdir(parents=True)
+    for file in ("LICENSE", "THIRD-PARTY-NOTICES.md"):
+        shutil.copyfile(file, folder / file)
+    shutil.copyfile(module / "README.md", folder / "README.md")
+    for file in (module / "src").rglob("*.luau"):
+        dest = src / file.relative_to(module / "src")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(file, dest)
+    if kind == "cli":
+        (src / "core").mkdir()
+        for lib in ("Strings", "Tags"):
+            shutil.copyfile(Path("modules/roblox/src/core") / (lib + ".luau"), src / "core" / (lib + ".luau"))
+        adapter = src / "dependencies.luau"
+        adapter.write_text(adapter.read_text().replace("../../ink/src", "../luau_packages/ink")
+                           .replace("../../roblox/src/core/Strings", "./core/Strings"))
+    else:
+        project = json.loads(Path(projects[kind] + ".project.json").read_text())
+        attrs = project["tree"]["$attributes"]
+        require(attrs["InkVersion"] == version, "Version mismatch in " + kind)
+        attrs["InkExternal"] = True
+        write_json(src / "init.meta.json", {"attributes": attrs})
+        if kind == "debugger":
+            (src / "InkDebugger.luau").rename(src / "init.luau")
+            panel = project["tree"]["Panel"]
+            write_json(src / "Panel.meta.json", {"properties": panel["$properties"], "attributes": panel["$attributes"]})
+        if kind == "roblox":
+            entry = module / "entry.luau"
+            shutil.copyfile(entry, src / "init.luau")
+            imports = {"npm": 'script.Parent.Parent.Parent["ink-luau"].src',
+                       "wally": "script.Parent.Parent.ink",
+                       "pesde": "script.Parent.Parent.roblox_packages.ink"}
+            header = entry.read_text().split("]]", 1)[0] + "]]\n\n"
+            if registry == "npm":
+                # A conflicting version can be nested in node_modules, outside the Rojo mapping.
+                body = f'''local runtime = {imports["npm"]}
+assert(
+	runtime:GetAttribute("InkVersion") == script.Parent:GetAttribute("InkVersion"),
+	"Install matching versions of @yuna0x0/ink-luau and @yuna0x0/ink-roblox"
+)
+return require(runtime)
+'''
+            else:
+                body = "return require(" + imports[registry] + ")\n"
+            (src / "ink.luau").write_text(header + body)
+    if registry == "npm":
+        for file in ("package.json", "index.d.ts"):
+            shutil.copyfile(module / file, folder / file)
+    elif registry == "wally":
+        shutil.copyfile(module / "wally.toml", folder / "wally.toml")
+        if kind == "ink":
+            project["tree"]["$path"] = "src"
+            del project["tree"]["$attributes"]
+        else:
+            project = {"name": names[kind], "tree": {"$path": "src"}}
+        write_json(folder / "default.project.json", project)
+    else:
+        data = (module / "pesde.toml").read_text()
+        if kind == "ink" and parent.name == "game":
+            data = data.replace('environment = "luau"', 'environment = "roblox"\nbuild_files = ["src"]', 1)
+            data = data.replace('"src/**/*.luau"]', '"src/**/*.luau", "src/*.json"]')
+        elif kind == "ink":
+            (src / "init.meta.json").unlink()
+        (folder / "pesde.toml").write_text(data)
+    return folder
+
+
+def pesde(group, members, environment):
+    parent = out / "pesde" / group
+    for kind in members:
+        stage(parent, kind, "pesde")
+    # Workspace dependencies are rewritten to exact registry versions on publish.
+    (parent / "pesde.toml").write_text(
+        'name = "yuna0x0/build"\nprivate = true\nversion = "0.0.0"\n'
+        f'workspace_members = {json.dumps(members)}\n[target]\nenvironment = "{environment}"\n'
+        '[indices]\ndefault = "https://github.com/pesde-pkg/index"\n')
+    if group == "game":
+        with (parent / "pesde.toml").open("a") as file:
+            file.write('[dependencies]\nInkRoblox = { workspace = "yuna0x0/ink_roblox", version = "=" }\n'
+                       'InkDebugger = { workspace = "yuna0x0/ink_debugger", version = "=", target = "roblox_server" }\n')
+    run("pesde", "install", cwd=parent)
+    for kind in members:
+        folder = parent / kind
+        run("pesde", "publish", "--dry-run", cwd=folder)
+        check(folder / "package.tar.gz", folder, "pesde.toml", kind)
+
+
+def pack_npm(kind):
+    folder = stage(out / "npm", kind, "npm")
+    tarball = out / (kind + ".tgz")
+    run("pnpm", "pack", "--ignore-scripts", "--out", tarball, cwd=folder)
+    check(tarball, folder, "package.json", kind)
+    run("npm", "stage", "publish", tarball, "--dry-run", "--offline", "--provenance", "--ignore-scripts", "--access", "public",
+        "--registry=https://registry.npmjs.org/", cwd=out)
+    digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print(f"{kind}_sha256={digest}", file=output)
+    print(f"{kind} SHA-256: {digest}")
+
+
+names = {"ink": "ink", "roblox": "ink-roblox", "debugger": "ink-debugger", "cli": "ink-cli"}
+projects = {"ink": "default", "roblox": "roblox", "debugger": "debugger"}
+workspace = json.loads(Path("package.json").read_text())
+require(workspace.get("private") is True, "Keep the repository root private on npm")
+version = workspace["version"]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--npm-only", action="store_true")
+parser.add_argument("--output", type=Path, help="New output directory")
+args = parser.parse_args()
 Path("build").mkdir(exist_ok=True)
-out = Path(tempfile.mkdtemp(prefix="packages-", dir="build")).resolve()
-run("wally", "package", "--output", out / "ink.zip")
-wally = tomllib.loads(check(out / "ink.zip", "wally.toml", ["default.project.json"]))["package"]
-require((wally["name"], wally["version"], wally["realm"]) == (name, version, "shared"),
-        "Check the Wally package name, version and realm")
-
-for target in ("luau", "roblox"):
-    folder = out / f"pesde-{target}"
-    for filename in common:
-        dest = folder / filename
-        dest.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(filename, dest)
-    manifest = Path("pesde.toml").read_text()
-    expected = {"environment": target, "lib": "src/init.luau"}
-    if target == "roblox":
-        expected["build_files"] = ["src"]
-        manifest = manifest.replace('environment = "luau"', 'environment = "roblox"\nbuild_files = ["src"]', 1)
-    (folder / "pesde.toml").write_text(manifest)
-    run("pesde", "install", cwd=folder)
-    run("pesde", "publish", "--dry-run", cwd=folder)
-    data = tomllib.loads(check(folder / "package.tar.gz", "pesde.toml"))
-    require((data["name"], data["version"], data["target"]) == (name, version, expected),
-            f"Check the pesde {target} package name, version and target")
-
-tarball = out / "ink.tgz"
-run("pnpm", "pack", "--out", tarball)
-npm = json.loads(check(tarball, "package.json", ["index.d.ts"]))
-for key in ("name", "version", "main", "types", "license", "repository"):
-    require(npm[key] == package[key], f"Check npm {key}")
-run("pnpm", "stage", "publish", tarball, "--dry-run", "--no-git-checks", "--ignore-scripts", "--access", "public")
-digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
-if os.getenv("GITHUB_OUTPUT"):
-    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-        print(f"npm_sha256={digest}", file=output)
-print(f"npm SHA-256: {digest}")
+if args.output:
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+else:
+    out = Path(tempfile.mkdtemp(prefix="registry-", dir="build")).resolve()
+print(f"Preparing {out}", flush=True)
+for kind in projects:
+    pack_npm(kind)
+    if not args.npm_only:
+        folder = stage(out / "wally", kind, "wally")
+        archive = out / (kind + ".zip")
+        run("wally", "package", "--output", archive, cwd=folder)
+        check(archive, folder, "wally.toml", kind)
+if not args.npm_only:
+    pesde("game", ["ink", "roblox", "debugger"], "roblox")
+    pesde("tools", ["ink", "cli"], "lune")
 print(f"Checked v{version} in {out}")

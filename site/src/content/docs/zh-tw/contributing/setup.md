@@ -28,22 +28,23 @@ rojo build test.project.json -o test.rbxl
 | 測試 | 執行方式 |
 | --- | --- |
 | 伺服器、用戶端與存檔 | 將 `tests/multiplayer` 建置為地點（place），將 `tests/multiplayer/plugin.project.json` 建置為本機外掛程式，然後在 Studio 中開啟該地點 |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | 執行 `pnpm install --frozen-lockfile` 與 `pnpm test:roblox-ts`，然後在 Studio 中執行 `build/ink-roblox-ts.rbxl` |
 | 涵蓋率 | `lune run tools/lune/coverage` |
 
 ## 檢查變更
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI 會執行這些檢查、Lune 與 Luau 中的測試，並建置所有模型與地點。CI 不會執行 Roblox Studio，因此請在 pull request 中說明你在 Studio 中檢查了哪些項目。
 
 ## 慣例
 
-- `src` 只使用 Luau 標準程式庫。
+- `modules/ink/src` 只使用 Luau 標準程式庫。
 - 行為依循官方的編譯器與執行階段。如果它們與 inkle 的文件不一致，以程式的行為為準。
-- 如果你變更公開 API，也請變更 `index.d.ts`。每個公開成員都需要註解，因為 API 參考是由註解產生的。
+- 如果你變更公開 API，也請變更 `modules/*/index.d.ts`。每個公開成員都需要註解，因為 API 參考是由註解產生的。
 - 從其他專案複製或移植程式碼之前，請先閱讀 `agent/rules/sources.md`。

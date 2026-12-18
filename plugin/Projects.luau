@@ -80,11 +80,14 @@ return function(root: Frame, open: (Folder, string?) -> ())
 		list.Visible = count > 0
 		message.Visible = count == 0
 		if #folders == 0 then
-			message.RichText = true
-			message.Text = Language.text("noProjects", {
-				new = Controls.projectPath("new"),
-				import = Controls.projectPath("import"),
-			})
+			local _, conflict = Storage.root()
+			message.RichText = not conflict
+			message.Text = if conflict
+				then Language.text("rootFolder")
+				else Language.text("noProjects", {
+					new = Controls.projectPath("new"),
+					import = Controls.projectPath("import"),
+				})
 			message.TextXAlignment = Enum.TextXAlignment.Left
 			local bottom = Controls.wrap(message, 18, 48, 524)
 			panel.Size = px(560, bottom + 18)
@@ -112,20 +115,30 @@ return function(root: Frame, open: (Folder, string?) -> ())
 			hide()
 		end
 	end)
+	local function populate()
+		folders = Storage.projects()
+		selected, file = Storage.selected()
+		local index = if selected then table.find(folders, selected) else nil
+		if index then
+			table.insert(folders, 1, table.remove(folders, index) :: Folder)
+		end
+		filter.Visible = #folders > 0
+		draw()
+	end
 	return {
+		refresh = function()
+			if shield.Visible then
+				local scroll = list.CanvasPosition
+				populate()
+				list.CanvasPosition = scroll
+			end
+		end,
 		visible = function()
 			return shield.Visible
 		end,
 		show = function()
-			folders = Storage.projects()
-			selected, file = Storage.selected()
-			local index = if selected then table.find(folders, selected) else nil
-			if index then
-				table.insert(folders, 1, table.remove(folders, index) :: Folder)
-			end
 			filter.Text = ""
-			filter.Visible = #folders > 0
-			draw()
+			populate()
 			shield.Visible = true
 		end,
 	}

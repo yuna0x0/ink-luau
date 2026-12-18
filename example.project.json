@@ -1,6 +1,9 @@
 {
 	"name": "ink example",
-	"syncRules": [{ "pattern": "*.ink", "use": "text", "suffix": ".ink" }],
+	"syncRules": [
+		{ "pattern": "*.ink", "use": "text", "suffix": ".ink" },
+		{ "pattern": "*.ink.json", "use": "text", "suffix": ".ink.json" }
+	],
 	"tree": {
 		"$path": "place",
 		"LocalizationService": {
@@ -15,7 +18,33 @@
 			"Server": { "$path": "example/Server.server.luau" }
 		},
 		"ServerStorage": {
-			"ferry": { "$path": "example/ferry.ink" }
+			"InkStories": {
+				"$className": "Folder",
+				"$attributes": { "InkStoriesRoot": true },
+				"Ferry": {
+					"$className": "Folder",
+					"$attributes": {
+						"InkProject": true,
+						"InkProjectVersion": 1,
+						"InkMain": "ferry.ink",
+						"InkFerry": true
+					},
+					"$properties": {
+						"ExplorerIconContent": { "Content": { "Uri": "rbxassetid://109737400525900" } }
+					},
+					"Compiled": { "$path": "example/ferry.ink.json" },
+					"Sources": {
+						"$className": "Folder",
+						"ferry.ink": {
+							"$className": "ModuleScript",
+							"$properties": {
+								"Source": "-- An ink file. Its text is in the child `Text`.\n-- With the ink plugin, a double-click opens the ink editor.\nreturn nil\n"
+							},
+							"Text": { "$path": "example/ferry.ink" }
+						}
+					}
+				}
+			}
 		},
 		"StarterPlayer": {
 			"$path": "place/starterplayer.project.json",

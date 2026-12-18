@@ -7,8 +7,11 @@ sidebar:
 
 | フォルダ | 内容 |
 | --- | --- |
-| `src` | ランタイムと、`src/compiler` のコンパイラ |
-| `roblox` | Roblox レイヤー。`roblox/core` は Roblox の API を使わない |
+| `modules/ink/src` | ランタイムと、`modules/ink/src/compiler` のコンパイラ |
+| `modules/roblox/src` | Roblox レイヤー。`modules/roblox/src/core` は Roblox の API を使わない |
+| `modules/debugger` | Studio で変数を確認 |
+| `modules/cli` | 物語をコンパイルして翻訳を出力 |
+| `starter` | NPC と会話のテンプレート |
 | `plugin` | Studio プラグイン。`plugin/core` は Studio の API を使わない |
 | `example` | サンプルのプレース |
 | `place` | すべてのプレースに共通の設定 |
@@ -19,7 +22,7 @@ sidebar:
 
 ## ランタイムとコンパイラ
 
-`src/init.luau` は公開 API をエクスポートします。
+`modules/ink/src/init.luau` は公開 API をエクスポートします。
 
 | モジュール | 目的 |
 | --- | --- |

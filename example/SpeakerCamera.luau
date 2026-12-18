@@ -183,7 +183,7 @@ local function transition(goal: CFrame, focus: CFrame, lens: number, approach: C
 	local camera = Workspace.CurrentCamera
 	local start, startFocus, startLens = camera.CFrame, camera.Focus, camera.FieldOfView
 	local elapsed = 0
-	render = function(view, dt)
+	render = function(view: Camera, dt: number)
 		elapsed += dt
 		local reduced = GuiService.ReducedMotionEnabled
 		local alpha = if reduced then 1 else ease(elapsed, MOVE)

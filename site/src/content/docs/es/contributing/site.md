@@ -23,7 +23,7 @@ pnpm dev
 ## Páginas
 
 - Las guías están en `site/src/content/docs`.
-- `tools/reference.mjs` escribe las páginas de `reference` a partir de los tipos y comentarios de `src`, `roblox` e `index.d.ts`. Cambia el comentario ahí, no la página. Ejecuta `pnpm prepare-files` para volver a escribirlas.
+- `tools/reference.mjs` escribe las páginas de `reference` a partir de los tipos y comentarios de `modules/ink/src`, `modules/roblox/src` e `modules/ink/index.d.ts`. Cambia el comentario ahí, no la página. Ejecuta `pnpm prepare-files` para volver a escribirlas.
 - Enlaza a otras páginas con direcciones relativas, como `../../guides/play/`.
 
 ## Traducciones
@@ -40,4 +40,4 @@ Las traducciones se hicieron con IA y no las han revisado hablantes nativos. Las
 
 ## Playground
 
-`tools/engine.mjs` une los módulos de `src` con la versión web oficial de Luau en un solo script. La versión web se descarga una vez y se verifica con una suma de comprobación. Un worker del navegador compila y ejecuta la historia con ese script, y repite las elecciones después de cada cambio.
+`tools/engine.mjs` une los módulos de `modules/ink/src` con la versión web oficial de Luau en un solo script. La versión web se descarga una vez y se verifica con una suma de comprobación. Un worker del navegador compila y ejecuta la historia con ese script, y repite las elecciones después de cada cambio.

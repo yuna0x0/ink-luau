@@ -1,64 +1,136 @@
 name: Stage npm package
+run-name: Stage ${{ inputs.module }} from ${{ github.ref_name }} for npm review
 
 on:
   workflow_dispatch:
+    inputs:
+      module:
+        description: Choose one package (ink-luau, ink-roblox or ink-debugger)
+        required: true
+        type: choice
+        options: [ink, roblox, debugger]
 
 permissions:
   contents: read
 
 concurrency:
-  group: npm-stage-${{ github.ref }}
+  group: npm-stage-${{ inputs.module }}
   cancel-in-progress: false
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      package: ${{ steps.release.outputs.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - name: Require the published immutable release for this tag
+      - name: Require a published immutable release at this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = yuna0x0/ink-luau
           version=$(jq -er .version package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$GITHUB_REF" = "refs/tags/v$version"
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" |
             jq -e --arg tag "v$version" '.tag_name == $tag and .immutable == true and .draft == false and .prerelease == false'
           test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/v$version" --jq .sha)"
 
+      - name: Check the selected version and its published dependency
+        id: release
+        env:
+          MODULE: ${{ inputs.module }}
+        run: |
+          set -euo pipefail
+          case "$MODULE" in
+            ink) package=ink-luau ;;
+            roblox) package=ink-roblox ;;
+            debugger) package=ink-debugger ;;
+            *) exit 1 ;;
+          esac
+          manifest="modules/$MODULE/package.json"
+          version=$(jq -er .version package.json)
+          name="@yuna0x0/$package"
+          jq -e --arg name "$name" --arg v "$version" '.name == $name and .version == $v' "$manifest"
+          registry=https://registry.npmjs.org
+          if ! curl -fsS --retry 2 "$registry/@yuna0x0%2f$package" > "$RUNNER_TEMP/current.json"; then
+            echo "::error::Cannot read $name from npm. Check the registry and first-time setup."
+            exit 1
+          fi
+          if ! jq -e --arg v "$version" --arg name "$name" '
+            .name == $name and (.versions | type == "object" and (has($v) | not)) and
+            ((."dist-tags".latest | split(".") | map(tonumber)) < ($v | split(".") | map(tonumber)))
+          ' "$RUNNER_TEMP/current.json"; then
+            echo "::error::Expected a new version of $name above the current latest tag."
+            exit 1
+          fi
+          dependency=$(jq -r '(.dependencies // .peerDependencies // {}) | keys[]' "$manifest")
+          if [[ -n "$dependency" ]]; then
+            required=$(jq -er --arg dep "$dependency" '(.dependencies // .peerDependencies)[$dep]' "$manifest")
+            if ! curl -fsS --retry 2 "$registry/${dependency//\//%2f}/$required" |
+              jq -e --arg name "$dependency" --arg v "$required" '.name == $name and .version == $v'; then
+              echo "::error::Confirm $dependency@$required is public before staging $name."
+              exit 1
+            fi
+          fi
+          echo "package=$name" >> "$GITHUB_OUTPUT"
+
   ci:
     needs: verify
     uses: ./.github/workflows/ci.yml
+    with:
+      npm_module: ${{ inputs.module }}
 
   stage:
-    needs: ci
+    needs: [verify, ci]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: release
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
+      - name: Require the CI artifact and digest
+        env:
+          ARCHIVE_ID: ${{ needs.ci.outputs.archive_id }}
+          EXPECTED_SHA256: ${{ needs.ci.outputs.archive_sha256 }}
+        run: |
+          [[ "$ARCHIVE_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$EXPECTED_SHA256" =~ ^[a-f0-9]{64}$ ]]
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           package-manager-cache: false
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          run_install: false
+          artifact-ids: ${{ needs.ci.outputs.archive_id }}
+          path: ${{ runner.temp }}/verified
+          merge-multiple: true
+          digest-mismatch: error
 
-      - name: Stage with provenance for approval on npm
+      - name: Stage the tested archive for approval on npm
+        working-directory: ${{ runner.temp }}/verified
         env:
-          EXPECTED_SHA256: ${{ needs.ci.outputs.npm_sha256 }}
+          MODULE: ${{ inputs.module }}
+          PACKAGE: ${{ needs.verify.outputs.package }}
+          EXPECTED_SHA256: ${{ needs.ci.outputs.archive_sha256 }}
         run: |
-          pnpm pack --out "$RUNNER_TEMP/ink.tgz"
-          test "$(sha256sum "$RUNNER_TEMP/ink.tgz" | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
-          pnpm stage publish "$RUNNER_TEMP/ink.tgz" --no-git-checks --ignore-scripts --provenance --access public
+          set -euo pipefail
+          archive="./$MODULE.tgz"
+          test -f "$archive"
+          test ! -L "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f 1)" = "$EXPECTED_SHA256"
+          tar -xOzf "$archive" package/package.json |
+            jq -e --arg name "$PACKAGE" --arg tag "$GITHUB_REF_NAME" '
+              .name == $name and ("v" + .version) == $tag and
+              .publishConfig == {"access":"public"} and (has("scripts") | not)'
+          npm stage publish "$archive" --provenance --ignore-scripts --access public --registry=https://registry.npmjs.org/
+          printf 'Staged `%s@%s` for approval on npm.\n\nSHA-256 `%s`\n' \
+            "$PACKAGE" "${GITHUB_REF_NAME#v}" "$EXPECTED_SHA256" >> "$GITHUB_STEP_SUMMARY"

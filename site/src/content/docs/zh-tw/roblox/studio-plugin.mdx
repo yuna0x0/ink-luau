@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## 安裝
@@ -15,9 +16,103 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>從檔案安裝</summary>
 
-將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
+將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## 與第一個 NPC 對話
+
+若使用自己的腳本，請略過範本，開啟「**專案 > 程式庫**」。
+
+1. 選擇「**加入對話**」。如果略過了設定，請開啟「**專案 > 對話範本**」。
+2. Noob 已在場景中。按一下「**專案 > 對話範本 > 在總管中選取**」找到它，再用 Studio 的移動工具調整位置。
+3. 在 Studio 中按下 Play，走近 Noob 即可對話。
+4. 停止測試，修改 `main.ink`，再選擇「**將專案儲存到地點**」。記得在 Studio 中儲存地點。
+
+`Hello` 專案包含 Noob 的台詞和回覆選項。可以略過導覽，之後從「**專案 > 對話範本 > 快速導覽**」重新開啟。
+
+<Tabs>
+  <TabItem label="加入對話">
+    <Screenshot name="editor-starter" alt="加入可移動的 Noob、Hello 故事，以及多人對話和介面所需的腳本。" />
+  </TabItem>
+  <TabItem label="快速導覽">
+    <Screenshot name="editor-tour" alt="Hello 專案包含 Noob 的台詞和回覆選項" />
+  </TabItem>
+  <TabItem label="在總管中選取">
+    <Screenshot name="editor-linked" alt="已連結的角色 (Workspace > Noob), 專案 (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>移除範本</summary>
+
+**專案 > 對話範本 > 移除範本**
+
+請先核對角色和腳本，再確認移除。如果內容已變更或有其他物件參照，外掛程式可能會停止移除。可以在 Studio 中復原這項操作。
+
+故事和程式庫都會保留。在空白場景中，外掛程式會為 Noob 加入一個站立平台（`Workspace > InkPlatform`）。移除時也會保留這個平台。
+
+如果連結了多個故事，請先只留下一個連結。保留 `Main` 時，會移除 Noob 和兩個範本腳本。如果已解除 `Main` 的連結，只會移除腳本及其連結。
+
+<Screenshot name="editor-remove" alt="移除範本 (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>連結第二個 NPC</summary>
+
+主檔案和透過 `INCLUDE` 引入的檔案組成一個故事。每個 `VAR` 只需宣告一次。兩個 NPC 可以透過不同的劇情節點共用進度。
+
+若要分別記錄進度，請將另一個專案儲存為 `Shop`。範本會把兩個故事編成一組，每個故事都可以有自己的 `reply` 變數。
+
+1. **專案 > 對話範本 > 已連結的故事 > 連結專案**
+2. 選擇 `Shop`。新增 Noob，或在總管中選取已錨定零件上的 `ProximityPrompt`。
+
+伺服器指令碼會將每個互動提示連結到對應的專案。用戶端指令碼負責顯示對話。
+
+第一個故事的 ID 是 `Main`。重新命名專案不會改變 ID。下表是伺服器檢視中玩家 Alex 的資料。
+
+| 專案 | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="已連結的故事（Hello、Shop）" />
+
+**取消連結**
+
+可以解除 `Main` 或 `Shop` 的連結。另一個故事的 ID 不會改變。只會移除連結。角色、提示和專案都會留在場景中。
+
+範本至少需要一個能執行的故事。若要解除最後一個連結，請選擇「**移除範本**」。
+
+</details>
+
+<details>
+<summary>為什麼無法選取「加入對話」？</summary>
+
+如果 InkRoblox 版本過舊，請開啟「**專案 > 程式庫**」，選取 InkRoblox 旁的「**更新**」並確認，再重新開啟「**專案 > 對話範本**」。
+
+<Screenshot name="editor-blocked" alt="無法安裝對話範本 (InkRoblox 0.1.0)" />
+
+</details>
+
+## 在 Studio 中查看變數
+
+範本會自動連結 InkDebugger。使用自己的伺服器時，請從**專案 > 程式庫**安裝，再[透過指令碼連結](../../reference/ink-debugger/)。
+
+1. **專案 > 程式庫 > InkDebugger > 設定**
+2. 關閉面板後仍可在伺服器端查看變數。選擇**檢視**查看數值，選擇**編輯**修改數值。按 Enter 確認輸入。
+3. 試玩時切換至伺服器檢視。在總管中開啟自己的玩家資料夾，選取變數並在屬性中修改 Value。 `ServerScriptService > InkDebugger > Debug`
+
+在正式遊戲中或伺服器已設定故事儲存空間時，偵錯工具不會啟動。
+
+使用故事群組時，先開啟故事 ID，再開啟玩家資料夾。面板會跟著目前的對話切換。範本只會重設已結束的故事。
+
+<Screenshot name="editor-debug" alt="偵錯 (InkDebugger)" />
 
 ## 預覽
 
@@ -41,13 +136,57 @@ import Screenshot from '~/components/Screenshot.astro';
 
 ## 儲存與還原專案
 
+如果沒有腳本權限，請選擇「**使用資料夾**」。之後可從「**專案 > 開啟專案**」重新開啟故事。
+
 1. 選擇「**將專案儲存到地點**」，將所有檔案存到 `ServerStorage.InkStories`。
 2. 關閉前，記得**在 Studio 中儲存地點**。
 
 之後若只想儲存單一檔案，在分頁上按右鍵，選擇「**將檔案儲存到地點**」。
+
+在 Studio 中復原或重做時，目前的專案會同步更新。若與尚未儲存的修改衝突，ink 會保留目前的檔案，讓你繼續編輯草稿。
 
 找不到剛才的修改？可在同一台裝置上從「**專案 > 本機草稿**」還原副本。
 
 如果已有同名專案，選擇「**另存新檔…**」可保留兩個版本。選擇「**覆寫**」會刪除草稿中沒有的檔案。
 
 使用 [InkRoblox](../games/) 讓每位玩家各自推進故事。
+
+<details>
+<summary>重新命名專案資料夾</summary>
+
+在 `ServerStorage` 正下方只保留一個專案資料夾。重新命名前，請確認布林屬性 `InkStoriesRoot` 為 `true`。新資料夾已有這項設定。請在指令碼中使用 `Stories.root()`。
+
+</details>
+
+## 程式庫
+
+**專案 > 程式庫**
+
+- 只有通過驗證的舊版本才會顯示「**更新**」。更新會安裝 InkStudio 隨附的版本。
+- 更新 InkRoblox 時，內含的 ink 也會一起更新。
+- 若使用 Wally、pesde、roblox-ts 或連結的套件，請在套件管理工具中切換版本。
+- 請在 Studio 的 Manage Plugins 中更新。若在本機安裝，請重新建置並替換 InkStudio.rbxm。
+
+<Tabs>
+  <TabItem label="程式庫">
+    <Screenshot name="editor-libraries" alt="程式庫 (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="更新">
+    確認前請核對位置和更新前後的版本。若為手動安裝的副本，只有想交由 InkStudio 管理時才需要更新。
+
+    <Screenshot name="editor-update" alt="更新 (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>自訂程式庫與還原</summary>
+
+修改前，將程式庫根節點的布林屬性 `InkCustom` 設為 `true`。保留原本的版本號。
+
+編輯器會檢查是否缺少檔案，不會執行你的程式碼。請在 Studio 中測試修改後的功能。
+
+「**還原**」會還原該版本的原始檔案，並在 `ServerStorage` 中保留備份。
+
+若使用其他工具管理程式庫，請將 `InkExternal` 設為 `true`，讓外掛程式只能讀取。
+
+</details>

@@ -5,6 +5,15 @@ sidebar:
   order: 5
 ---
 
+**Trong dự án Lune**
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json story.ink
+ink-luau strings story.json strings.csv
+```
+
 Kho mã nguồn có hai lệnh cho [Lune](https://lune-org.github.io/docs). Hãy chạy chúng trong thư mục của kho mã nguồn sau khi chạy `rokit install`.
 
 ## compile

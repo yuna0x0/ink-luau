@@ -9,6 +9,7 @@ See LICENSE in the root of the source tree.
 
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
+local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -68,6 +69,10 @@ local function finish()
 end
 
 local translator = Localisation.getTranslator()
+local embedded = LocalizationService:FindFirstChild("Story")
+local original = if embedded and embedded:IsA("LocalizationTable")
+	then embedded:GetTranslator("en-us")
+	else nil
 
 local function label(source: string): string
 	return Localisation.translate(
@@ -104,6 +109,11 @@ local view = DialogueView.new({
 	onType = TypingSound.play,
 	translateSpeaker = label,
 	translate = function(item)
+		-- An edit can keep the original localization key. Show the new line until
+		-- the translation table has been updated to match it.
+		if Localisation.translate(original, item) ~= item.text then
+			return item.text
+		end
 		return Localisation.translate(translator, item)
 	end,
 })

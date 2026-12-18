@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Installieren
@@ -15,9 +16,103 @@ Installiere ink-luau aus dem <a href={creatorStore}>Roblox Creator Store</a>. W�
 <details>
 <summary>Aus einer Datei installieren</summary>
 
-Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
+Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Sprich mit deinem ersten NPC
+
+Eigene Skripte? Überspringe die Vorlage und öffne **Projekt > Bibliotheken**.
+
+1. Wähle **Dialog hinzufügen**. Falls du die Einrichtung übersprungen hast, öffne **Projekt > Dialogvorlage**.
+2. Noob steht schon in der Szene. Mit **Projekt > Dialogvorlage > Im Explorer auswählen** findest du die Figur und kannst sie in Studio verschieben.
+3. Klicke in Studio auf Play und gehe zu Noob, um mit ihm zu sprechen.
+4. Beende den Test, bearbeite `main.ink` und wähle **Projekt im Place speichern**. Speichere den Ort in Studio.
+
+Das Projekt `Hello` enthält die Dialogzeilen und Antwortmöglichkeiten für Noob. Du kannst die Anleitung überspringen und unter **Projekt > Dialogvorlage > Kurzanleitung** erneut öffnen.
+
+<Tabs>
+  <TabItem label="Dialog hinzufügen">
+    <Screenshot name="editor-starter" alt="Füge die verschiebbare Figur Noob, die Geschichte Hello und Skripte für Mehrspielerdialoge mit Benutzeroberfläche hinzu." />
+  </TabItem>
+  <TabItem label="Kurzanleitung">
+    <Screenshot name="editor-tour" alt="Das Projekt Hello enthält die Dialogzeilen und Antwortmöglichkeiten für Noob" />
+  </TabItem>
+  <TabItem label="Im Explorer auswählen">
+    <Screenshot name="editor-linked" alt="Verknüpfte Figur (Workspace > Noob), Projekt (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Vorlage entfernen</summary>
+
+**Projekt > Dialogvorlage > Vorlage entfernen**
+
+Prüfe die Figur und die Skripte und bestätige das Entfernen. Änderungen oder Verweise anderer Objekte können das Entfernen verhindern. Mit Rückgängig in Studio stellst du die Vorlage wieder her.
+
+Geschichten und Bibliotheken bleiben erhalten. In einem leeren Ort fügt die Vorlage eine Plattform für Noob hinzu (`Workspace > InkPlatform`). Auch sie bleibt erhalten.
+
+Bei mehreren Storys lass zuerst nur eine verknüpft. Bleibt `Main`, werden Noob und beide Skripte der Vorlage entfernt. Hast du `Main` getrennt, werden nur die Skripte und ihre Verknüpfungen entfernt.
+
+<Screenshot name="editor-remove" alt="Vorlage entfernen (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Einen zweiten NPC verknüpfen</summary>
+
+Die Hauptdatei und ihre `INCLUDE`-Dateien bilden eine Geschichte. Deklariere jede `VAR` nur einmal. Über verschiedene Knoten können zwei NPCs denselben Fortschritt nutzen.
+
+Für getrennten Fortschritt speichere ein weiteres Projekt als `Shop`. Die Vorlage gruppiert beide Geschichten. Jede kann einen eigenen Wert für `reply` haben.
+
+1. **Projekt > Dialogvorlage > Verknüpfte Geschichten > Projekt verknüpfen**
+2. Wähle `Shop`. Füge einen Noob hinzu oder wähle im Explorer einen `ProximityPrompt` an einem verankerten Teil.
+
+Das Serverskript verknüpft jede Interaktion mit ihrem Projekt. Das Clientskript zeigt den Dialog an.
+
+Die erste Geschichte hat die ID `Main`. Eine Umbenennung des Projekts ändert die ID nicht. So sieht der Eintrag für Alex in der Serveransicht aus.
+
+| Projekt | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Verknüpfte Geschichten (Hello, Shop)" />
+
+**Verknüpfung lösen**
+
+Du kannst `Main` oder `Shop` trennen. Die andere Story behält ihre ID. Nur die Verknüpfung wird entfernt. Figur, Prompt und Projekt bleiben im Place.
+
+Die Vorlage braucht eine funktionierende Story. Wähle „**Vorlage entfernen**“, um die letzte zu trennen.
+
+</details>
+
+<details>
+<summary>Warum ist Dialog hinzufügen deaktiviert?</summary>
+
+Ist InkRoblox veraltet, öffne **Projekt > Bibliotheken**, wähle neben InkRoblox **Aktualisieren** und bestätige. Öffne **Projekt > Dialogvorlage** erneut.
+
+<Screenshot name="editor-blocked" alt="Dialogvorlage kann nicht installiert werden (InkRoblox 0.1.0)" />
+
+</details>
+
+## Variablen in Studio prüfen
+
+Die Vorlage verbindet InkDebugger automatisch. Für eigene Server über **Projekt > Bibliotheken** installieren und [im Skript verbinden](../../reference/ink-debugger/).
+
+1. **Projekt > Bibliotheken > InkDebugger > Einstellungen**
+2. Die Serveransicht funktioniert auch bei ausgeblendetem Panel. Mit **Ansehen** Werte ansehen, mit **Bearbeiten** ändern. Eingaben mit der Eingabetaste bestätigen.
+3. Wechsle im Test zu Server. Öffne im Explorer deinen Spielerordner und ändere Value in den Eigenschaften der Variablen. `ServerScriptService > InkDebugger > Debug`
+
+In veröffentlichten Spielen und bei einem konfigurierten Story-Speicher bleibt der Debugger inaktiv.
+
+Öffne in einer Gruppe zuerst die Story-ID und dann den Spieler. Das Panel folgt dem Gespräch. Die Vorlage setzt nur die beendete Geschichte zurück.
+
+<Screenshot name="editor-debug" alt="Debugging (InkDebugger)" />
 
 ## Vorschau
 
@@ -41,13 +136,57 @@ Beginne eine Zeile mit `*`, um [eine Auswahl anzubieten](../../getting-started/t
 
 ## Projekt speichern und wiederherstellen
 
+Ohne Skriptrechte wähle **Ordner nutzen**. Mit **Projekt > Projekt öffnen** öffnest du die Geschichte wieder.
+
 1. Wähle **Projekt im Place speichern**, um alle Dateien unter `ServerStorage.InkStories` zu speichern.
 2. **Speichere den Place in Studio**, bevor du ihn schließt.
 
 Später kannst du einzelne Dateien speichern. Klicke dazu mit der rechten Maustaste auf den Tab und wähle **Datei im Place speichern**.
+
+Beim Rückgängigmachen und Wiederholen in Studio wird das geöffnete Projekt aktualisiert. Bei Konflikten mit ungespeicherten Änderungen bleiben deine Dateien als Entwurf geöffnet.
 
 Fehlen Änderungen? Prüfe **Projekt > Lokale Entwürfe** auf demselben Gerät. Ein wiederhergestellter Entwurf öffnet sich als separate Kopie.
 
 Bei gleichem Projektnamen behältst du mit **Speichern unter…** beide Versionen. **Überschreiben** löscht Dateien, die im Entwurf fehlen.
 
 Mit [InkRoblox](../games/) kann jeder Spieler die Geschichte unabhängig durchspielen.
+
+<details>
+<summary>Projektordner umbenennen</summary>
+
+Verwende einen Ordner direkt unter `ServerStorage`. Prüfe vor dem Umbenennen, ob sein boolesches Attribut `InkStoriesRoot` auf `true` steht. Bei neuen Ordnern ist es bereits gesetzt. Verwende `Stories.root()` in deinen Skripten.
+
+</details>
+
+## Bibliotheken
+
+**Projekt > Bibliotheken**
+
+- **Aktualisieren** installiert die mit InkStudio gelieferte Version. Die Option erscheint nur bei geprüften älteren Kopien.
+- Beim Aktualisieren von InkRoblox wird auch das enthaltene ink aktualisiert.
+- Bei Wally, pesde, roblox-ts oder verknüpften Paketen wechselst du die Version im Paketmanager.
+- Aktualisiere das Plugin in Studio unter Manage Plugins. Bei lokaler Installation erstelle InkStudio.rbxm neu und ersetze die Datei.
+
+<Tabs>
+  <TabItem label="Bibliotheken">
+    <Screenshot name="editor-libraries" alt="Bibliotheken (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Aktualisieren">
+    Prüfe den Pfad und beide Versionen. Aktualisiere eine manuelle Kopie nur, wenn InkStudio sie künftig verwalten soll.
+
+    <Screenshot name="editor-update" alt="Aktualisieren (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Eigene Bibliotheken und Reparaturen</summary>
+
+Setze vor dem Bearbeiten das boolesche Attribut `InkCustom` der Bibliothek auf `true`. Behalte die ursprüngliche Versionsnummer.
+
+Der Editor sucht nach fehlenden Dateien, ohne deinen Code auszuführen. Teste die Änderungen in Studio.
+
+**Wiederherstellen** stellt die gewählte Version wieder her und legt eine Sicherung in `ServerStorage` an.
+
+Verwaltet ein anderes Werkzeug die Bibliothek, schützt `InkExternal` auf `true` sie vor Änderungen.
+
+</details>

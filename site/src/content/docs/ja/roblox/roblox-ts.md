@@ -1,21 +1,23 @@
 ---
 title: roblox-ts
-description: roblox-ts のゲームで ink モジュールを使います。
+description: TypeScript から ink、InkRoblox、InkDebugger を使います。
 sidebar:
   order: 5
 ---
 
-npm パッケージ `@yuna0x0/ink-luau` には、コンパイラ、ランタイム、TypeScript の型宣言が含まれます。Roblox レイヤーは含まれません。
-
-## インストール
-
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[コンパイラーとランタイムのみ](https://www.npmjs.com/package/@yuna0x0/ink-luau)
 
 ```sh
 npm install @yuna0x0/ink-luau
 ```
 
-**ソースからインストール** リポジトリで `pnpm pack --out ink.tgz` を実行します。`ink.tgz` をゲームのフォルダーにコピーし、そこで `pnpm add ./ink.tgz` を実行します。
+## インストール
+
+**マルチプレイの会話**
+
+```sh
+npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+```
 
 `tsconfig.json` の `compilerOptions` にスコープを追加します。
 
@@ -23,15 +25,64 @@ npm install @yuna0x0/ink-luau
 "typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
 ```
 
-Rojo のプロジェクトファイルで、`ReplicatedStorage.rbxts_include` の下に両方のスコープをマップします。
+Rojo でパッケージごとに配置します。InkDebugger を含むスコープ全体を共有しないでください。
+
+ink だけを使う場合は、Rojo の `ink-roblox` の行を省きます。
+
+[default.project.json](https://github.com/yuna0x0/ink-luau/blob/main/tests/roblox-ts/default.project.json)
+
+**ReplicatedStorage > rbxts_include**
 
 ```json
 "node_modules": {
-	"$className": "Folder",
-	"@rbxts": { "$path": "node_modules/@rbxts" },
-	"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+  "$className": "Folder",
+  "@rbxts": { "$path": "node_modules/@rbxts" },
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
+    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+  }
 }
 ```
+
+```ts
+import { Server } from "@yuna0x0/ink-roblox";
+
+const server = new Server({ story: json });
+```
+
+<details>
+<summary>Studio デバッガー（任意）</summary>
+
+InkDebugger は ServerScriptService の下に置き、テスト用データだけを使ってください。
+
+```sh
+npm install @yuna0x0/ink-debugger
+```
+
+**ServerScriptService**
+
+```json
+"node_modules": {
+  "$className": "Folder",
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-debugger": { "$path": "node_modules/@yuna0x0/ink-debugger" }
+  }
+}
+```
+
+```ts
+import { attach } from "@yuna0x0/ink-debugger";
+
+if (game.GetService("RunService").IsStudio()) {
+    attach(server, "View");
+}
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## 使い方
 

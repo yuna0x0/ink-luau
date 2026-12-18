@@ -17,7 +17,8 @@ const pagesOf = (directory) =>
 	readdirSync(directory, { recursive: true })
 		.map((file) => file.replaceAll("\\", "/"))
 		.filter((file) => /\.mdx?$/.test(file));
-const pages = pagesOf(docs).filter((file) => file.split("/")[0] !== "reference" && !(file.split("/")[0] in languages));
+const translatedReference = new Set(["reference/overview.md", "reference/studio-plugin.md"]);
+const pages = pagesOf(docs).filter((file) => !(file.split("/")[0] in languages) && (!file.startsWith("reference/") || translatedReference.has(file)));
 
 // What has to be the same in all languages
 function shape(text) {

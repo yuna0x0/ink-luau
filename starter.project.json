@@ -1,0 +1,17 @@
+{
+	"name": "Starter",
+	"tree": {
+		"$className": "Folder",
+		"$attributes": { "InkTemplateVersion": "0.2.0" },
+		"Server": {
+			"$path": "starter/Server.server.luau",
+			"$properties": { "Disabled": true },
+			"$attributes": { "InkStoryLinks": 2 }
+		},
+		"Client": {
+			"$path": "starter/Client.client.luau",
+			"$properties": { "Disabled": true },
+			"$attributes": { "DisableResetDuringDialogue": false }
+		}
+	}
+}

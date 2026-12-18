@@ -22,6 +22,7 @@ export type Request = {
 	initial: string?,
 	extension: string?,
 	alternative: { label: string, request: Request }?,
+	secondary: { label: string, action: () -> () }?,
 	submit: (string?) -> (string | Request)?,
 }
 
@@ -56,8 +57,9 @@ return function(root: Frame)
 		local y = Controls.wrap(title, 18, 14, content, 70)
 		if body.Text ~= "" then
 			-- Keep the recovery path and validation visible even for a long project name.
-			local limit = if alternative.Visible
-				then 116
+			local limit = if pending and pending.secondary
+				then 152
+				elseif alternative.Visible then 116
 				elseif field.Visible and hint.Visible then body.TextSize * 2 + 4
 				else 84
 			y = Controls.wrap(body, 18, y + 6, content, limit)
@@ -121,7 +123,7 @@ return function(root: Frame)
 			close()
 			show(problem)
 		elseif not ok or problem then
-			issue.Text = tostring(problem)
+			Controls.message(issue, tostring(problem))
 			enable()
 			layout()
 			if field.Visible then
@@ -133,6 +135,12 @@ return function(root: Frame)
 	end
 	cancel.Activated:Connect(close)
 	alternative.Activated:Connect(function()
+		local secondary = pending and pending.secondary
+		if secondary and not busy then
+			close()
+			task.defer(secondary.action)
+			return
+		end
 		local nextStep = pending and pending.alternative
 		if nextStep and not busy then
 			close()
@@ -171,13 +179,17 @@ return function(root: Frame)
 			return
 		end
 		pending = request
-		alternative.Visible = request.alternative ~= nil
-		alternative.Text = if request.alternative then request.alternative.label else ""
-		width = if request.alternative
+		alternative.Visible = request.alternative ~= nil or request.secondary ~= nil
+		alternative.Text = if request.alternative
+			then request.alternative.label
+			elseif request.secondary then request.secondary.label
+			else ""
+		width = if request.alternative or request.secondary
 			then 592
 			elseif request.body or request.choices or request.danger or request.warning then 520
 			else 440
-		title.Text, body.Text, issue.Text = request.title, request.body or "", ""
+		title.Text, issue.Text = request.title, ""
+		Controls.message(body, request.body or "")
 		hint.Text = request.warning or ""
 		hint.Visible = hint.Text ~= ""
 		remove.Visible = request.danger == true
@@ -216,6 +228,7 @@ return function(root: Frame)
 	end
 	return {
 		show = show,
+		dismiss = close,
 		visible = function()
 			return shield.Visible
 		end,

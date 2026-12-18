@@ -76,6 +76,55 @@ return function(ink: any, t: harness.Harness)
 		t.throws("Could not load include", read)
 	end)
 
+	t.test("compiler: includes share the entry file's globals", function()
+		local shop = "=== shop ===\n~ coins -= 2\n{coins}\n-> END"
+		local function build()
+			return compile("VAR coins = 5\nINCLUDE shop.ink\n-> shop", {
+				sourceFilename = "main.ink",
+				fileHandler = {
+					ResolveInkFilename = function(_, name: string)
+						return name
+					end,
+					LoadInkFileContents = function(_, name: string)
+						t.equal(name, "shop.ink")
+						return shop
+					end,
+				},
+			})
+		end
+		local story = build()
+		t.equal(story:ContinueMaximally(), "3\n")
+		t.equal(story.variablesState.coins, 3)
+		shop = "VAR coins = 9\n" .. shop
+		t.throws("'shop.ink' line 1: Duplicate declaration 'coins'", build)
+	end)
+
+	t.test("compiler: separate knots and stitches can reuse a temp name", function()
+		local story = compile([[
+VAR coins = 5
+-> shop
+=== shop ===
+= buy
+~ temp amount = 12
+{amount}
+-> sell
+= sell
+~ temp amount = 44
+{amount}
+-> home
+=== home ===
+~ temp amount = 33
+{amount}
+-> END
+]])
+		t.equal(story:ContinueMaximally(), "12\n44\n33\n")
+		local names = {}
+		for name in story.variablesState do
+			table.insert(names, name)
+		end
+		t.same(names, { "coins" })
+	end)
+
 	t.test("compiler: multiline lists and repeated constants", function()
 		local story = compile(
 			"LIST Cards =\n ace, (two),\n three\nCONST N = 2\nCONST N = 2\n{Cards} {N}\n{!hello}"
@@ -104,6 +153,7 @@ return function(ink: any, t: harness.Harness)
 		{ "{true: unfinished", "Expected closing" },
 		{ "{1 + }", "Expected expression" },
 		{ "~ temp n = 1\n~ temp n = 2", "Duplicate variable" },
+		{ "VAR n = 1\n-> shop\n=== shop ===\n~ temp n = 2\n-> END", "Duplicate variable" },
 		{ "VAR x = 1\nVAR x = 2", "Duplicate declaration" },
 		{ "LIST x = a, a", "Duplicate list item" },
 		{ "LIST x = a\nLIST y = a\n{a}", "Ambiguous list item" },

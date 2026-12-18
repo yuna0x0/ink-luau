@@ -23,7 +23,7 @@ pnpm dev
 ## ページ
 
 - ガイドは `site/src/content/docs` にあります。
-- `reference` のページは、`src`、`roblox`、`index.d.ts` の型とコメントから `tools/reference.mjs` が生成します。ページではなく、元のコメントを変更してください。`pnpm prepare-files` を実行すると、ページが再生成されます。
+- `reference` のページは、`modules/ink/src`、`modules/roblox/src`、`modules/ink/index.d.ts` の型とコメントから `tools/reference.mjs` が生成します。ページではなく、元のコメントを変更してください。`pnpm prepare-files` を実行すると、ページが再生成されます。
 - ほかのページへのリンクには、`../../guides/play/` のような相対アドレスを使います。
 
 ## 翻訳
@@ -40,4 +40,4 @@ pnpm dev
 
 ## プレイグラウンド
 
-`tools/engine.mjs` は、`src` のモジュールと Luau の公式 Web ビルドを 1 つのスクリプトにまとめます。Web ビルドは一度だけダウンロードされ、チェックサムで検証されます。ブラウザのワーカーがこのスクリプトでストーリーをコンパイルしてプレイし、変更のたびに同じ選択肢を選び直します。
+`tools/engine.mjs` は、`modules/ink/src` のモジュールと Luau の公式 Web ビルドを 1 つのスクリプトにまとめます。Web ビルドは一度だけダウンロードされ、チェックサムで検証されます。ブラウザのワーカーがこのスクリプトでストーリーをコンパイルしてプレイし、変更のたびに同じ選択肢を選び直します。

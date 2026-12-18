@@ -7,27 +7,35 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
--- Two characters on a pier who share one story. Coins and items belong to the
--- game, and the story reaches them only through the functions bound below.
+-- The two speakers share one saved story per player.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 
 local InkRoblox = ReplicatedStorage:WaitForChild("InkRoblox")
+local Interaction = require(InkRoblox.Interaction)
 local Server = require(InkRoblox.Server)
+local Stories = require(InkRoblox.Stories)
 local Items = require(script.Parent.Items)
 local Pier = require(script.Parent.Pier)
-local ink = require(InkRoblox.ink) :: any
 
 local TALK_DISTANCE = 12
 
--- A story saved by the Studio plugin is compiled already. For that, use
--- `require(InkRoblox.Stories).read(ServerStorage.InkStories.ferry)`.
-local source = (ServerStorage:WaitForChild("ferry") :: StringValue).Value
-local story = ink.Compiler.new(source, { sourceFilename = "ferry.ink" }):Compile():ToJson()
+-- The editor can rename the project without breaking either prompt.
+local function ferryProject(): Folder
+	local project: Folder? = nil
+	local _, conflict = Stories.root()
+	assert(not conflict, "Check the ink project folder in ServerStorage")
+	for _, folder in Stories.list() do
+		if folder:GetAttribute("InkFerry") == true then
+			assert(not project, "More than one ink project has InkFerry enabled")
+			project = folder
+		end
+	end
+	return assert(project, "Set InkFerry on the Ferry project in ServerStorage")
+end
 
 -- Data stores work in a published place. In Studio, keep the saves in memory.
 local function getStore(): any
@@ -45,55 +53,59 @@ local function getStore(): any
 	}
 end
 
-local function coinsOf(player: Player): IntValue
-	return (player :: any).leaderstats.Coins
+-- Coins and the tool mirror the same story snapshot. A respawn cannot grant
+-- a second ticket or reset the price paid for the first one.
+local server: Server.Server
+local function display(player: Player, saveChange: boolean)
+	local story = server:GetStory(player)
+	if not story then
+		return
+	end
+	local stats = player:FindFirstChild("leaderstats")
+	local coins = stats and stats:FindFirstChild("Coins")
+	if coins and coins:IsA("IntValue") then
+		local balance = story.variablesState.balance or 0
+		if saveChange and coins.Value ~= balance then
+			server:Save(player)
+		end
+		coins.Value = balance
+	end
+	Items.showTicket(player, story.variablesState.ticket == true)
 end
 
-local function addCoins(player: Player)
+local function join(player: Player)
 	local stats = Instance.new("Folder")
 	stats.Name = "leaderstats"
 	local coins = Instance.new("IntValue")
 	coins.Name = "Coins"
-	coins.Value = 5
 	coins.Parent = stats
 	stats.Parent = player
+	player.CharacterAdded:Connect(function()
+		task.defer(display, player, false)
+	end)
+	player.ChildAdded:Connect(function(child)
+		if child:IsA("Backpack") then
+			task.defer(display, player, false)
+		end
+	end)
 end
-Players.PlayerAdded:Connect(addCoins)
+Players.PlayerAdded:Connect(join)
 for _, player in Players:GetPlayers() do
-	addCoins(player)
+	join(player)
 end
 
 Pier.build()
 
-local server = Server.new({
-	story = story,
+server = Server.new({
+	story = Stories.read(ferryProject()),
 	store = getStore(),
-	setup = function(player, playerStory)
-		-- `true`: has no effect on the game, so ink may call it early.
-		playerStory:BindExternalFunction("coins", function()
-			return coinsOf(player).Value
-		end, true)
-		playerStory:BindExternalFunction("pay", function(amount)
-			local coins = coinsOf(player)
-			if type(amount) ~= "number" or amount < 0 or coins.Value < amount then
-				return false
-			end
-			coins.Value -= amount
-			return true
-		end)
-		playerStory:BindExternalFunction("has", function(item)
-			return Items.has(player, item)
-		end, true)
-		playerStory:BindExternalFunction("give", function(item)
-			return Items.give(player, item)
-		end)
-		playerStory:BindExternalFunction("take", function(item)
-			return Items.take(player, item)
-		end)
+	onReady = function(player)
+		task.defer(display, player, false)
+	end,
+	onTurn = function(player)
+		display(player, true)
 	end,
 })
-
-local talkingTo: { [Player]: BasePart } = {}
 
 local function addCharacter(name: string, knot: string, position: Vector3, color: Color3)
 	local root = Pier.addFigure(name, position, color).PrimaryPart :: BasePart
@@ -107,29 +119,8 @@ local function addCharacter(name: string, knot: string, position: Vector3, color
 	prompt.MaxActivationDistance = TALK_DISTANCE - 2
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = root
-	prompt.Triggered:Connect(function(player)
-		if not server:IsTalking(player) and server:Start(player, knot) then
-			talkingTo[player] = root
-		end
-	end)
+	Interaction.bind(server, prompt, knot, TALK_DISTANCE)
 end
 
 addCharacter("Captain", "captain", Vector3.new(-6, 3, 0), Color3.fromRGB(88, 124, 190))
 addCharacter("Clerk", "clerk", Vector3.new(6, 3, 0), Color3.fromRGB(198, 120, 92))
-
--- Walking away ends the conversation.
-while true do
-	task.wait(0.5)
-	for player, root in talkingTo do
-		local character = player.Character
-		if not server:IsTalking(player) then
-			talkingTo[player] = nil
-		elseif
-			not character
-			or (character:GetPivot().Position - root.Position).Magnitude > TALK_DISTANCE
-		then
-			talkingTo[player] = nil
-			server:Stop(player)
-		end
-	end
-end

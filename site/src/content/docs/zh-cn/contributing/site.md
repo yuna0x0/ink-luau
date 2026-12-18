@@ -23,7 +23,7 @@ pnpm dev
 ## 页面
 
 - 指南位于 `site/src/content/docs`。
-- `reference` 中的页面由 `tools/reference.mjs` 根据 `src`、`roblox` 和 `index.d.ts` 中的类型和注释生成。请修改该处的注释，而不是页面。运行 `pnpm prepare-files` 可以重新生成页面。
+- `reference` 中的页面由 `tools/reference.mjs` 根据 `modules/ink/src`、`modules/roblox/src` 和 `modules/ink/index.d.ts` 中的类型和注释生成。请修改该处的注释，而不是页面。运行 `pnpm prepare-files` 可以重新生成页面。
 - 链接到其他页面时，请使用相对地址，例如 `../../guides/play/`。
 
 ## 翻译
@@ -40,4 +40,4 @@ pnpm dev
 
 ## 演练场
 
-`tools/engine.mjs` 会将 `src` 的模块与 Luau 的官方 Web 构建版本合并成一个脚本。Web 构建版本只会下载一次，并用校验和验证。浏览器中的 Worker 会用这个脚本编译和运行故事，并在每次更改后重新应用之前的选择。
+`tools/engine.mjs` 会将 `modules/ink/src` 的模块与 Luau 的官方 Web 构建版本合并成一个脚本。Web 构建版本只会下载一次，并用校验和验证。浏览器中的 Worker 会用这个脚本编译和运行故事，并在每次更改后重新应用之前的选择。

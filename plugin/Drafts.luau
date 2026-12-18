@@ -77,17 +77,23 @@ return function(
 				nil,
 				15
 			)
-			local meta = UI.text(
-				info,
-				"Details",
-				time .. "   |   " .. Language.text("draftFiles", { count = count }),
-				px(0, 2 * line + 10),
-				UDim2.new(1, 0, 0, line),
+			local details =
+				UI.row(info, "Details", px(0, 2 * line + 10), UDim2.new(1, 0, 0, line), 16)
+			local timestamp =
+				UI.text(details, "Time", time, px(0, 0), px(0, line), "muted", nil, 15)
+			timestamp.AutomaticSize = Enum.AutomaticSize.X
+			local countLabel = UI.text(
+				details,
+				"FileCount",
+				Language.text("draftFiles", { count = count }),
+				px(0, 0),
+				px(0, line),
 				"muted",
 				nil,
 				15
 			)
-			for _, label in { title, main, meta } do
+			UI.fill(countLabel)
+			for _, label in { title, main, countLabel } do
 				Controls.truncated(root, label, label)
 			end
 			local open = UI.fit(row, "Restore", Language.text("restore"), 32)
@@ -98,7 +104,7 @@ return function(
 			end)
 			trash.Activated:Connect(function()
 				shield.Visible = false
-				discard(snapshot, name .. "   |   " .. time)
+				discard(snapshot, name .. "\n" .. time)
 			end)
 		end
 		local total = math.max(0, #items * step - 6)

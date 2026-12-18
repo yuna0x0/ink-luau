@@ -5,6 +5,15 @@ sidebar:
   order: 5
 ---
 
+**Bir Lune projesinde**
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json story.ink
+ink-luau strings story.json strings.csv
+```
+
 Depoda [Lune](https://lune-org.github.io/docs) için iki komut vardır. Bunları `rokit install` sonrasında deponun klasöründe çalıştırın.
 
 ## compile

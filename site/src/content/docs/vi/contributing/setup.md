@@ -28,22 +28,23 @@ Mở `test.rbxl` trong Roblox Studio, nhấn Run và đọc cửa sổ Output.
 | Kiểm thử | Cách chạy |
 | --- | --- |
 | Máy chủ, máy khách và bản lưu | Build `tests/multiplayer` thành một place và `tests/multiplayer/plugin.project.json` thành một plugin cục bộ, rồi mở place đó trong Studio |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` và `pnpm test:roblox-ts`, rồi chạy `build/ink-roblox-ts.rbxl` trong Studio |
 | Độ bao phủ mã | `lune run tools/lune/coverage` |
 
 ## Kiểm tra thay đổi
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI chạy các bước kiểm tra này, các kiểm thử trong Lune và Luau, và build mọi model và place. CI không chạy Roblox Studio, vì vậy hãy ghi trong pull request những gì bạn đã kiểm tra ở đó.
 
 ## Quy ước
 
-- `src` chỉ dùng thư viện chuẩn của Luau.
+- `modules/ink/src` chỉ dùng thư viện chuẩn của Luau.
 - Hành vi tuân theo trình biên dịch và runtime chính thức. Nếu chúng khác với tài liệu của inkle thì lấy chương trình làm chuẩn.
-- Nếu bạn thay đổi API công khai, hãy sửa cả `index.d.ts`. Mọi thành viên công khai đều cần có chú thích, vì tham chiếu API được tạo từ các chú thích đó.
+- Nếu bạn thay đổi API công khai, hãy sửa cả `modules/*/index.d.ts`. Mọi thành viên công khai đều cần có chú thích, vì tham chiếu API được tạo từ các chú thích đó.
 - Đọc `agent/rules/sources.md` trước khi sao chép hoặc port mã từ dự án khác.

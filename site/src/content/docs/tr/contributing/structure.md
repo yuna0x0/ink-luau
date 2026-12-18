@@ -7,8 +7,11 @@ sidebar:
 
 | Klasör | İçerik |
 | --- | --- |
-| `src` | Çalışma zamanı ve `src/compiler` içinde derleyici |
-| `roblox` | Roblox katmanı. `roblox/core`, Roblox API'lerini kullanmaz |
+| `modules/ink/src` | Çalışma zamanı ve `modules/ink/src/compiler` içinde derleyici |
+| `modules/roblox/src` | Roblox katmanı. `modules/roblox/src/core`, Roblox API'lerini kullanmaz |
+| `modules/debugger` | Studio’da değişkenleri inceleme |
+| `modules/cli` | Hikâyeleri derleme ve çevirileri dışa aktarma |
+| `starter` | NPC ve diyalog şablonu |
 | `plugin` | Studio eklentisi. `plugin/core`, Studio API'lerini kullanmaz |
 | `example` | Örnek place |
 | `place` | Tüm place'lerin paylaştığı ayarlar |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Çalışma zamanı ve derleyici
 
-`src/init.luau` genel API'yi dışa aktarır.
+`modules/ink/src/init.luau` genel API'yi dışa aktarır.
 
 | Modül | Amaç |
 | --- | --- |

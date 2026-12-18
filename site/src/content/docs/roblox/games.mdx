@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` runs a story for each player on the server. The client gets the lines and choices of its current turn and sends back a choice. Build the model with `rojo build roblox.project.json -o InkRoblox.rbxm` and put it in `ReplicatedStorage`.
+[Talk to your first NPC](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>How the starter works</summary>
+
+- `ServerScriptService > InkDialogue` links the character’s Talk prompt to the story. Its `NPC` and `Project` links still work after a rename.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` shows the lines and choices. Each player chooses their own reply.
+
+The starter already includes `InkRoblox`. Use the manual setup below for a different game.
+
+</details>
+
+`InkRoblox` runs a story for each player on the server. The client gets the lines and choices of its current turn and sends back a choice.
+
+Download [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) and put it in `ReplicatedStorage`.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Server
+
+[Interaction](../../reference/interaction/) starts a conversation from a proximity prompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- A project saved by the Studio plugin, or any compiled story as JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- Starts at the knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` runs for each player. Bind functions and observers there. All options are in the [API reference](../../reference/server/#options).
+
+For Studio testing, [attach InkDebugger](../../reference/ink-debugger/) after `Server.new` in a server script.
+
+For independent stories, call [`Server.group`](../../reference/server/#servergroup) once in place of `Server.new`. Give each story a stable ID. Set `store` on the group to save them together.
 
 ## Client
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+The starter leaves Reset enabled. To disable it during dialogue, turn on `DisableResetDuringDialogue`. Leave it off if your game handles Reset.
+
 [`DialogueView`](../dialogue/) is a sample interface. To use your own, show `turn.lines` and `turn.choices` in it.
 
 ## Turns
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 The server saves every minute, when the player leaves and when the server closes. A lock protects the active session. `server:Save(player)` requests a save after the current turn.
 
+Death or walking away closes the dialogue. A disconnect saves the last completed turn if you set a `store`. The starter runs without one.
+
+Keep rewards in the same save or prevent duplicate grants. ink cannot undo changes in a separate inventory.
+
 ## Limits and checks
 
 - The compiled story and the state stay on the server. A client can only send the number of its turn and the index of a choice, at most 5 times per second on average, with up to 10 in quick succession.
@@ -93,7 +114,12 @@ The server saves every minute, when the player leaves and when the server closes
 
 ## Example
 
-<a href={ferryDemo}>Play The Last Ferry on Roblox</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Play The Last Ferry on Roblox</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+Open **Project > Open project > Ferry**, edit `ferry.ink` and choose **Save project to place** before playing.
+
+For the original v0.1.0 place, choose **Project > The Last Ferry > Convert project** first.
 
 The example place has two characters, a shop, an item in the backpack, a typing sound and a camera that follows the speaker:
 

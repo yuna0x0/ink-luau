@@ -13,7 +13,7 @@ See LICENSE in the root of the source tree.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
-local ink = require("../../src")
+local ink = require("../../modules/ink/src")
 local trace = require("../../tests/trace")
 
 local function lines(text: string): { string }

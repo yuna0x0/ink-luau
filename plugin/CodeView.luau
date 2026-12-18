@@ -9,6 +9,7 @@ See LICENSE in the root of the source tree.
 
 local TextService = game:GetService("TextService")
 local Search = require(script.Parent.core.Search)
+local Caret = require(script.Parent.core.Caret)
 local Editing = require(script.Parent.core.Editing)
 local Commands = require(script.Parent.Commands)
 local Editor = require(script.Parent.core.Editor)
@@ -34,6 +35,34 @@ return function(
 	local function measure(text: string): Vector2
 		return TextService:GetTextSize(text, size, font, bounds)
 	end
+	local function width(text: string): number
+		return measure(text).X
+	end
+	-- Share grapheme stops with pointer placement, including ZWJ sequences and tabs.
+	local function nearest(line: string, x: number): number
+		if x <= 0 or line == "" then
+			return 0
+		end
+		if x >= width(line) then
+			return #line
+		end
+		local stops = { 0 }
+		for _, last in utf8.graphemes(line) do
+			table.insert(stops, last)
+		end
+		local lo, hi = 1, #stops
+		while lo < hi do
+			local mid = math.ceil((lo + hi) / 2)
+			local left = width(string.sub(line, 1, stops[mid - 1]))
+			local right = width(string.sub(line, 1, stops[mid]))
+			if x >= (left + right) / 2 then
+				lo = mid
+			else
+				hi = mid - 1
+			end
+		end
+		return stops[lo]
+	end
 	local charWidth = measure(string.rep("X", 100)).X / 100
 	local lineHeight = measure("X\nX").Y - measure("X").Y
 	local gutter = 49
@@ -54,7 +83,7 @@ return function(
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTransparency = 1,
 		TextColor3 = "text",
-		Position = px(gutter, pad),
+		Position = px(gutter, pad - lineHeight),
 		ZIndex = 3,
 	})
 	local caret = UI.frame(scroll, "Cursor", px(0, 0), px(2, lineHeight), "text")
@@ -79,6 +108,19 @@ return function(
 	local apply: (boolean) -> ()
 	-- The text of which every view is up to date
 	local known = ""
+	local native = ""
+	local goal: number? = nil
+	local dragging = false
+	local function setSelection()
+		local cursor, anchor = history.now.cursor, history.now.anchor
+		local start = if anchor == cursor then -1 else anchor + 1
+		if box.CursorPosition ~= cursor + 1 then
+			box.CursorPosition = cursor + 1
+		end
+		if box.SelectionStart ~= start then
+			box.SelectionStart = start
+		end
+	end
 	local rows: { any } = {}
 	local completion: Editor.Completion? = nil
 	local focused = false
@@ -218,11 +260,18 @@ return function(
 	end
 
 	local function layout()
-		local width =
-			math.max(scroll.AbsoluteSize.X - gutter - 12, math.ceil(doc.longest * charWidth) + 14)
+		local contentWidth = math.ceil(doc.longest * charWidth)
+		if string.find(known, "\t", 1, true) then
+			for _, row in doc.rows do
+				if string.find(row.text, "\t", 1, true) then
+					contentWidth = math.max(contentWidth, width(row.text))
+				end
+			end
+		end
+		local width = math.max(scroll.AbsoluteSize.X - gutter - 12, contentWidth + 14)
 		local height = math.max(scroll.AbsoluteSize.Y - pad * 2 - 6, (#doc.rows + 1) * lineHeight)
 		scroll.CanvasSize = px(width + gutter + 4, height + pad * 2)
-		box.Size = px(width, height)
+		box.Size = px(width, height + lineHeight * 2) -- Height already includes one spare row.
 		backdrop.Size = px(width + gutter, lineHeight)
 		paint()
 	end
@@ -236,7 +285,7 @@ return function(
 		if not completion then
 			return
 		end
-		local text, cursor = Editor.apply(box.Text, completion, item)
+		local text, cursor = Editor.apply(known, completion, item)
 		Editing.record(history, { text = text, cursor = cursor, anchor = cursor })
 		apply(true)
 	end
@@ -247,7 +296,7 @@ return function(
 		end
 		local cursor = history.now.cursor
 		local selected = history.now.anchor ~= cursor
-		caret.Visible = focused and not selected
+		caret.Visible = focused
 		backdrop.Visible = focused and not selected
 		paintSelection()
 		if selected or not focused then
@@ -268,8 +317,10 @@ return function(
 			return
 		end
 		local pos = scroll.CanvasPosition
-		local sx = math.max(0, math.clamp(pos.X, x - frame.X + 24, x - 10))
-		local sy = math.max(0, math.clamp(pos.Y, y - frame.Y + lineHeight + 10, y - 6))
+		local sx = if col == 0 then 0 else math.max(0, math.clamp(pos.X, x - frame.X + 24, x - 10))
+		local sy = if index == 1
+			then 0
+			else math.max(0, math.clamp(pos.Y, y - frame.Y + lineHeight + 10, y - 6))
 		if pos.X ~= sx or pos.Y ~= sy then
 			scroll.CanvasPosition = Vector2.new(sx, sy)
 		end
@@ -337,8 +388,10 @@ return function(
 		loading = true
 		inserting = true
 		local s = history.now
-		if box.Text ~= s.text then
-			box.Text = s.text
+		goal = nil
+		if s.text ~= known or box.Text ~= native then
+			native = Caret.input(s.text)
+			box.Text = native
 		end
 		update(s.text)
 		if focus and not box:IsFocused() then
@@ -346,8 +399,7 @@ return function(
 		end
 		focused = box:IsFocused()
 		if focused then
-			box.CursorPosition = s.cursor
-			box.SelectionStart = if s.anchor ~= s.cursor then s.anchor else -1
+			setSelection()
 		end
 		loading = false
 		cursorChanged(false, true)
@@ -371,15 +423,31 @@ return function(
 	)
 
 	local function sync()
-		if loading or name == "" or box.Text == known then
+		if loading or name == "" or box.Text == native then
 			return
 		end
-		local cursor = if box.CursorPosition > 0
-			then box.CursorPosition
-			else math.min(#box.Text + 1, history.now.cursor)
-		local anchor = if box.SelectionStart > 0 then box.SelectionStart else cursor
-		Editing.record(history, { text = box.Text, cursor = cursor, anchor = anchor }, os.clock())
-		update(box.Text)
+		local raw = box.Text
+		local text = Caret.read(known, raw, box.CursorPosition)
+		native = Caret.input(text)
+		goal = nil
+		if native ~= raw then
+			loading = true
+			box.Text = native
+			if box:IsFocused() then
+				setSelection()
+			end
+			loading = false
+		end
+		if text == known then
+			return
+		end
+		local cursor, anchor = Caret.range(#text, box.CursorPosition, box.SelectionStart)
+		if box.CursorPosition < 1 then
+			cursor = math.min(#text + 1, history.now.cursor)
+			anchor = cursor
+		end
+		Editing.record(history, { text = text, cursor = cursor, anchor = anchor }, os.clock())
+		update(text)
 		cursorChanged(true, true)
 	end
 	local function moved()
@@ -387,26 +455,65 @@ return function(
 			return
 		end
 		sync()
-		if history.now.cursor ~= box.CursorPosition or history.now.anchor ~= history.now.cursor then
-			history.typing = nil
+		local cursor, anchor = box.CursorPosition, box.SelectionStart
+		local at, start = Caret.range(#known, cursor, anchor)
+		local now = history.now
+		if
+			cursor == now.cursor + 1
+			and start == now.anchor
+			and (anchor < 1 or anchor == start + 1)
+		then
+			return
 		end
-		Editing.selectRange(history, box.CursorPosition, box.SelectionStart)
-		cursorChanged(true, true)
+		if dragging then
+			goal = nil
+		else
+			at, start, goal = Caret.move(doc, now, cursor, anchor, goal, width, nearest)
+		end
+		history.typing = nil
+		Editing.selectRange(history, at, start)
+		if cursor ~= at + 1 or (anchor > 0 and anchor ~= start + 1) then
+			loading = true
+			setSelection()
+			loading = false
+		end
+		hide()
+		cursorChanged(false, true)
 	end
 	scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
 		paint()
 		hide()
 	end)
-	box:GetPropertyChangedSignal("Text"):Connect(sync)
-	box:GetPropertyChangedSignal("CursorPosition"):Connect(moved)
-	box:GetPropertyChangedSignal("SelectionStart"):Connect(moved)
+	-- Studio may report the new cursor before it writes the edit, and the
+	-- selection anchor can arrive last. Read all three together once per input.
+	local pending: number? = nil
+	local function queue()
+		if loading or pending == generation then
+			return
+		end
+		local version = generation
+		pending = version
+		task.defer(function()
+			if version ~= generation or not box.Parent then
+				return
+			end
+			pending = nil
+			sync()
+			moved()
+		end)
+	end
+	box:GetPropertyChangedSignal("Text"):Connect(queue)
+	box:GetPropertyChangedSignal("CursorPosition"):Connect(queue)
+	box:GetPropertyChangedSignal("SelectionStart"):Connect(queue)
 	box.Focused:Connect(function()
 		focused = true
-		moved()
+		goal = nil
+		queue()
+		cursorChanged(false, true)
 	end)
 	box.FocusLost:Connect(function()
-		focused = false
+		focused, dragging, goal = false, false, nil
 		caret.Visible = false
 		backdrop.Visible = false
 		paintSelection()
@@ -420,25 +527,8 @@ return function(
 
 	local function byteAt(at: Vector2): number
 		local pos = at - box.AbsolutePosition
-		local index = math.clamp(math.floor(pos.Y / lineHeight) + 1, 1, #doc.rows)
-		local line = doc.rows[index].text
-		-- Measure whole graphemes, as the native TextBox does for arrow keys.
-		local stops = { 0 }
-		for _, last in utf8.graphemes(line) do
-			table.insert(stops, last)
-		end
-		local lo, hi = 1, #stops
-		while lo < hi do
-			local mid = math.ceil((lo + hi) / 2)
-			local left = measure(string.sub(line, 1, stops[mid - 1])).X
-			local right = measure(string.sub(line, 1, stops[mid])).X
-			if pos.X >= (left + right) / 2 then
-				lo = mid
-			else
-				hi = mid - 1
-			end
-		end
-		return doc.offsets[index] + stops[lo]
+		local index = math.clamp(math.floor(pos.Y / lineHeight), 1, #doc.rows)
+		return doc.offsets[index] + nearest(doc.rows[index].text, pos.X)
 	end
 	local function pointer(input: InputObject)
 		if input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -452,6 +542,7 @@ return function(
 			hide()
 			commands.show(at, false, definition(point))
 		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging, goal = true, nil
 			popup.hide()
 			if input:IsModifierKeyDown(Enum.ModifierKey.Alt) then
 				local jump = definition(byteAt(Vector2.new(input.Position.X, input.Position.Y)))
@@ -462,12 +553,19 @@ return function(
 			end
 			local pos = Vector2.new(input.Position.X, input.Position.Y) - box.AbsolutePosition
 			if pos.X < 0 then
-				local line = math.clamp(math.floor(pos.Y / lineHeight) + 1, 1, #doc.rows)
+				local line = math.clamp(math.floor(pos.Y / lineHeight), 1, #doc.rows)
 				Editing.selectRange(history, doc.offsets[line + 1] or #known + 1, doc.offsets[line])
 				apply(true)
 			end
 		end
 	end
+	local function release(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = false
+		end
+	end
+	scroll.InputEnded:Connect(release)
+	box.InputEnded:Connect(release)
 	scroll.InputBegan:Connect(pointer)
 	box.InputBegan:Connect(function(input)
 		pointer(input)
@@ -501,6 +599,7 @@ return function(
 	local function detach()
 		sync()
 		generation += 1
+		dragging, goal = false, nil
 		if name ~= "" then
 			positions[name] = scroll.CanvasPosition
 		end
@@ -552,7 +651,8 @@ return function(
 			end
 			doc = data
 			known = text
-			box.Text = text
+			native = Caret.input(text)
+			box.Text = native
 			diagnostics = {}
 			layout()
 			scroll.CanvasPosition = positions[name] or Vector2.zero
@@ -586,7 +686,8 @@ return function(
 				positions[file] = pos * ratio
 			end
 			gutter = math.max(49, math.ceil(charWidth * 4) + 15)
-			box.Position = px(gutter, pad)
+			goal = nil
+			box.Position = px(gutter, pad - lineHeight)
 			caret.Size = px(2, lineHeight)
 			UI.clear(overlay)
 			UI.clear(selection)

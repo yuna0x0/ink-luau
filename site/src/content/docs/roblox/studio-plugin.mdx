@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Install
@@ -15,9 +16,103 @@ Install ink-luau from the <a href={creatorStore}>Roblox Creator Store</a>. In St
 <details>
 <summary>Install from a file</summary>
 
-Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
+Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Talk to your first NPC
+
+Using your own scripts? Skip the starter and open **Project > Libraries**.
+
+1. Choose **Add dialogue**. If you skipped setup, open **Project > Dialogue starter**.
+2. Noob is already in the scene. Use **Project > Dialogue starter > Select in Explorer** to find it, then move it in Studio.
+3. Press Play in Studio and walk up to Noob to talk.
+4. Stop the test, edit `main.ink` and choose **Save project to place**. Save the place in Studio.
+
+The `Hello` project supplies Noob’s lines and choices. You can skip the tour and reopen it from **Project > Dialogue starter > Quick tour**.
+
+<Tabs>
+  <TabItem label="Add dialogue">
+    <Screenshot name="editor-starter" alt="Add a movable Noob, a Hello story and the scripts for multiplayer dialogue and UI." />
+  </TabItem>
+  <TabItem label="Quick tour">
+    <Screenshot name="editor-tour" alt="The Hello project supplies Noob’s lines and choices" />
+  </TabItem>
+  <TabItem label="Select in Explorer">
+    <Screenshot name="editor-linked" alt="Linked character (Workspace > Noob), Project (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Remove starter</summary>
+
+**Project > Dialogue starter > Remove starter**
+
+Review the character and scripts, then confirm. If you edited them or another object uses them, the plugin can stop removal. Use Studio’s Undo to restore the starter.
+
+Stories and libraries stay in the place. In an empty place, the starter adds a platform for Noob (`Workspace > InkPlatform`). Removing the starter keeps it too.
+
+With several stories, unlink all but one first. If `Main` remains, removal includes Noob and the two starter scripts. If you unlinked `Main`, only the scripts and their links are removed.
+
+<Screenshot name="editor-remove" alt="Remove starter (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Link a second NPC</summary>
+
+The main file and its `INCLUDE` files form one story. Declare each `VAR` once. Two NPCs can share that progress through different knots.
+
+For separate progress, save another project called `Shop`. The starter groups both stories. Each can have its own `reply`.
+
+1. **Project > Dialogue starter > Linked stories > Link project**
+2. Choose `Shop`. Add a Noob or select a `ProximityPrompt` on an anchored part in Explorer.
+
+The server script connects each prompt to its project. The client script displays the conversation.
+
+The first story uses the ID `Main`. Renaming a project keeps its ID. In Server view, a player named Alex has these two entries.
+
+| Project | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Linked stories (Hello, Shop)" />
+
+**Unlink**
+
+You can unlink either `Main` or `Shop`. Both NPCs, prompts and projects stay in the place. The remaining story keeps its ID.
+
+The starter needs one working story. To disconnect the last one, choose **Remove starter** and review the items first.
+
+</details>
+
+<details>
+<summary>Why is Add dialogue disabled?</summary>
+
+If InkRoblox is out of date, open **Project > Libraries**, choose **Update** next to InkRoblox and confirm. Reopen **Project > Dialogue starter**.
+
+<Screenshot name="editor-blocked" alt="Can’t install the starter (InkRoblox 0.1.0)" />
+
+</details>
+
+## Inspect variables in Studio
+
+The starter connects InkDebugger automatically. For your own server, install it from **Project > Libraries** and [attach it in your script](../../reference/ink-debugger/).
+
+1. **Project > Libraries > InkDebugger > Settings**
+2. The server inspector works with the panel off. Choose **View** to watch values or **Edit** to change them. Press Enter to apply a typed value.
+3. During Play, switch to Server. In Explorer, open your player’s folder and change a variable’s Value in Properties. `ServerScriptService > InkDebugger > Debug`
+
+The debugger stays off in live games and when the server uses a story store.
+
+In a group, open the story ID before the player. The panel follows the conversation. The starter resets only the story that finishes.
+
+<Screenshot name="editor-debug" alt="Debugging (InkDebugger)" />
 
 ## Preview
 
@@ -41,13 +136,57 @@ Start a line with `*` to [give the player a choice](../../getting-started/tour/#
 
 ## Save and recover a project
 
+Without script access, choose **Use folders**. Reopen the story with **Project > Open project**.
+
 1. **Save project to place** writes all files to `ServerStorage.InkStories`.
 2. **Save the place in Studio** before closing it.
 
 To save one file later, right-click its tab and choose **Save file to place**.
+
+Studio’s Undo and Redo update the open project. If a change conflicts with unsaved edits, ink keeps your files open as a draft.
 
 Missing edits? Restore a copy from **Project > Local drafts** on the same device.
 
 If the name matches a saved project, choose **Save as…** to keep both. **Overwrite** removes files missing from the draft.
 
 Use [InkRoblox](../games/) to run the saved story for each player.
+
+<details>
+<summary>Rename the project folder</summary>
+
+Keep one folder directly under `ServerStorage`. Before renaming it, check that its boolean attribute `InkStoriesRoot` is `true`. New folders already have it. Use `Stories.root()` in your scripts.
+
+</details>
+
+## Libraries
+
+**Project > Libraries**
+
+- **Update** installs the version included with InkStudio. It appears only for verified older copies.
+- Updating InkRoblox also updates its bundled ink.
+- For Wally, pesde, roblox-ts or linked packages, change versions in your package manager.
+- Update in Studio’s Manage Plugins. For a local install, rebuild and replace InkStudio.rbxm.
+
+<Tabs>
+  <TabItem label="Libraries">
+    <Screenshot name="editor-libraries" alt="Libraries (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Update">
+    Check the location and both versions before confirming. Update a manual copy only if you want InkStudio to manage it.
+
+    <Screenshot name="editor-update" alt="Update (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Custom libraries and repairs</summary>
+
+Before editing a library, set its `InkCustom` attribute to `true`. Keep its version number.
+
+The editor checks for missing files without running your code. Test your changes in Studio.
+
+**Restore** backs up the library in `ServerStorage` before replacing changed or missing files.
+
+If another tool manages the library, set `InkExternal` to `true` to keep it read-only.
+
+</details>

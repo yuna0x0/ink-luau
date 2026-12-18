@@ -5,6 +5,15 @@ sidebar:
   order: 5
 ---
 
+**在 Lune 專案中**
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json story.ink
+ink-luau strings story.json strings.csv
+```
+
 儲存庫提供兩個 [Lune](https://lune-org.github.io/docs) 指令。執行 `rokit install` 之後，請在儲存庫的資料夾中執行這些指令。
 
 ## compile

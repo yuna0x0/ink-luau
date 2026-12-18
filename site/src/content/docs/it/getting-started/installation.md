@@ -5,9 +5,100 @@ sidebar:
   order: 2
 ---
 
-Per scrivere e provare storie in Studio, [installa l’editor](../../roblox/studio-plugin/#install) dal Roblox Creator Store o usa una copia locale. Per il compilatore, il runtime e i moduli di gioco, parti da una copia del [repository](https://github.com/yuna0x0/ink-luau).
+[Parla con il tuo primo NPC](../../roblox/studio-plugin/#talk-to-your-first-npc)
 
-[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+Per scrivere e provare storie in Studio, [installa l’editor](../../roblox/studio-plugin/#install) dal Roblox Creator Store o usa una copia locale.
+
+- [Modulo ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
+- [InkRoblox, con il modulo ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [Plugin per Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm)
+- [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+## Dialoghi multigiocatore
+
+Scegli un gestore di pacchetti. InkRoblox installa anche ink. Cambia le versioni nei file del progetto. InkStudio lascia intatte queste copie.
+
+<details>
+<summary>Wally</summary>
+
+```toml
+[dependencies]
+InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`Packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+<details>
+<summary>pesde</summary>
+
+[Rojo](https://docs.pesde.dev/guides/roblox/) → `pesde init` → `roblox` → `pesde/scripts_rojo`
+
+```sh
+pesde add yuna0x0/ink_roblox --alias InkRoblox
+pesde install
+```
+
+`roblox_packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+[npm (roblox-ts)](../../roblox/roblox-ts/)
+
+Usa queste importazioni nei tuoi script. Il progetto iniziale usa il modello di Studio.
+
+```luau
+local packages = game:GetService("ReplicatedStorage"):WaitForChild("Packages")
+local InkRoblox = require(packages:WaitForChild("InkRoblox"))
+local Server, Stories, Interaction = InkRoblox.Server, InkRoblox.Stories, InkRoblox.Interaction
+local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
+```
+
+[InkRoblox API](../../reference/server/)
+
+<details>
+<summary>Debugger opzionale per Studio</summary>
+
+Metti InkDebugger in ServerScriptService. Usa solo dati di prova.
+
+**Wally**
+
+```toml
+[server-dependencies]
+InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`ServerPackages` → `ServerScriptService.ServerPackages`
+
+**pesde**
+
+```sh
+pesde add yuna0x0/ink_debugger --target roblox_server --alias InkDebugger
+pesde install
+```
+
+`roblox_server_packages` → `ServerScriptService.ServerPackages`
+
+```luau
+if game:GetService("RunService"):IsStudio() then
+    local scripts = game:GetService("ServerScriptService")
+    local InkDebugger = require(scripts.ServerPackages.InkDebugger)
+    InkDebugger.attach(server, "View")
+end
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## Compilatore e runtime
 
@@ -15,7 +106,7 @@ Per scrivere e provare storie in Studio, [installa l’editor](../../roblox/stud
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.1.0"
+ink = "yuna0x0/ink@0.2.0"
 ```
 
 ```sh
@@ -31,7 +122,7 @@ pesde install
 
 ## Luau, Lune e altri
 
-Copia la cartella `src` nel tuo progetto e chiamala `ink`:
+Copia la cartella `modules/ink/src` nel tuo progetto e chiamala `ink`:
 
 ```luau
 local ink = require("./ink")
@@ -55,7 +146,7 @@ rokit install
 local ink = require(game:GetService("ReplicatedStorage").ink)
 ```
 
-In un progetto Rojo puoi anche far puntare un `$path` alla cartella `src`.
+In un progetto Rojo puoi anche far puntare un `$path` alla cartella `modules/ink/src`.
 
 ## roblox-ts
 

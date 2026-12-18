@@ -23,7 +23,7 @@ pnpm dev
 ## 頁面
 
 - 指南位於 `site/src/content/docs`。
-- `reference` 中的頁面由 `tools/reference.mjs` 根據 `src`、`roblox` 與 `index.d.ts` 中的型別與註解產生。請修改該處的註解，而不是頁面。執行 `pnpm prepare-files` 可以重新產生頁面。
+- `reference` 中的頁面由 `tools/reference.mjs` 根據 `modules/ink/src`、`modules/roblox/src` 與 `modules/ink/index.d.ts` 中的型別與註解產生。請修改該處的註解，而不是頁面。執行 `pnpm prepare-files` 可以重新產生頁面。
 - 連結到其他頁面時，請使用相對位址，例如 `../../guides/play/`。
 
 ## 翻譯
@@ -40,4 +40,4 @@ pnpm dev
 
 ## 試玩區
 
-`tools/engine.mjs` 會將 `src` 的模組與 Luau 的官方 Web 建置版本合併成一個腳本。Web 建置版本只會下載一次，並以總和檢查碼驗證。瀏覽器中的 Worker 會用這個腳本編譯並執行故事，並在每次變更後重新套用先前的選擇。
+`tools/engine.mjs` 會將 `modules/ink/src` 的模組與 Luau 的官方 Web 建置版本合併成一個腳本。Web 建置版本只會下載一次，並以總和檢查碼驗證。瀏覽器中的 Worker 會用這個腳本編譯並執行故事，並在每次變更後重新套用先前的選擇。

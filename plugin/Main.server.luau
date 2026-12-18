@@ -32,7 +32,7 @@ local widget = plugin:CreateDockWidgetPluginGuiAsync(
 widget.Title = "ink"
 widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 local mount = require(script.Parent.Studio)
-local dispose, command, activate = mount(widget, require(script.Parent.ink), plugin)
+local dispose, command, activate = mount(widget, require(script.Parent.InkRoblox.ink), plugin)
 button.Click:Connect(function()
 	if widget.Enabled then
 		widget.Enabled = false
@@ -51,7 +51,7 @@ local action = plugin:CreatePluginAction(
 action.Triggered:Connect(activate)
 -- Studio can handle a shortcut before a focused source box receives it.
 local function bindCommand(id: string, key: string)
-	local title = "ink | " .. Language.text(key)
+	local title = "ink: " .. Language.text(key)
 	local binding = plugin:CreatePluginAction(id, title, title, icon(), true)
 	binding.Triggered:Connect(function()
 		command(key)

@@ -1,7 +1,13 @@
 {
 	"name": "InkRoblox",
 	"tree": {
-		"$path": "roblox",
-		"ink": { "$path": "default.project.json" }
+		"$path": "modules/roblox/src",
+		"ink": {
+			"$path": "default.project.json"
+		},
+		"$attributes": {
+			"InkVersion": "0.2.0",
+			"InkLibrary": "InkRoblox"
+		}
 	}
 }

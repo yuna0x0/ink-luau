@@ -5,9 +5,100 @@ sidebar:
   order: 2
 ---
 
-Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또는 로컬 파일에서 [에디터를 설치하세요](../../roblox/studio-plugin/#install). 컴파일러, 런타임 및 게임 모듈을 사용하려면 [저장소](https://github.com/yuna0x0/ink-luau)를 복제하세요.
+[첫 NPC와 대화해 보세요](../../roblox/studio-plugin/#talk-to-your-first-npc)
 
-[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또는 로컬 파일에서 [에디터를 설치하세요](../../roblox/studio-plugin/#install).
+
+- [ink 모듈 (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
+- [InkRoblox(ink 모듈 포함) (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [Studio 플러그인 (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm)
+- [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+## 멀티플레이어 대화
+
+패키지 관리자 하나를 선택하세요. InkRoblox가 ink도 설치합니다. 프로젝트 파일에서 버전을 변경하세요. InkStudio는 이 패키지를 수정하지 않습니다.
+
+<details>
+<summary>Wally</summary>
+
+```toml
+[dependencies]
+InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`Packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+<details>
+<summary>pesde</summary>
+
+[Rojo](https://docs.pesde.dev/guides/roblox/) → `pesde init` → `roblox` → `pesde/scripts_rojo`
+
+```sh
+pesde add yuna0x0/ink_roblox --alias InkRoblox
+pesde install
+```
+
+`roblox_packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+[npm (roblox-ts)](../../roblox/roblox-ts/)
+
+직접 작성한 스크립트에서는 아래처럼 불러오세요. 스타터는 Studio 모델을 사용합니다.
+
+```luau
+local packages = game:GetService("ReplicatedStorage"):WaitForChild("Packages")
+local InkRoblox = require(packages:WaitForChild("InkRoblox"))
+local Server, Stories, Interaction = InkRoblox.Server, InkRoblox.Stories, InkRoblox.Interaction
+local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
+```
+
+[InkRoblox API](../../reference/server/)
+
+<details>
+<summary>Studio 디버거(선택 사항)</summary>
+
+InkDebugger를 ServerScriptService 아래에 두고 테스트 데이터만 사용하세요.
+
+**Wally**
+
+```toml
+[server-dependencies]
+InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`ServerPackages` → `ServerScriptService.ServerPackages`
+
+**pesde**
+
+```sh
+pesde add yuna0x0/ink_debugger --target roblox_server --alias InkDebugger
+pesde install
+```
+
+`roblox_server_packages` → `ServerScriptService.ServerPackages`
+
+```luau
+if game:GetService("RunService"):IsStudio() then
+    local scripts = game:GetService("ServerScriptService")
+    local InkDebugger = require(scripts.ServerPackages.InkDebugger)
+    InkDebugger.attach(server, "View")
+end
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## 컴파일러 및 런타임
 
@@ -15,7 +106,7 @@ Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.1.0"
+ink = "yuna0x0/ink@0.2.0"
 ```
 
 ```sh
@@ -31,7 +122,7 @@ pesde install
 
 ## Luau, Lune 등
 
-`src` 폴더를 프로젝트에 복사하고 이름을 `ink`로 바꾸세요.
+`modules/ink/src` 폴더를 프로젝트에 복사하고 이름을 `ink`로 바꾸세요.
 
 ```luau
 local ink = require("./ink")
@@ -55,7 +146,7 @@ rokit install
 local ink = require(game:GetService("ReplicatedStorage").ink)
 ```
 
-Rojo 프로젝트에서는 `$path`로 `src` 폴더를 가리킬 수도 있습니다.
+Rojo 프로젝트에서는 `$path`로 `modules/ink/src` 폴더를 가리킬 수도 있습니다.
 
 ## roblox-ts
 

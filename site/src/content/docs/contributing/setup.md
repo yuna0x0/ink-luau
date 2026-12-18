@@ -28,22 +28,23 @@ Open `test.rbxl` in Roblox Studio, press Run and read the Output window.
 | Test | How to run it |
 | --- | --- |
 | Server, clients and saves | Build `tests/multiplayer` as a place and `tests/multiplayer/plugin.project.json` as a local plugin, then open the place in Studio |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` and `pnpm test:roblox-ts`, then run `build/ink-roblox-ts.rbxl` in Studio |
 | Coverage | `lune run tools/lune/coverage` |
 
 ## Check a change
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI runs these checks, the tests under Lune and Luau, and the builds of all models and places. It does not run Roblox Studio, so say in a pull request what you checked there.
 
 ## Conventions
 
-- `src` uses only the Luau standard library.
+- `modules/ink/src` uses only the Luau standard library.
 - Behaviour follows the official compiler and runtime. If they differ from inkle's documentation, the program decides.
-- If you change the public API, also change `index.d.ts`. Every public member needs a comment, because the API reference is made from them.
+- If you change the public API, also change `modules/*/index.d.ts`. Every public member needs a comment, because the API reference is made from them.
 - Read `agent/rules/sources.md` before you copy or port code from another project.

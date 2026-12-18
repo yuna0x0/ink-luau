@@ -4,7 +4,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { engine } from "./engine.mjs";
 import { notices } from "./notices.mjs";
-import { reference } from "./reference.mjs";
+import { languages } from "../src/languages.mjs";
+import { reference, translatedPages } from "./reference.mjs";
 
 const site = new URL("../", import.meta.url);
 
@@ -18,4 +19,9 @@ const write = (directory, files) => {
 
 write("public/engine/", await engine());
 write("public/", { "licences.txt": notices() });
-write("src/content/docs/reference/", reference());
+const pages = reference();
+write("src/content/docs/reference/", pages);
+for (const [locale, { lang }] of Object.entries(languages)) {
+	const path = locale === "root" ? "" : locale + "/";
+	write(`src/content/docs/${path}reference/`, translatedPages(pages, lang));
+}

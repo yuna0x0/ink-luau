@@ -28,22 +28,23 @@ Apri `test.rbxl` in Roblox Studio, premi Run e leggi la finestra Output.
 | Test | Come eseguirlo |
 | --- | --- |
 | Server, client e salvataggi | Crea `tests/multiplayer` come place e `tests/multiplayer/plugin.project.json` come plugin locale, poi apri il place in Studio |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` e `pnpm test:roblox-ts`, poi esegui `build/ink-roblox-ts.rbxl` in Studio |
 | Copertura | `lune run tools/lune/coverage` |
 
 ## Controllare una modifica
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 La CI esegue questi controlli, i test con Lune e Luau, e la build di tutti i modelli e i place. Non esegue Roblox Studio, quindi indica nella pull request che cosa hai controllato lì.
 
 ## Convenzioni
 
-- `src` usa solo la libreria standard di Luau.
+- `modules/ink/src` usa solo la libreria standard di Luau.
 - Il comportamento segue quello del compilatore e del runtime ufficiali. Se differiscono dalla documentazione di inkle, fa fede il programma.
-- Se modifichi l'API pubblica, modifica anche `index.d.ts`. Ogni membro pubblico deve avere un commento, perché il riferimento API è generato dai commenti.
+- Se modifichi l'API pubblica, modifica anche `modules/*/index.d.ts`. Ogni membro pubblico deve avere un commento, perché il riferimento API è generato dai commenti.
 - Leggi `agent/rules/sources.md` prima di copiare o portare codice da un altro progetto.

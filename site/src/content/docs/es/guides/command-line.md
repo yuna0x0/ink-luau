@@ -5,6 +5,15 @@ sidebar:
   order: 5
 ---
 
+**Desde un proyecto de Lune**
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json story.ink
+ink-luau strings story.json strings.csv
+```
+
 El repositorio tiene dos comandos para [Lune](https://lune-org.github.io/docs). Ejecútalos en la carpeta del repositorio después de `rokit install`.
 
 ## compile

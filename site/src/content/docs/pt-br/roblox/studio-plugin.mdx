@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalar
@@ -15,9 +16,103 @@ Instale o ink-luau pela <a href={creatorStore}>Roblox Creator Store</a>. No Stud
 <details>
 <summary>Instalar a partir de um arquivo</summary>
 
-Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
+Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Fale com seu primeiro NPC
+
+Se usa seus próprios scripts, pule o modelo e abra **Projeto > Bibliotecas**.
+
+1. Escolha **Adicionar diálogo**. Se tiver pulado a configuração, abra **Projeto > Modelo de diálogo**.
+2. Noob já está na cena. Use **Projeto > Modelo de diálogo > Selecionar no Explorador** para encontrá-lo e movê-lo no Studio.
+3. Clique em Play no Studio e aproxime-se do Noob para conversar.
+4. Pare o teste, edite `main.ink` e escolha **Salvar projeto no lugar**. Salve o lugar no Studio.
+
+O projeto `Hello` contém as falas do Noob e as opções de resposta. Você pode pular o guia e abri-lo novamente em **Projeto > Modelo de diálogo > Guia rápido**.
+
+<Tabs>
+  <TabItem label="Adicionar diálogo">
+    <Screenshot name="editor-starter" alt="Adicione o Noob, um NPC que você pode mover, a história Hello e os scripts de diálogo multijogador e da interface." />
+  </TabItem>
+  <TabItem label="Guia rápido">
+    <Screenshot name="editor-tour" alt="O projeto Hello contém as falas do Noob e as opções de resposta" />
+  </TabItem>
+  <TabItem label="Selecionar no Explorador">
+    <Screenshot name="editor-linked" alt="Personagem vinculado (Workspace > Noob), Projeto (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Remover modelo</summary>
+
+**Projeto > Modelo de diálogo > Remover modelo**
+
+Confira o personagem e os scripts antes de confirmar. Alterações ou referências de outros objetos podem impedir a remoção. Use Desfazer no Studio para restaurar o modelo.
+
+As histórias e as bibliotecas serão mantidas. Em um lugar vazio, o modelo adiciona uma plataforma para o Noob (`Workspace > InkPlatform`). Ela também será mantida.
+
+Se houver várias histórias, deixe apenas uma vinculada. Se restar `Main`, o Noob e os dois scripts do modelo serão removidos. Se você desvinculou `Main`, só os scripts e seus vínculos serão removidos.
+
+<Screenshot name="editor-remove" alt="Remover modelo (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Vincular um segundo NPC</summary>
+
+O arquivo principal e os arquivos carregados por `INCLUDE` formam uma história. Declare cada `VAR` uma única vez. Dois NPCs podem compartilhar o progresso usando nós diferentes.
+
+Para separar o progresso, salve outro projeto como `Shop`. O modelo agrupa as duas histórias. Cada uma pode ter sua própria variável `reply`.
+
+1. **Projeto > Modelo de diálogo > Histórias vinculadas > Vincular projeto**
+2. Escolha `Shop`. Adicione um Noob ou selecione no Explorador um `ProximityPrompt` em uma peça ancorada.
+
+O script do servidor liga cada interação ao projeto. O script do cliente exibe o diálogo.
+
+A primeira história usa o ID `Main`. Renomear o projeto mantém o ID. Veja os dados do jogador Alex na visualização do servidor.
+
+| Projeto | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Histórias vinculadas (Hello, Shop)" />
+
+**Desvincular**
+
+Você pode desvincular `Main` ou `Shop`. A outra história mantém o ID. Somente o vínculo será removido. O personagem, o aviso e o projeto ficarão no lugar.
+
+O modelo precisa de uma história que funcione. Para desvincular a última, escolha **Remover modelo**.
+
+</details>
+
+<details>
+<summary>Por que Adicionar diálogo está desativado?</summary>
+
+Se o InkRoblox estiver desatualizado, abra **Projeto > Bibliotecas**, selecione **Atualizar** ao lado do InkRoblox e confirme. Abra **Projeto > Modelo de diálogo** novamente.
+
+<Screenshot name="editor-blocked" alt="Não foi possível instalar o modelo (InkRoblox 0.1.0)" />
+
+</details>
+
+## Inspecionar variáveis no Studio
+
+O modelo conecta o InkDebugger automaticamente. Para um servidor próprio, instale-o em **Projeto > Bibliotecas** e [conecte-o no script](../../reference/ink-debugger/).
+
+1. **Projeto > Bibliotecas > InkDebugger > Configurações**
+2. A visualização do servidor funciona com o painel desligado. Escolha **Ver** para ver valores ou **Editar** para alterá-los. Pressione Enter para confirmar.
+3. Durante o teste, mude para Servidor. Abra sua pasta de jogador no Explorador e altere Value nas propriedades da variável. `ServerScriptService > InkDebugger > Debug`
+
+O depurador fica desativado em partidas fora do Studio e em servidores com armazenamento de histórias.
+
+Em um grupo, abra o ID da história e depois o jogador. O painel acompanha a conversa. O modelo reinicia apenas a história concluída.
+
+<Screenshot name="editor-debug" alt="Depuração (InkDebugger)" />
 
 ## Prévia
 
@@ -41,13 +136,57 @@ Comece uma linha com `*` para [oferecer uma escolha ao jogador](../../getting-st
 
 ## Salvar e recuperar um projeto
 
+Sem permissão para scripts, escolha **Usar pastas**. Use **Projeto > Abrir projeto** para abrir a história novamente.
+
 1. Escolha **Salvar projeto no lugar** para salvar todos os arquivos em `ServerStorage.InkStories`.
 2. **Salve o lugar no Studio** antes de fechar.
 
 Depois, para salvar um único arquivo, clique com o botão direito na aba e escolha **Salvar arquivo no lugar**.
+
+Desfazer e refazer alterações no Studio atualiza o projeto aberto. Se houver conflito com alterações não salvas, o ink mantém seus arquivos abertos como rascunho.
 
 Faltam alterações? Confira **Projeto > Rascunhos locais** no mesmo dispositivo. Ao restaurar um rascunho, você abre uma cópia separada.
 
 Se o nome já estiver em uso, escolha **Salvar como…** para manter as duas versões. **Sobrescrever** exclui os arquivos ausentes no rascunho.
 
 Com o [InkRoblox](../games/), cada jogador segue seu próprio caminho na história.
+
+<details>
+<summary>Renomear a pasta de projetos</summary>
+
+Mantenha uma pasta diretamente em `ServerStorage`. Antes de renomeá-la, confira se o atributo booleano `InkStoriesRoot` está definido como `true`. As novas pastas já vêm configuradas. Use `Stories.root()` nos scripts.
+
+</details>
+
+## Bibliotecas
+
+**Projeto > Bibliotecas**
+
+- **Atualizar** instala a versão incluída no InkStudio. A opção só aparece para cópias antigas verificadas.
+- Atualizar o InkRoblox também atualiza a cópia do ink que vem com ele.
+- Para Wally, pesde, roblox-ts ou pacotes vinculados, mude a versão no gerenciador de pacotes.
+- Atualize o plugin em Manage Plugins no Studio. Para instalações locais, recompile e substitua InkStudio.rbxm.
+
+<Tabs>
+  <TabItem label="Bibliotecas">
+    <Screenshot name="editor-libraries" alt="Bibliotecas (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Atualizar">
+    Confira o local e as duas versões antes de confirmar. Só atualize uma cópia manual se quiser que o InkStudio passe a gerenciá-la.
+
+    <Screenshot name="editor-update" alt="Atualizar (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Bibliotecas personalizadas e restauração</summary>
+
+Antes de editar a biblioteca, defina o atributo booleano `InkCustom` como `true`. Mantenha o número da versão original.
+
+O editor procura arquivos ausentes sem executar seu código. Teste as mudanças no Studio.
+
+**Restaurar** restaura os arquivos da versão escolhida e salva uma cópia em `ServerStorage`.
+
+Se outra ferramenta gerencia a biblioteca, ative `InkExternal` para mantê-la somente leitura.
+
+</details>

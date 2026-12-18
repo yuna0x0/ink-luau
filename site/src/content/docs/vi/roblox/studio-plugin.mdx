@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Cài đặt
@@ -15,9 +16,103 @@ Cài ink-luau từ <a href={creatorStore}>Roblox Creator Store</a>. Trong Studio
 <details>
 <summary>Cài đặt từ tệp</summary>
 
-Chép [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) vào thư mục Plugins cục bộ của Studio, rồi khởi động lại Studio.
+Chép [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) vào thư mục Plugins cục bộ của Studio, rồi khởi động lại Studio.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Trò chuyện với NPC đầu tiên
+
+Nếu dùng tập lệnh riêng, hãy bỏ qua mẫu và mở **Dự án > Thư viện**.
+
+1. Chọn **Thêm hội thoại**. Nếu đã bỏ qua phần thiết lập, hãy mở **Dự án > Mẫu hội thoại**.
+2. Noob đã có trong cảnh. Dùng **Dự án > Mẫu hội thoại > Chọn trong Explorer** để tìm rồi di chuyển Noob trong Studio.
+3. Nhấn Play trong Studio rồi đến gần Noob để trò chuyện.
+4. Dừng thử nghiệm, sửa `main.ink` rồi chọn **Lưu dự án vào địa điểm**. Lưu địa điểm trong Studio.
+
+Dự án `Hello` chứa lời thoại của Noob và các lựa chọn trả lời. Bạn có thể bỏ qua hướng dẫn và mở lại từ **Dự án > Mẫu hội thoại > Hướng dẫn nhanh**.
+
+<Tabs>
+  <TabItem label="Thêm hội thoại">
+    <Screenshot name="editor-starter" alt="Thêm Noob có thể di chuyển, truyện Hello và các tập lệnh cho hội thoại nhiều người chơi cùng giao diện." />
+  </TabItem>
+  <TabItem label="Hướng dẫn nhanh">
+    <Screenshot name="editor-tour" alt="Dự án Hello chứa lời thoại của Noob và các lựa chọn trả lời" />
+  </TabItem>
+  <TabItem label="Chọn trong Explorer">
+    <Screenshot name="editor-linked" alt="Nhân vật đã liên kết (Workspace > Noob), Dự án (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Gỡ mẫu</summary>
+
+**Dự án > Mẫu hội thoại > Gỡ mẫu**
+
+Kiểm tra nhân vật và tập lệnh trước khi xác nhận. Các thay đổi hoặc tham chiếu từ đối tượng khác có thể ngăn việc gỡ mẫu. Dùng Hoàn tác trong Studio để khôi phục mẫu.
+
+Câu chuyện và thư viện vẫn được giữ lại. Trong một địa điểm trống, mẫu sẽ thêm bệ đứng cho Noob (`Workspace > InkPlatform`). Bệ này cũng được giữ lại khi gỡ mẫu.
+
+Nếu có nhiều câu chuyện, hãy giữ lại một liên kết. Nếu còn `Main`, Noob và hai tập lệnh của mẫu sẽ bị gỡ. Nếu đã hủy liên kết `Main`, chỉ các tập lệnh và liên kết của chúng bị gỡ.
+
+<Screenshot name="editor-remove" alt="Gỡ mẫu (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Liên kết NPC thứ hai</summary>
+
+Tệp chính và các tệp nạp bằng `INCLUDE` tạo thành một câu chuyện. Chỉ khai báo mỗi `VAR` một lần. Hai NPC có thể dùng chung tiến trình qua các nút khác nhau.
+
+Để tách tiến trình, hãy lưu một dự án khác với tên `Shop`. Bộ khởi đầu nhóm hai câu chuyện lại. Mỗi câu chuyện có thể có biến `reply` riêng.
+
+1. **Dự án > Mẫu hội thoại > Truyện đã liên kết > Liên kết dự án**
+2. Chọn `Shop`. Thêm Noob hoặc chọn `ProximityPrompt` trên một bộ phận đã neo trong Explorer.
+
+Tập lệnh máy chủ liên kết từng tương tác với dự án. Tập lệnh máy khách hiển thị hội thoại.
+
+Câu chuyện đầu tiên có ID là `Main`. Đổi tên dự án vẫn giữ nguyên ID. Đây là dữ liệu của người chơi Alex trong chế độ xem máy chủ.
+
+| Dự án | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Truyện đã liên kết (Hello, Shop)" />
+
+**Hủy liên kết**
+
+Bạn có thể hủy liên kết `Main` hoặc `Shop`. Câu chuyện còn lại vẫn giữ nguyên ID. Chỉ liên kết bị xóa. Nhân vật, lời nhắc và dự án vẫn được giữ lại.
+
+Mẫu cần một câu chuyện hoạt động bình thường. Để hủy liên kết cuối cùng, chọn **Gỡ mẫu**.
+
+</details>
+
+<details>
+<summary>Vì sao nút Thêm hội thoại bị vô hiệu hóa?</summary>
+
+Nếu InkRoblox đã cũ, mở **Dự án > Thư viện**, chọn **Cập nhật** cạnh InkRoblox rồi xác nhận. Mở lại **Dự án > Mẫu hội thoại**.
+
+<Screenshot name="editor-blocked" alt="Không thể cài mẫu hội thoại (InkRoblox 0.1.0)" />
+
+</details>
+
+## Kiểm tra biến trong Studio
+
+Mẫu tự động kết nối InkDebugger. Nếu dùng máy chủ riêng, hãy cài từ **Dự án > Thư viện** rồi [kết nối trong tập lệnh](../../reference/ink-debugger/).
+
+1. **Dự án > Thư viện > InkDebugger > Cài đặt**
+2. Bạn vẫn xem được biến phía máy chủ khi tắt bảng. Chọn **Xem** để xem giá trị hoặc **Chỉnh sửa** để sửa. Nhấn Enter để xác nhận.
+3. Khi chơi thử, chuyển sang Máy chủ. Trong Explorer, mở thư mục người chơi của bạn và sửa Value trong thuộc tính của biến. `ServerScriptService > InkDebugger > Debug`
+
+Trình gỡ lỗi không chạy trong trò chơi ngoài Studio hoặc khi máy chủ dùng kho lưu trữ truyện.
+
+Trong nhóm, mở ID câu chuyện rồi mở người chơi. Bảng theo dõi cuộc hội thoại. Bộ khởi đầu chỉ đặt lại câu chuyện đã kết thúc.
+
+<Screenshot name="editor-debug" alt="Gỡ lỗi (InkDebugger)" />
 
 ## Xem trước
 
@@ -41,13 +136,57 @@ Bắt đầu một dòng bằng `*` để [cho người chơi một lựa chọn
 
 ## Lưu và khôi phục dự án
 
+Nếu không có quyền dùng tập lệnh, hãy chọn **Dùng thư mục**. Dùng **Dự án > Mở dự án** để mở lại câu chuyện.
+
 1. Chọn **Lưu dự án vào địa điểm** để lưu tất cả các tệp vào `ServerStorage.InkStories`.
 2. **Lưu địa điểm trong Studio** trước khi đóng.
 
 Sau lần lưu dự án đầu tiên, nhấp chuột phải vào một thẻ và chọn **Lưu tệp vào địa điểm** để chỉ lưu tệp đó.
+
+Khi bạn hoàn tác hoặc làm lại trong Studio, dự án đang mở sẽ cập nhật theo. Nếu có xung đột với nội dung chưa lưu, ink giữ các tệp đang mở dưới dạng bản nháp.
 
 Thiếu nội dung đã sửa? Hãy kiểm tra **Dự án > Bản nháp cục bộ** trên cùng thiết bị. Bản nháp được khôi phục sẽ mở dưới dạng một bản sao riêng.
 
 Nếu tên dự án đã tồn tại, chọn **Lưu thành…** để giữ cả hai phiên bản. **Ghi đè** sẽ xóa các tệp không có trong bản nháp.
 
 Với [InkRoblox](../games/), mỗi người chơi có thể đi theo nhánh truyện riêng.
+
+<details>
+<summary>Đổi tên thư mục dự án</summary>
+
+Dùng một thư mục ngay bên dưới `ServerStorage`. Trước khi đổi tên, hãy kiểm tra thuộc tính boolean `InkStoriesRoot` có giá trị `true`. Thư mục mới đã có sẵn thuộc tính này. Dùng `Stories.root()` trong tập lệnh.
+
+</details>
+
+## Thư viện
+
+**Dự án > Thư viện**
+
+- **Cập nhật** cài phiên bản đi kèm InkStudio. Nút này chỉ xuất hiện với các bản cũ đã được xác minh.
+- Khi cập nhật InkRoblox, bản ink đi kèm cũng được cập nhật.
+- Với Wally, pesde, roblox-ts hoặc gói được liên kết, hãy đổi phiên bản trong trình quản lý gói.
+- Cập nhật qua Manage Plugins trong Studio. Nếu cài cục bộ, hãy biên dịch lại và thay tệp InkStudio.rbxm.
+
+<Tabs>
+  <TabItem label="Thư viện">
+    <Screenshot name="editor-libraries" alt="Thư viện (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Cập nhật">
+    Kiểm tra vị trí và cả hai phiên bản trước khi xác nhận. Chỉ cập nhật bản cài thủ công nếu bạn muốn InkStudio quản lý bản đó.
+
+    <Screenshot name="editor-update" alt="Cập nhật (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Thư viện tùy chỉnh và khôi phục</summary>
+
+Trước khi chỉnh sửa, hãy đặt thuộc tính boolean `InkCustom` của thư viện thành `true`. Giữ nguyên số phiên bản gốc.
+
+Trình chỉnh sửa tìm các tệp bị thiếu mà không chạy mã của bạn. Hãy thử các thay đổi trong Studio.
+
+**Khôi phục** khôi phục các tệp gốc của phiên bản và lưu bản sao trong `ServerStorage`.
+
+Nếu dùng công cụ khác để quản lý thư viện, hãy bật `InkExternal` để đặt thư viện ở chế độ chỉ đọc.
+
+</details>

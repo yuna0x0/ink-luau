@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox`, sunucuda her oyuncu için bir hikâye çalıştırır. İstemci, geçerli turun satırlarını ve seçeneklerini alır ve yapılan seçimi geri gönderir. Modeli `rojo build roblox.project.json -o InkRoblox.rbxm` ile oluşturun ve `ReplicatedStorage` içine koyun.
+[İlk NPC ile konuş](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>Şablon nasıl çalışır?</summary>
+
+- `ServerScriptService > InkDialogue` karakterin konuşma düğmesini hikâyeye bağlar. Adları değiştirsen bile `NPC` ve `Project` bağlantıları çalışır.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` diyaloğu ve seçenekleri gösterir. Her oyuncu kendi yanıtını seçer.
+
+Şablon zaten `InkRoblox` içerir. Başka bir oyun için aşağıdaki elle kurulum adımlarını izle.
+
+</details>
+
+`InkRoblox`, sunucuda her oyuncu için bir hikâye çalıştırır. İstemci, geçerli turun satırlarını ve seçeneklerini alır ve yapılan seçimi geri gönderir.
+
+[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) dosyasını indirip `ReplicatedStorage` içine yerleştirin.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Sunucu
+
+[Interaction](../../reference/interaction/), ProximityPrompt aracılığıyla bir konuşma başlatır.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Studio eklentisiyle kaydedilmiş bir proje veya JSON olarak derlenmiş herhangi bir hikâye
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- `captain` adlı knot'tan başlar
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` her oyuncu için çalışır. Fonksiyonları ve gözlemcileri orada bağlayın. Tüm ayarlar [API başvurusunda](../../reference/server/#options) yer alır.
+
+Studio’da test etmek için sunucu betiğinde `Server.new` sonrasında [InkDebugger’ı bağlayın](../../reference/ink-debugger/).
+
+Bağımsız hikâyeler için `Server.new` yerine [`Server.group`](../../reference/server/#servergroup) işlevini bir kez çağırın. Her hikâyeye sabit bir kimlik verin. Birlikte kaydetmek için grupta `store` ayarlayın.
 
 ## İstemci
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+Şablon karakter sıfırlamaya izin verir. Diyalog sırasında engellemek için `DisableResetDuringDialogue` seçeneğini açın. Sıfırlamayı oyun yönetiyorsa kapalı bırakın.
+
 [`DialogueView`](../dialogue/) örnek bir arayüzdür. Kendi arayüzünüzü kullanmak için `turn.lines` ve `turn.choices` içeriğini orada gösterin.
 
 ## Turlar
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 Sunucu her dakika, oyuncu ayrıldığında ve sunucu kapandığında kaydeder. Kilit etkin oturumu korur. `server:Save(player)` mevcut tur bittikten sonra kayıt yapılmasını ister.
 
+Oyuncu ölünce veya uzaklaşınca diyalog kapanır. Bağlantı kesilince `store` son tamamlanan turu kaydeder. Şablonda kayıt deposu yoktur.
+
+Ödülleri hikâyeyle kaydedin veya iki kez verilmesini önleyin. ink ayrı bir envanterdeki değişiklikleri geri alamaz.
+
 ## Sınırlar ve denetimler
 
 - Derlenmiş hikâye ve durum sunucuda kalır. İstemci yalnızca turunun numarasını ve bir seçeneğin dizinini gönderebilir. Bunu ortalama olarak saniyede en fazla 5 kez, kısa sürede art arda ise en fazla 10 kez yapabilir.
@@ -93,7 +114,12 @@ Sunucu her dakika, oyuncu ayrıldığında ve sunucu kapandığında kaydeder. K
 
 ## Örnek
 
-<a href={ferryDemo}>The Last Ferry’yi Roblox’ta oyna</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>The Last Ferry’yi Roblox’ta oyna</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+**Proje > Proje aç > Ferry** projesini açın, `ferry.ink` dosyasını düzenleyin ve oynamadan önce **Projeyi yere kaydet** seçeneğini kullanın.
+
+Özgün v0.1.0 yerinde önce **Proje > The Last Ferry > Projeyi dönüştür** seçeneğini kullanın.
 
 Örnek place'te iki karakter, bir dükkân, sırt çantasında bir eşya, bir yazma sesi ve konuşanı izleyen bir kamera vardır:
 

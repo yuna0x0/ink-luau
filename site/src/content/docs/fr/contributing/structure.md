@@ -7,8 +7,11 @@ sidebar:
 
 | Dossier | Contenu |
 | --- | --- |
-| `src` | Le runtime, et le compilateur dans `src/compiler` |
-| `roblox` | La couche Roblox. `roblox/core` n’utilise pas les API de Roblox |
+| `modules/ink/src` | Le runtime, et le compilateur dans `modules/ink/src/compiler` |
+| `modules/roblox/src` | La couche Roblox. `modules/roblox/src/core` n’utilise pas les API de Roblox |
+| `modules/debugger` | Inspecter les variables dans Studio |
+| `modules/cli` | Compiler les histoires et exporter les traductions |
+| `starter` | Modèle de dialogue avec PNJ |
 | `plugin` | Le plugin Studio. `plugin/core` n’utilise pas les API de Studio |
 | `example` | La place d’exemple |
 | `place` | Les paramètres communs à toutes les places |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime et compilateur
 
-`src/init.luau` exporte l’API publique.
+`modules/ink/src/init.luau` exporte l’API publique.
 
 | Module | Rôle |
 | --- | --- |

@@ -28,22 +28,23 @@ Abre `test.rbxl` en Roblox Studio, presiona Run y lee la ventana Output.
 | Prueba | Cómo ejecutarla |
 | --- | --- |
 | Servidor, clientes y partidas guardadas | Genera `tests/multiplayer` como place (lugar) y `tests/multiplayer/plugin.project.json` como plugin local, y después abre el place en Studio |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` y `pnpm test:roblox-ts`, y después ejecuta `build/ink-roblox-ts.rbxl` en Studio |
 | Cobertura | `lune run tools/lune/coverage` |
 
 ## Comprobar un cambio
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 La CI ejecuta estas comprobaciones, las pruebas con Lune y Luau, y la generación de todos los modelos y places. No ejecuta Roblox Studio, así que indica en el pull request qué comprobaste ahí.
 
 ## Convenciones
 
-- `src` solo usa la biblioteca estándar de Luau.
+- `modules/ink/src` solo usa la biblioteca estándar de Luau.
 - El comportamiento sigue al compilador y al runtime oficiales. Si difieren de la documentación de inkle, decide el programa.
-- Si cambias la API pública, cambia también `index.d.ts`. Cada miembro público necesita un comentario, porque la referencia de la API se genera a partir de ellos.
+- Si cambias la API pública, cambia también `modules/*/index.d.ts`. Cada miembro público necesita un comentario, porque la referencia de la API se genera a partir de ellos.
 - Lee `agent/rules/sources.md` antes de copiar o portar código de otro proyecto.

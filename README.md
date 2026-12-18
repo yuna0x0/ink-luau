@@ -9,9 +9,9 @@ A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative 
 
 Compile ink source directly in Luau, load story JSON from inklecate or Inky, write and play stories in the Studio plugin, or run them in a multiplayer Roblox game with saves and a dialogue UI.
 
-**[Documentation](https://ink-luau.yuna0x0.com)** | **[Playground](https://ink-luau.yuna0x0.com/playground/)** | **[Roblox Creator Store][store]** | **[Downloads][release]**
+**[Documentation](https://ink-luau.yuna0x0.com)**&emsp;**[Playground](https://ink-luau.yuna0x0.com/playground/)**&emsp;**[Roblox Creator Store][store]**&emsp;**[Downloads][release]**
 
-[release]: https://github.com/yuna0x0/ink-luau/releases/tag/v0.1.0
+[release]: https://github.com/yuna0x0/ink-luau/releases/tag/v0.2.0
 [store]: https://create.roblox.com/store/asset/105686613314193
 
 ![The ink editor in Roblox Studio, with a story on the left and its preview on the right](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/editor.webp)
@@ -20,15 +20,28 @@ Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/
 
 ## Use
 
-For the compiler and runtime, copy `src` into your project as `ink`. In Roblox, put [ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) in `ReplicatedStorage` or build it with `rojo build default.project.json -o ink.rbxm`.
+For the compiler and runtime, copy `modules/ink/src` into your project as `ink`. In Roblox, put [ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm) in `ReplicatedStorage` or build it with `rojo build default.project.json -o ink.rbxm`.
 
 | Package manager | Install the compiler and runtime |
 | --- | --- |
-| [Wally](https://wally.run/package/yuna0x0/ink) | Add `ink = "yuna0x0/ink@0.1.0"` under `[dependencies]` and run `wally install` |
+| [Wally](https://wally.run/package/yuna0x0/ink) | Add `ink = "yuna0x0/ink@0.2.0"` under `[dependencies]` and run `wally install` |
 | [pesde](https://pesde.dev/packages/yuna0x0/ink) | Run `pesde add yuna0x0/ink` in a Luau or Roblox project, then `pesde install` |
 | [npm](https://www.npmjs.com/package/@yuna0x0/ink-luau) | Run `npm install @yuna0x0/ink-luau` in your [roblox-ts](#roblox-ts) project |
 
-For a multiplayer game, [InkRoblox](#roblox-games) includes the ink module. The [Studio plugin](#roblox-studio-plugin) is a separate editor.
+For multiplayer dialogue, install [InkRoblox](#roblox-games). It includes ink. For a working NPC in Studio, use the [dialogue starter](#roblox-studio-plugin).
+
+### [API reference](https://ink-luau.yuna0x0.com/reference/overview/)
+
+| Use | For |
+| --- | --- |
+| [ink](https://ink-luau.yuna0x0.com/reference/ink/) | Compile and play stories in Luau or Roblox |
+| [InkRoblox](https://ink-luau.yuna0x0.com/roblox/games/) | Run multiplayer dialogue on the server and display it on the client |
+| [InkDebugger](https://ink-luau.yuna0x0.com/reference/ink-debugger/) | Inspect and edit variables in Studio playtests |
+| [Studio plugin](https://ink-luau.yuna0x0.com/reference/studio-plugin/) | Find saved projects from an Explorer selection and assign editor shortcuts |
+| [roblox-ts](https://ink-luau.yuna0x0.com/reference/roblox-ts/) | Use ink, InkRoblox and InkDebugger from TypeScript |
+| [Lune](https://ink-luau.yuna0x0.com/guides/command-line/) | Compile files and export translations from the command line |
+
+See [format checks](https://ink-luau.yuna0x0.com/reference/compatibility/), [project inspection](https://ink-luau.yuna0x0.com/reference/stories/) and [turn checks](https://ink-luau.yuna0x0.com/reference/client/#canchoose).
 
 ### Compile a story
 
@@ -50,7 +63,16 @@ local json = story:ToJson()
 
 For `INCLUDE`, pass a `fileHandler` with two methods. `fileHandler:ResolveInkFilename(name)` returns a path or key. `fileHandler:LoadInkFileContents(key)` returns its ink source. The library has no filesystem access.
 
-To compile a file from this repository with Lune, run
+In a Lune project, install the [command line tools](https://ink-luau.yuna0x0.com/guides/command-line/) with pesde.
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json ferry.ink
+ink-luau strings story.json strings.csv
+```
+
+From a repository checkout, use Lune directly.
 
 ```sh
 lune run tools/lune/compile ferry.ink
@@ -105,8 +127,47 @@ Open ink-luau in the [Roblox Creator Store][store] and select **Install** on the
 
 ### 2. Local installation
 
-1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
+1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
 2. Copy `InkStudio.rbxm` to Studio's local Plugins folder and restart Studio.
+
+### Talk to your first NPC
+
+If you use your own scripts, go straight to **Project > Libraries**.
+
+1. In a new place, choose **Plugins > ink > Add dialogue**. If you skipped setup, choose **Project > Dialogue starter**.
+2. Noob is already in the scene. Press **Play**, walk up to Noob and choose **Talk**.
+3. Stop the test, edit `main.ink` and choose **Save project to place**. Save the place in Studio.
+
+If **Add dialogue** is disabled, check the reason in the dialog. For a version mismatch, open **Project > Libraries**, choose **Update** next to InkRoblox and confirm.
+
+The `Hello` project contains Noob’s lines and choices. To find Noob or replay the optional **Quick tour**, choose **Project > Dialogue starter**. **Select in Explorer** selects the character so you can move it.
+
+Choose **Project > Dialogue starter > Remove starter** to review what will be removed. Projects, libraries and the platform stay in the place. Studio’s Undo restores the starter.
+
+[![Add a character, a Hello story and the dialogue UI in Studio](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/editor-starter.webp)](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#talk-to-your-first-npc)
+
+### Connect a second NPC
+
+- **Shared progress**. Use two knots in one project. The Captain and Clerk in The Last Ferry share the same ticket.
+- **Separate progress**. Save another project and choose **Project > Dialogue starter > Linked stories > Link project**. Select an existing prompt or add a Noob.
+
+A project compiles its main file and any `INCLUDE` files into one story. A [group](https://ink-luau.yuna0x0.com/reference/server/#servergroup) runs independent stories together. Each can declare its own `VAR reply`.
+
+**Unlink** disconnects a project and keeps its files, NPC and prompt. You can unlink `Main` or any other story while one working link remains. Other story IDs stay the same.
+
+**Remove starter** requires one remaining link. Review the tree before confirming. If `Main` remains, it includes Noob and the two starter scripts. If you unlinked `Main`, only the scripts and their links are removed.
+
+### Inspect variables in Studio
+
+The starter connects [InkDebugger](https://ink-luau.yuna0x0.com/reference/ink-debugger/) automatically. For your own game, install **InkDebugger** from **Project > Libraries** and call `InkDebugger.attach(server)` after `Server.new` in a server script.
+
+1. Press **Play** and switch to **Server**. Open **ServerScriptService > InkDebugger > Debug** in Explorer.
+2. Open your player’s folder, select `reply` and change its **Value** before choosing **Hi!**
+3. To show a panel during the next test, stop Play and choose **Project > Libraries > InkDebugger > Settings**. Choose **View** or **Edit**.
+
+For a group, call `InkDebugger.attachGroup(group)` in your own server script. In Explorer, open the story ID first, then your player. The panel follows the conversation. The starter resets a finished story for replay.
+
+The debugger stays off on live servers and when InkRoblox uses a story store.
 
 ### Write and test a story
 
@@ -123,6 +184,10 @@ For your own story, choose **Project > New project** for a blank `main.ink` or [
 2. **Save the place in Studio** to keep your changes.
 3. To reopen it, choose **Project > Open project** in ink and select the saved project.
 
+Prefer to skip script access? Choose **Use folders**, then reopen the story with **Project > Open project**.
+
+Studio’s Undo and Redo update the open project. If a change conflicts with unsaved edits, ink keeps your files open as a draft.
+
 Studio can close without warning about unsaved edits in ink. To [recover a draft](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), check **Project > Local drafts** on the same device.
 
 If the name matches a saved project, choose **Save as…** to keep both. **Overwrite** removes files missing from the draft.
@@ -130,7 +195,7 @@ If the name matches a saved project, choose **Save as…** to keep both. **Overw
 <details>
 <summary>Load a story with the standalone ink module</summary>
 
-Install `ink` in `ReplicatedStorage`. In a server script, replace `Ferry` with your project name. The loop joins the numbered parts of large stories.
+Install `ink` in `ReplicatedStorage`. In a server script, replace `Ferry` with your project name and `InkStories` with your folder name if you changed it. The loop joins the numbered parts of large stories.
 
 ```luau
 local ink = require(game:GetService("ReplicatedStorage").ink)
@@ -144,11 +209,49 @@ local story = ink.Story.new(table.concat(parts))
 
 </details>
 
+<details>
+<summary>Rename the project folder</summary>
+
+New folders have the boolean attribute `InkStoriesRoot` set to `true`. For an older place, add it before renaming `InkStories`. Keep one project folder directly under `ServerStorage`. Use `Stories.root()` in your own InkRoblox scripts.
+
+</details>
+
+### Manage libraries
+
+Open **Project > Libraries** to see each library’s version and location.
+
+- **Update** appears for verified older copies. Check the path and both versions before confirming. InkStudio installs its bundled build.
+- Updating InkRoblox also updates its bundled ink. InkDebugger updates separately.
+- Only update a manual copy if you want InkStudio to manage it.
+- For Wally, pesde, npm or a linked Roblox package, use your package manager.
+- For a [custom build](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#libraries), set `InkCustom` to `true` on the library before editing.
+
 ## Roblox games
 
-`InkRoblox` runs a story for every player on the server and shows it on their client. Download [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) or build it with `rojo build roblox.project.json -o InkRoblox.rbxm` and put the model in `ReplicatedStorage`. It contains the ink module.
+InkRoblox runs a story for each player on the server. The client displays the current turn and sends back a choice.
 
-On the server:
+- **Studio**. Put [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) in `ReplicatedStorage` and use the model examples below.
+- **Wally**. Add `InkRoblox = "yuna0x0/ink-roblox@0.2.0"` under `[dependencies]` and run `wally install`.
+- **pesde**. For a new Rojo project, run `pesde init` and choose `roblox` and `pesde/scripts_rojo`. Run `pesde add yuna0x0/ink_roblox --alias InkRoblox`, then `pesde install`.
+- **roblox-ts**. Use the [npm setup](#roblox-ts).
+
+<details>
+<summary>Using packages in your own game</summary>
+
+Map shared packages to `ReplicatedStorage.Packages`. Wally and pesde expose the modules as fields. Use these imports in place of the model imports below.
+
+```luau
+local packages = game:GetService("ReplicatedStorage"):WaitForChild("Packages")
+local InkRoblox = require(packages:WaitForChild("InkRoblox"))
+local Server, Stories, Interaction = InkRoblox.Server, InkRoblox.Stories, InkRoblox.Interaction
+local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
+```
+
+Keep InkDebugger on the server. Use `[server-dependencies]` in Wally or `roblox_server` in pesde. The [installation guide](https://ink-luau.yuna0x0.com/getting-started/installation/) shows the paths and how to enable the panel.
+
+</details>
+
+Use [Interaction](https://ink-luau.yuna0x0.com/reference/interaction/) to start a conversation from a proximity prompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -157,22 +260,15 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- A project saved by the Studio plugin, or any compiled story as JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
+	story = Stories.read(assert(Stories.root()).Ferry),
 	-- Optional: keeps the story of each player
 	store = game:GetService("DataStoreService"):GetDataStore("Stories"),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
 })
 
 -- Starts at the knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 On the client:
@@ -223,35 +319,35 @@ end,
 
 ![A conversation with a captain in a Roblox game, with three choices](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/game.webp)
 
+### Keep progress between visits
+
+Pass a `store` to `Server.new` or `Server.group` to [save progress](https://ink-luau.yuna0x0.com/roblox/games/#saves). The starter runs without one.
+
+Moving existing saves into a [group](https://ink-luau.yuna0x0.com/reference/server/#servergroup)? Back them up first. Set `legacyStory` to the ID of the original story. Older servers cannot read converted saves.
+
+Walking away or dying closes the dialogue. If the player disconnects mid-turn, the server saves the last completed turn. Store rewards with the story or prevent duplicate grants in your inventory.
+
+Reset stays enabled by default. To disable it during dialogue, turn on `DisableResetDuringDialogue` under **StarterPlayer > StarterPlayerScripts > InkDialogue**. Leave it off if your game handles Reset.
+
 ### Try the ferry example
 
-Play [The Last Ferry on Roblox](https://www.roblox.com/games/94600732641238) or open [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl) in Studio and press **Play**. To build it from source, run `rojo build example.project.json -o Ferry.rbxl`. The server builds the pier when the game starts.
+Play [The Last Ferry on Roblox](https://www.roblox.com/games/94600732641238) or open [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl) in Studio and press **Play**. To build it from source, run `rojo build example.project.json -o Ferry.rbxl`. The server builds the pier when the game starts.
 
-Talk to the captain, buy a ticket from the clerk for three coins, then talk to the captain again. The ticket in your backpack unlocks a new reply. Studio keeps story progress in memory for the current playtest.
+To edit the story in Studio, open **Project > Open project > Ferry**. For the original v0.1.0 place, choose **Project > The Last Ferry > Convert project** first.
+
+Talk to the captain, buy a ticket from the clerk for three coins, then talk to the captain again. The ticket in your backpack unlocks a new reply. The ticket and balance are saved with the story. Each completed trip starts the next one with five coins. Studio keeps progress for the current playtest only.
 
 The **Talk** prompt, speaker names, dialogue and choices follow the player's language. The place includes [translations in all 15 editor languages](https://github.com/yuna0x0/ink-luau/blob/main/example/strings.csv), with English as the fallback. To try another language in Studio, set **Test > Player Emulator > Enable Test Profile** and choose a locale before pressing **Play**.
 
 ## roblox-ts
 
-The [npm package](https://www.npmjs.com/package/@yuna0x0/ink-luau) includes the compiler, runtime and TypeScript declarations.
+Install only the [compiler and runtime](https://www.npmjs.com/package/@yuna0x0/ink-luau) with `npm install @yuna0x0/ink-luau`. For multiplayer dialogue, install the matching versions together.
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
 ```
 
-To install from source, run `pnpm pack --out ink.tgz` in this repository. Copy `ink.tgz` to your game folder and run `pnpm add ./ink.tgz` there.
-
-Add `"node_modules/@yuna0x0"` alongside `"node_modules/@rbxts"` in `compilerOptions.typeRoots` in `tsconfig.json`. Map both scopes under `ReplicatedStorage.rbxts_include` in the Rojo project file.
-
-```json
-{
-	"node_modules": {
-		"$className": "Folder",
-		"@rbxts": { "$path": "node_modules/@rbxts" },
-		"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
-	}
-}
-```
+Add `node_modules/@yuna0x0` to `compilerOptions.typeRoots`. Map each package separately in Rojo. If you add `@yuna0x0/ink-debugger`, map it only under `ServerScriptService`. See the [roblox-ts guide](https://ink-luau.yuna0x0.com/roblox/roblox-ts/) and [example Rojo project](tests/roblox-ts/default.project.json).
 
 ```ts
 import ink from "@yuna0x0/ink-luau";
@@ -283,7 +379,10 @@ luau tests/run.luau
 
 To run the same suite in Roblox Studio, build the test place with `rojo build test.project.json -o test.rbxl`. Open `test.rbxl` in Studio, press Run and check the Output window for the test count and any failures.
 
-For the roblox-ts example, run `pnpm install --frozen-lockfile` and `pnpm test:roblox-ts`. The test packs the npm module, installs it in a separate project and builds `build/ink-roblox-ts.rbxl`. Run that place in Studio to check the example.
+For package checks, use Python 3.11+, Node.js 26, npm 11.15+ and the pnpm version in `package.json`.
+
+- Run `python3 tools/check-packages.py` to build and check the Wally, pesde and npm archives. It prints the output folder.
+- For the roblox-ts example, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm test:roblox-ts`. The test installs the packed modules in a separate project. Open `build/ink-roblox-ts.rbxl` in Studio and press **Run**.
 
 ## License
 

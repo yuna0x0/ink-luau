@@ -5,9 +5,100 @@ sidebar:
   order: 2
 ---
 
-หากต้องการเขียนและทดลองเล่นเรื่องราวใน Studio ให้[ติดตั้งตัวแก้ไข](../../roblox/studio-plugin/#install) จาก Roblox Creator Store หรือใช้ไฟล์ในเครื่อง สำหรับคอมไพเลอร์ รันไทม์ และโมดูลเกม ให้เริ่มจากสำเนาของ[ที่เก็บโค้ด](https://github.com/yuna0x0/ink-luau)
+[ลองคุยกับ NPC ตัวแรก](../../roblox/studio-plugin/#talk-to-your-first-npc)
 
-[ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/ink.rbxm) | [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm) | [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+หากต้องการเขียนและทดลองเล่นเรื่องราวใน Studio ให้[ติดตั้งตัวแก้ไข](../../roblox/studio-plugin/#install) จาก Roblox Creator Store หรือใช้ไฟล์ในเครื่อง
+
+- [โมดูล ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
+- [InkRoblox พร้อมโมดูล ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [ปลั๊กอิน Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm)
+- [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+## บทสนทนาแบบผู้เล่นหลายคน
+
+เลือกตัวจัดการแพ็กเกจหนึ่งตัว InkRoblox จะติดตั้ง ink ให้ด้วย เปลี่ยนเวอร์ชันในไฟล์โปรเจกต์ InkStudio จะไม่แก้ไขแพ็กเกจเหล่านี้
+
+<details>
+<summary>Wally</summary>
+
+```toml
+[dependencies]
+InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`Packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+<details>
+<summary>pesde</summary>
+
+[Rojo](https://docs.pesde.dev/guides/roblox/) → `pesde init` → `roblox` → `pesde/scripts_rojo`
+
+```sh
+pesde add yuna0x0/ink_roblox --alias InkRoblox
+pesde install
+```
+
+`roblox_packages` → `ReplicatedStorage.Packages`
+
+</details>
+
+[npm (roblox-ts)](../../roblox/roblox-ts/)
+
+ใช้คำสั่งนำเข้าเหล่านี้ในสคริปต์ของคุณ เทมเพลตเริ่มต้นใช้โมเดล Studio
+
+```luau
+local packages = game:GetService("ReplicatedStorage"):WaitForChild("Packages")
+local InkRoblox = require(packages:WaitForChild("InkRoblox"))
+local Server, Stories, Interaction = InkRoblox.Server, InkRoblox.Stories, InkRoblox.Interaction
+local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
+```
+
+[InkRoblox API](../../reference/server/)
+
+<details>
+<summary>ตัวดีบักใน Studio (ไม่บังคับ)</summary>
+
+วาง InkDebugger ไว้ใต้ ServerScriptService ใช้เฉพาะข้อมูลทดสอบ
+
+**Wally**
+
+```toml
+[server-dependencies]
+InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+```
+
+```sh
+wally install
+```
+
+`ServerPackages` → `ServerScriptService.ServerPackages`
+
+**pesde**
+
+```sh
+pesde add yuna0x0/ink_debugger --target roblox_server --alias InkDebugger
+pesde install
+```
+
+`roblox_server_packages` → `ServerScriptService.ServerPackages`
+
+```luau
+if game:GetService("RunService"):IsStudio() then
+    local scripts = game:GetService("ServerScriptService")
+    local InkDebugger = require(scripts.ServerPackages.InkDebugger)
+    InkDebugger.attach(server, "View")
+end
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## คอมไพเลอร์และรันไทม์
 
@@ -15,7 +106,7 @@ sidebar:
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.1.0"
+ink = "yuna0x0/ink@0.2.0"
 ```
 
 ```sh
@@ -31,7 +122,7 @@ pesde install
 
 ## Luau, Lune และอื่น ๆ
 
-คัดลอกโฟลเดอร์ `src` ไปไว้ในโปรเจกต์และตั้งชื่อว่า `ink`:
+คัดลอกโฟลเดอร์ `modules/ink/src` ไปไว้ในโปรเจกต์และตั้งชื่อว่า `ink`:
 
 ```luau
 local ink = require("./ink")
@@ -55,7 +146,7 @@ rokit install
 local ink = require(game:GetService("ReplicatedStorage").ink)
 ```
 
-ในโปรเจกต์ Rojo คุณยังกำหนด `$path` ให้ชี้ไปที่โฟลเดอร์ `src` ได้ด้วย
+ในโปรเจกต์ Rojo คุณยังกำหนด `$path` ให้ชี้ไปที่โฟลเดอร์ `modules/ink/src` ได้ด้วย
 
 ## roblox-ts
 

@@ -21,6 +21,21 @@ return function(ink: any, t: harness.Harness)
 		return ink.Story.new(stories[name])
 	end
 
+	test("format checks are public and reject malformed versions", function()
+		local formats = ink.Compatibility
+		equal(table.isfrozen(formats), true)
+		for version = 0, 23 do
+			equal(formats.story(version), version >= 18 and version <= 21)
+			equal(formats.save(version), version >= 8 and version <= 10)
+		end
+		for _, version in { "21", "10", math.huge, 0 / 0, 18.5, 8.5, {} } do
+			equal(formats.story(version), false)
+			equal(formats.save(version), false)
+		end
+		equal(formats.story(nil), false)
+		equal(formats.save(nil), false)
+	end)
+
 	-- External functions ---------------------------------------------------
 
 	test("external functions", function()
@@ -208,6 +223,66 @@ return function(ink: any, t: harness.Harness)
 		throws("hasn't been declared", function()
 			story.variablesState.z = 1
 		end)
+	end)
+
+	test("story instances keep independent variables, visits and once-only choices", function()
+		local source = [[
+VAR coins = 5
+-> shop
+=== shop ===
+Balance {coins}
+* [Buy]
+    ~ coins -= 2
+    -> END
++ [Leave]
+    -> DONE
+]]
+		local json = ink.Compiler.new(source, { countAllVisits = true }):Compile():ToJson()
+		local a, b = ink.Story.new(json), ink.Story.new(json)
+		equal(a:ContinueMaximally(), "Balance 5\n")
+		equal(b:ContinueMaximally(), "Balance 5\n")
+		a:ChooseChoiceIndex(1)
+		a:ContinueMaximally()
+		equal(a.canContinue, false)
+		equal(a.variablesState.coins, 3)
+		a:ChoosePathString("shop")
+		equal(a:ContinueMaximally(), "Balance 3\n")
+		equal(a.state:VisitCountAtPathString("shop"), 2)
+		equal(#a.currentChoices, 1)
+		equal(a.currentChoices[1].text, "Leave")
+		b.variablesState.coins = 8
+		a:ResetState()
+		equal(a.state:VisitCountAtPathString("shop"), 0)
+		equal(a:ContinueMaximally(), "Balance 5\n")
+		equal(a.currentChoices[1].text, "Buy")
+		equal(b.state:VisitCountAtPathString("shop"), 1)
+		equal(b.currentChoices[1].text, "Buy")
+		b:ChooseChoiceIndex(2)
+		b:ContinueMaximally()
+		equal(b.variablesState.coins, 8)
+	end)
+
+	test("changing a global does not regenerate a pending choice", function()
+		local source = [[
+VAR coins = 5
+-> shop
+=== shop ===
++ {coins >= 5} [Buy {coins}]
+    Price {coins}
+    -> END
++ [Leave]
+    -> END
+]]
+		local story = ink.Compiler.new(source):Compile()
+		story:ContinueMaximally()
+		story.variablesState.coins = 1
+		equal(story.currentChoices[1].text, "Buy 5")
+		story:ChooseChoiceIndex(1)
+		equal(story:ContinueMaximally(), "Price 1\n")
+		story:ChoosePathString("shop")
+		story:ContinueMaximally()
+		equal(#story.currentChoices, 1)
+		equal(story.currentChoices[1].text, "Leave")
 	end)
 
 	test("number types of variables", function()
@@ -463,6 +538,44 @@ return function(ink: any, t: harness.Harness)
 	end)
 
 	-- Flows ----------------------------------------------------------------
+
+	test("flows share globals and visits but keep their own output and choices", function()
+		local source = [[
+VAR coins = 5
+=== pier ===
+Pier {coins}
++ [Pay]
+    ~ coins -= 1
+    -> END
+=== shop ===
+Shop {coins}
++ [Buy]
+    ~ coins -= 2
+    -> END
+]]
+		local story = ink.Compiler.new(source, { countAllVisits = true }):Compile()
+		story:SwitchFlow("Red")
+		story:ChoosePathString("pier")
+		equal(story:ContinueMaximally(), "Pier 5\n")
+		story.variablesState.coins = 45
+		story:SwitchFlow("Blue")
+		story:ChoosePathString("shop")
+		equal(story:ContinueMaximally(), "Shop 45\n")
+		equal(story.state:VisitCountAtPathString("pier"), 1)
+		local saved = story.state:ToJson()
+		story:ResetState()
+		equal(story.currentFlowIsDefaultFlow, true)
+		equal(#story.aliveFlowNames, 0)
+		story.state:LoadJson(saved)
+		equal(story.currentFlowName, "Blue")
+		equal(story.currentChoices[1].text, "Buy")
+		story:ChooseChoiceIndex(1)
+		story:ContinueMaximally()
+		story:SwitchFlow("Red")
+		equal(story.currentText, "Pier 5\n")
+		equal(story.currentChoices[1].text, "Pay")
+		equal(story.variablesState.coins, 43)
+	end)
 
 	test("flows", function()
 		local story = load("flows")

@@ -5,7 +5,7 @@ A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative 
 Start every task by reading `agent/README.md`. In the maintainer's workspace, then read the local `agent/HANDOFF.md`, `agent/TRACKER.md` and `agent/MEMORY.md`.
 
 - Scope: the ink runtime, the ink compiler, a Studio plugin, a Roblox integration layer, the languages of the plugin and a documentation site, in that order.
-- `src/` uses only the Luau standard library and runs in Roblox, Lune and the Luau CLI (`agent/decisions/0003-any-luau-runtime.md`).
+- `modules/ink/src/` uses only the Luau standard library and runs in Roblox, Lune and the Luau CLI (`agent/decisions/0003-any-luau-runtime.md`).
 - Keep launch artwork, recordings, listing copy, post drafts, upload helpers and release planning local. Keep the buildable example, documentation images, branding and Motion Canvas source in Git.
 - Every public member has a comment in the source. The API reference of the site is generated from them.
 - Reference source: `inkle/ink` at the commit in `agent/knowledge/upstream.md`. Port from the C# source, and check behaviour against the official compiler and runtime.

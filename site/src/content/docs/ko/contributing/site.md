@@ -23,7 +23,7 @@ pnpm dev
 ## 페이지
 
 - 가이드는 `site/src/content/docs`에 있습니다.
-- `reference`의 페이지는 `tools/reference.mjs`가 `src`, `roblox`, `index.d.ts`의 타입과 주석으로 생성합니다. 페이지가 아니라 원본의 주석을 변경하세요. 페이지를 다시 생성하려면 `pnpm prepare-files`를 실행하세요.
+- `reference`의 페이지는 `tools/reference.mjs`가 `modules/ink/src`, `modules/roblox/src`, `modules/ink/index.d.ts`의 타입과 주석으로 생성합니다. 페이지가 아니라 원본의 주석을 변경하세요. 페이지를 다시 생성하려면 `pnpm prepare-files`를 실행하세요.
 - 다른 페이지로 연결할 때는 `../../guides/play/` 같은 상대 주소를 사용하세요.
 
 ## 번역
@@ -40,4 +40,4 @@ pnpm dev
 
 ## 플레이그라운드
 
-`tools/engine.mjs`는 `src`의 모듈과 Luau 공식 웹 빌드를 하나의 스크립트로 합칩니다. 웹 빌드는 한 번만 다운로드하며 체크섬으로 검증합니다. 브라우저의 워커가 이 스크립트로 스토리를 컴파일하고 플레이하며, 변경할 때마다 같은 선택지를 다시 고릅니다.
+`tools/engine.mjs`는 `modules/ink/src`의 모듈과 Luau 공식 웹 빌드를 하나의 스크립트로 합칩니다. 웹 빌드는 한 번만 다운로드하며 체크섬으로 검증합니다. 브라우저의 워커가 이 스크립트로 스토리를 컴파일하고 플레이하며, 변경할 때마다 같은 선택지를 다시 고릅니다.

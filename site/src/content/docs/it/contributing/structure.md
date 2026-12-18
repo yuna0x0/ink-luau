@@ -7,8 +7,11 @@ sidebar:
 
 | Cartella | Contenuto |
 | --- | --- |
-| `src` | Il runtime, e il compilatore in `src/compiler` |
-| `roblox` | Il livello Roblox. `roblox/core` non usa le API di Roblox |
+| `modules/ink/src` | Il runtime, e il compilatore in `modules/ink/src/compiler` |
+| `modules/roblox/src` | Il livello Roblox. `modules/roblox/src/core` non usa le API di Roblox |
+| `modules/debugger` | Ispezionare le variabili in Studio |
+| `modules/cli` | Compilare storie ed esportare traduzioni |
+| `starter` | Modello di dialogo con NPC |
 | `plugin` | Il plugin per Studio. `plugin/core` non usa le API di Studio |
 | `example` | Il place di esempio |
 | `place` | Le impostazioni comuni a tutti i place |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime e compilatore
 
-`src/init.luau` esporta l'API pubblica.
+`modules/ink/src/init.luau` esporta l'API pubblica.
 
 | Modulo | Scopo |
 | --- | --- |

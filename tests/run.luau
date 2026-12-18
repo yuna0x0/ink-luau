@@ -12,11 +12,11 @@ See LICENSE in the root of the source tree.
 local spec = require("./spec")
 
 local passed, failures = spec({
-	ink = require("../src"),
-	Numbers = require("../src/Numbers"),
-	SeededRandom = require("../src/SeededRandom"),
-	SimpleJson = require("../src/SimpleJson"),
-	Text = require("../src/Text"),
+	ink = require("../modules/ink/src"),
+	Numbers = require("../modules/ink/src/Numbers"),
+	SeededRandom = require("../modules/ink/src/SeededRandom"),
+	SimpleJson = require("../modules/ink/src/SimpleJson"),
+	Text = require("../modules/ink/src/Text"),
 })
 
 for _, failure in failures do

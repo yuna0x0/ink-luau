@@ -1,21 +1,23 @@
 ---
 title: roblox-ts
-description: Use the ink module in a roblox-ts game.
+description: Use ink, InkRoblox and InkDebugger from TypeScript.
 sidebar:
   order: 5
 ---
 
-The npm package `@yuna0x0/ink-luau` has the compiler, the runtime and TypeScript declarations. It does not have the Roblox layer.
-
-## Install
-
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[For the compiler and runtime alone](https://www.npmjs.com/package/@yuna0x0/ink-luau)
 
 ```sh
 npm install @yuna0x0/ink-luau
 ```
 
-**From source** Run `pnpm pack --out ink.tgz` in the repository. Copy `ink.tgz` to your game folder and run `pnpm add ./ink.tgz` there.
+## Install
+
+**Multiplayer dialogue**
+
+```sh
+npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+```
 
 Add the scope to `compilerOptions` in `tsconfig.json`:
 
@@ -23,15 +25,64 @@ Add the scope to `compilerOptions` in `tsconfig.json`:
 "typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
 ```
 
-Map both scopes in the Rojo project file, under `ReplicatedStorage.rbxts_include`:
+Map each package separately in Rojo. Never share the whole scope when it contains InkDebugger.
+
+For ink alone, omit the `ink-roblox` entry in Rojo.
+
+[default.project.json](https://github.com/yuna0x0/ink-luau/blob/main/tests/roblox-ts/default.project.json)
+
+**ReplicatedStorage > rbxts_include**
 
 ```json
 "node_modules": {
-	"$className": "Folder",
-	"@rbxts": { "$path": "node_modules/@rbxts" },
-	"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+  "$className": "Folder",
+  "@rbxts": { "$path": "node_modules/@rbxts" },
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
+    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+  }
 }
 ```
+
+```ts
+import { Server } from "@yuna0x0/ink-roblox";
+
+const server = new Server({ story: json });
+```
+
+<details>
+<summary>Optional Studio debugger</summary>
+
+Keep InkDebugger under ServerScriptService. Only use it with test data.
+
+```sh
+npm install @yuna0x0/ink-debugger
+```
+
+**ServerScriptService**
+
+```json
+"node_modules": {
+  "$className": "Folder",
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-debugger": { "$path": "node_modules/@yuna0x0/ink-debugger" }
+  }
+}
+```
+
+```ts
+import { attach } from "@yuna0x0/ink-debugger";
+
+if (game.GetService("RunService").IsStudio()) {
+    attach(server, "View");
+}
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## Use
 

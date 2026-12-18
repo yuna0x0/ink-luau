@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` menjalankan cerita untuk setiap pemain di server. Klien menerima baris dan pilihan dari gilirannya saat ini, lalu mengirim kembali sebuah pilihan. Build modelnya dengan `rojo build roblox.project.json -o InkRoblox.rbxm` dan letakkan di `ReplicatedStorage`.
+[Bicara dengan NPC pertamamu](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>Cara kerja templat</summary>
+
+- `ServerScriptService > InkDialogue` menghubungkan interaksi karakter dengan cerita. Tautan `NPC` dan `Project` tetap berfungsi setelah namanya diubah.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` menampilkan dialog dan pilihan. Tiap pemain memilih jawabannya sendiri.
+
+Templat sudah menyertakan `InkRoblox`. Untuk game lain, ikuti langkah pemasangan manual di bawah.
+
+</details>
+
+`InkRoblox` menjalankan cerita untuk setiap pemain di server. Klien menerima baris dan pilihan dari gilirannya saat ini, lalu mengirim kembali sebuah pilihan.
+
+Unduh [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) dan letakkan di `ReplicatedStorage`.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Server
+
+[Interaction](../../reference/interaction/) memulai percakapan melalui ProximityPrompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Proyek yang disimpan oleh plugin Studio, atau cerita terkompilasi apa pun dalam bentuk JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- Mulai dari knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` berjalan untuk setiap pemain. Ikat fungsi dan pemantau di sana. Semua opsi ada di [referensi API](../../reference/server/#options).
+
+Untuk pengujian di Studio, [hubungkan InkDebugger](../../reference/ink-debugger/) setelah `Server.new` di skrip server.
+
+Untuk cerita terpisah, panggil [`Server.group`](../../reference/server/#servergroup) sekali sebagai pengganti `Server.new`. Beri setiap cerita ID tetap. Atur `store` pada grup untuk menyimpannya bersama.
 
 ## Klien
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+Templat mengizinkan reset karakter. Aktifkan `DisableResetDuringDialogue` untuk menonaktifkannya selama dialog. Biarkan mati jika gim sudah mengatur reset.
+
 [`DialogueView`](../dialogue/) adalah antarmuka contoh. Untuk memakai antarmuka Anda sendiri, tampilkan `turn.lines` dan `turn.choices` di dalamnya.
 
 ## Giliran
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 Server menyimpan setiap menit, saat pemain keluar dan saat server ditutup. Kunci melindungi sesi aktif. `server:Save(player)` meminta penyimpanan setelah giliran saat ini selesai.
 
+Dialog ditutup saat pemain mati atau menjauh. Jika koneksi terputus, `store` menyimpan giliran terakhir yang selesai. Templat tidak memakai penyimpanan.
+
+Simpan hadiah bersama cerita atau cegah pemberian ganda. ink tidak bisa membatalkan perubahan pada inventaris terpisah.
+
 ## Batas dan pemeriksaan
 
 - Cerita terkompilasi dan state-nya tetap di server. Klien hanya dapat mengirim nomor gilirannya dan indeks sebuah pilihan, rata-rata paling banyak 5 kali per detik, dan paling banyak 10 kali berturut-turut dalam waktu singkat.
@@ -93,7 +114,12 @@ Server menyimpan setiap menit, saat pemain keluar dan saat server ditutup. Kunci
 
 ## Contoh
 
-<a href={ferryDemo}>Mainkan The Last Ferry di Roblox</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Mainkan The Last Ferry di Roblox</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+Buka **Proyek > Buka proyek > Ferry**, edit `ferry.ink` lalu pilih **Simpan proyek ke place** sebelum bermain.
+
+Untuk tempat asli v0.1.0, pilih **Proyek > The Last Ferry > Konversi proyek** terlebih dahulu.
 
 Place contoh memiliki dua karakter, sebuah toko, sebuah barang di ransel, suara ketikan, dan kamera yang mengikuti pembicara:
 

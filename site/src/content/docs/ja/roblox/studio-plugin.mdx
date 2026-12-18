@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## インストール
@@ -15,9 +16,103 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>ファイルからインストールする</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) を Studio のローカル Plugins フォルダーにコピーし、Studio を再起動します。
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) を Studio のローカル Plugins フォルダーにコピーし、Studio を再起動します。
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## 最初の NPC と話してみよう
+
+自分のスクリプトを使う場合は、テンプレートをスキップして「**プロジェクト > ライブラリ**」を開きます。
+
+1. **会話を追加** を選びます。設定をスキップした場合は **プロジェクト > 会話テンプレート** を開きます。
+2. Noob はすでにシーンにいます。「**プロジェクト > 会話テンプレート > エクスプローラーで選択**」で見つけて、Studio で移動できます。
+3. Studio で Play を押し、Noob に近づいて話しかけてください。
+4. テストを停止し、`main.ink` を編集して **プロジェクトをプレースに保存** を選びます。Studio でプレースを保存します。
+
+`Hello` プロジェクトには Noob のセリフと選択肢が入っています。ガイドをスキップしても「**プロジェクト > 会話テンプレート > クイックガイド**」からもう一度開けます。
+
+<Tabs>
+  <TabItem label="会話を追加">
+    <Screenshot name="editor-starter" alt="移動できる Noob、ストーリー「Hello」、マルチプレイヤー用の会話と UI のスクリプトを追加します。" />
+  </TabItem>
+  <TabItem label="クイックガイド">
+    <Screenshot name="editor-tour" alt="Hello プロジェクトには Noob のセリフと選択肢が入っています" />
+  </TabItem>
+  <TabItem label="エクスプローラーで選択">
+    <Screenshot name="editor-linked" alt="リンクしたキャラクター (Workspace > Noob), プロジェクト (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>テンプレートを削除</summary>
+
+**プロジェクト > 会話テンプレート > テンプレートを削除**
+
+キャラクターとスクリプトを確認してから削除します。編集済みの場合や他のオブジェクトから参照されている場合は、削除できないことがあります。Studio の「元に戻す」で復元できます。
+
+ストーリーとライブラリは残ります。空のプレースでは、セットアップ時に Noob の足場（`Workspace > InkPlatform`）が追加されます。この足場も残ります。
+
+複数のストーリーがある場合は、リンクを 1 つだけ残します。`Main` を残した場合は Noob とテンプレートのスクリプト 2 つを削除します。`Main` を解除した場合はスクリプトとそのリンクだけを削除します。
+
+<Screenshot name="editor-remove" alt="テンプレートを削除 (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>2 人目の NPC をリンクする</summary>
+
+メインファイルと `INCLUDE` で読み込むファイルが 1 つの物語になります。各 `VAR` の宣言は 1 回だけです。別々のノットを使えば、2 人の NPC で進行状況を共有できます。
+
+進行状況を分けるには、別のプロジェクトを `Shop` という名前で保存します。スターターが 2 つの物語をグループにまとめます。それぞれに独自の `reply` を定義できます。
+
+1. **プロジェクト > 会話テンプレート > リンクした物語 > プロジェクトをリンク**
+2. `Shop` を選びます。 Noob を追加するか、エクスプローラーで固定パーツの `ProximityPrompt` を選択します。
+
+サーバースクリプトが各プロンプトをプロジェクトに接続し、クライアントスクリプトが会話を表示します。
+
+最初の物語の ID は `Main` です。プロジェクト名を変えても ID は変わりません。サーバービューでプレイヤー Alex のデータを確認できます。
+
+| プロジェクト | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="リンクした物語 (Hello, Shop)" />
+
+**リンク解除**
+
+`Main` と `Shop` のどちらでもリンクを解除できます。残ったストーリーの ID は変わりません。リンクだけを解除します。キャラクター、プロンプト、プロジェクトはプレースに残ります。
+
+テンプレートには動作するストーリーが 1 つ必要です。最後のリンクを解除するには「**テンプレートを削除**」を選びます。
+
+</details>
+
+<details>
+<summary>「会話を追加」を選べない場合</summary>
+
+InkRoblox が古い場合は **プロジェクト > ライブラリ** を開き、InkRoblox の横の **更新** を選んで確定します。もう一度 **プロジェクト > 会話テンプレート** を開いてください。
+
+<Screenshot name="editor-blocked" alt="会話テンプレートを追加できません (InkRoblox 0.1.0)" />
+
+</details>
+
+## Studio で変数を確認する
+
+テンプレートでは InkDebugger が自動で接続されます。独自のサーバーでは**プロジェクト > ライブラリ**からインストールし、[スクリプトで接続](../../reference/ink-debugger/)します。
+
+1. **プロジェクト > ライブラリ > InkDebugger > 設定**
+2. パネルをオフにしてもサーバー側で確認できます。値を見るには **表示**、変更するには **編集** を選び、Enter で確定します。
+3. テスト中にサーバーに切り替えます。エクスプローラーで自分のプレイヤーフォルダを開き、変数のプロパティで Value を変更します。 `ServerScriptService > InkDebugger > Debug`
+
+本番環境やストーリーの保存先を設定したサーバーではデバッガーは動作しません。
+
+グループでは物語の ID、プレイヤーの順に開きます。パネルには会話中の物語が表示されます。スターターは終了した物語だけをリセットします。
+
+<Screenshot name="editor-debug" alt="デバッグ (InkDebugger)" />
 
 ## プレビュー
 
@@ -41,13 +136,57 @@ ink では、1 つのプロジェクトに 1 つの物語を記述します。�
 
 ## プロジェクトの保存と復元
 
+スクリプトの権限がない場合は **フォルダーを使用** を選びます。物語は **プロジェクト > プロジェクトを開く** から開けます。
+
 1. **プロジェクトをプレースに保存** を選び、すべてのファイルを `ServerStorage.InkStories` に保存します。
 2. 閉じる前に **Studio でプレースを保存**します。
 
 初回保存後は、タブを右クリックして **ファイルをプレースに保存** を選ぶと、そのファイルだけを保存できます。
+
+Studio で変更を取り消したりやり直したりすると、開いているプロジェクトに反映されます。未保存の編集と競合した場合、ファイルは下書きとして開いたままになります。
 
 編集内容が見つからない場合は、同じ端末で **プロジェクト > ローカル下書き** を確認します。復元した下書きは別のコピーとして開きます。
 
 同名のプロジェクトがある場合、両方を残すには **名前を付けて保存…** を選びます。**上書き** を選ぶと、下書きにないファイルは削除されます。
 
 [InkRoblox](../games/) を使うと、プレイヤーごとに物語を進められます。
+
+<details>
+<summary>プロジェクトフォルダーの名前を変更する</summary>
+
+`ServerStorage` 直下のフォルダーを 1 つ使います。名前を変える前に、ブール属性 `InkStoriesRoot` が `true` になっていることを確認します。新しいフォルダーでは設定済みです。スクリプトでは `Stories.root()` を使います。
+
+</details>
+
+## ライブラリ
+
+**プロジェクト > ライブラリ**
+
+- **更新** は検証済みの旧バージョンにのみ表示されます。InkStudio に同梱のバージョンがインストールされます。
+- InkRoblox を更新すると、同梱の ink も更新されます。
+- Wally、pesde、roblox-ts またはリンク済みパッケージを使う場合は、パッケージマネージャーでバージョンを変更してください。
+- Studio の Manage Plugins で更新してください。ローカル版は再ビルドして InkStudio.rbxm を置き換えてください。
+
+<Tabs>
+  <TabItem label="ライブラリ">
+    <Screenshot name="editor-libraries" alt="ライブラリ (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="更新">
+    確定する前に場所と更新前後のバージョンを確認してください。手動で導入した場合は、今後の管理を InkStudio に任せる場合のみ更新してください。
+
+    <Screenshot name="editor-update" alt="更新 (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>カスタム版と復元</summary>
+
+編集前にライブラリのブール属性 `InkCustom` を `true` にします。元のバージョン番号は変更しません。
+
+エディターはコードを実行せずに不足しているファイルを調べます。変更後は Studio でテストしてください。
+
+**復元** で元のファイルに戻すと、`ServerStorage` にバックアップが残ります。
+
+他のツールで管理するライブラリは、`InkExternal` を `true` にすると読み取り専用になります。
+
+</details>

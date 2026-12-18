@@ -95,7 +95,7 @@ tests.view = function(check)
 		end,
 	})
 	local gui = player.PlayerGui:FindFirstChild("InkDialogue") :: any
-	check("starts hidden", not gui.Enabled)
+	check("starts hidden", not gui.Enabled and not view:IsOpen())
 	view:Show(turns[1])
 	check(
 		"translates only the displayed speaker name",
@@ -109,9 +109,12 @@ tests.view = function(check)
 			and not gui.Box.Body.Line.AutoLocalize
 			and gui.Box.Body.Line.Text == `Bonjour {player.Name}.`
 	)
-	check("types the line", gui.Box.Body.Line.MaxVisibleGraphemes == 0)
+	check(
+		"types the line",
+		gui.Box.Body.Line.MaxVisibleGraphemes == 0 and view:IsTyping() and view:IsOpen()
+	)
 	view:Next()
-	check("completes the line", gui.Box.Body.Line.MaxVisibleGraphemes == -1)
+	check("completes the line", gui.Box.Body.Line.MaxVisibleGraphemes == -1 and not view:IsTyping())
 	check("reports no characters of a completed line", typed == "")
 	check("waits before the choices", not gui.Choices.Visible)
 	task.wait(0.1)
@@ -153,7 +156,7 @@ tests.view = function(check)
 	view:Show({ id = 0, lines = { { text = "Bye.", tags = {} } }, choices = {} })
 	view:Next()
 	view:Next()
-	check("closes after the last line", closed)
+	check("closes after the last line", closed and not view:IsOpen() and not view:IsChoosing())
 	task.wait(0.5)
 	check("is hidden again", not gui.Enabled)
 	local many = {}
@@ -161,6 +164,7 @@ tests.view = function(check)
 		table.insert(many, { index = index, text = `Choice {index}`, tags = {} })
 	end
 	view:Show({ id = 0, lines = {}, choices = many })
+	check("offers choices", view:IsChoosing() and not view:IsTyping())
 	task.wait(0.5)
 	check(
 		"a long list scrolls",
@@ -174,7 +178,12 @@ tests.view = function(check)
 	view:Next()
 	view:Next()
 	view:Choose(1)
+	check("waits for another turn", view:IsOpen() and not view:IsChoosing())
 	view:Destroy()
+	check(
+		"resets view after destroy",
+		not view:IsOpen() and not view:IsChoosing() and not view:IsTyping()
+	)
 	check("is gone", player.PlayerGui:FindFirstChild("InkDialogue") == nil)
 
 	-- The translator of the player needs the key as well.

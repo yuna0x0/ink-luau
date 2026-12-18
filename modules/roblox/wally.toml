@@ -1,0 +1,15 @@
+[package]
+name = "yuna0x0/ink-roblox"
+description = "Multiplayer ink dialogue, NPC interactions and dialogue UI for Roblox"
+version = "0.2.0"
+license = "MIT"
+authors = ["yuna0x0 <yuna@yuna0x0.com>"]
+homepage = "https://github.com/yuna0x0/ink-luau"
+repository = "https://github.com/yuna0x0/ink-luau"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+include = ["src", "src/**", "default.project.json", "wally.toml", "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md"]
+exclude = ["**"]
+
+[dependencies]
+ink = "yuna0x0/ink@=0.2.0"

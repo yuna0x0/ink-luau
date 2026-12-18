@@ -1,0 +1,18 @@
+name = "yuna0x0/ink_roblox"
+version = "0.2.0"
+description = "Multiplayer ink dialogue, NPC interactions and dialogue UI for Roblox"
+license = "MIT"
+authors = ["yuna0x0 <yuna@yuna0x0.com>"]
+repository = "https://github.com/yuna0x0/ink-luau"
+includes = ["pesde.toml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "src/**/*.luau", "src/*.json"]
+
+[target]
+environment = "roblox"
+lib = "src/init.luau"
+build_files = ["src"]
+
+[indices]
+default = "https://github.com/pesde-pkg/index"
+
+[dependencies]
+ink = { workspace = "yuna0x0/ink", version = "=" }

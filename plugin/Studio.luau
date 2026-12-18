@@ -23,6 +23,8 @@ local Controls = require(script.Parent.Controls)
 local Explorer = require(script.Parent.Explorer)
 local Recovery = require(script.Parent.Recovery)
 local ProjectDialog = require(script.Parent.ProjectDialog)
+local SetupDialog = require(script.Parent.SetupDialog)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 local SaveDialog = require(script.Parent.SaveDialog)
 local ImportDialog = require(script.Parent.ImportDialog)
 local Projects = require(script.Parent.Projects)
@@ -93,6 +95,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local status =
 		UI.text(footerRow, "Status", "", px(0, 0), UDim2.fromScale(0, 1), "muted", nil, 16)
 	UI.fill(status)
+	Controls.truncated(root, status, status)
 	local diagnostic = UI.button(footerRow, "Diagnostic", "", px(0, 0), px(0, 26), "flat")
 	UI.fill(diagnostic)
 	for _, message in { status, diagnostic } do
@@ -138,6 +141,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local docs: { [string]: Editor.Document } = {}
 	local main, active = "", ""
 	local project: Storage.Revision? = nil
+	local detached: Storage.Revision? = nil
 	local localNames: { [string]: string } = {}
 	local dirty = false
 	local saving = false
@@ -152,13 +156,18 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local alive = true
 	local currentDiagnostic = 0
 	local jumped = false
-	local function notify(message: string, role: string?, jump: boolean?)
+	local function notify(message: string, role: string?, jump: boolean?, rich: boolean?)
 		hint.Visible = false
 		footer.Visible = main ~= "" or message ~= ""
 		toggleFiles.Visible, togglePreview.Visible = main ~= "", main ~= ""
 		status.Visible, diagnostic.Visible = not jump, jump == true
 		local target = if jump then diagnostic else status
-		target.Text = message
+		if rich then
+			target.RichText = true
+			target.Text = message
+		else
+			Controls.message(target, message)
+		end
 		UI.paint(target, "TextColor3", role or "muted")
 	end
 	-- Keep the same recovery scope and explanation throughout this editor session.
@@ -210,7 +219,9 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		sourceName = name
 		renamedFrom = original
 		explorer.title(projectTitle(), renamedFrom ~= nil)
-		local title = if main == "" then originalTitle else originalTitle .. " | " .. projectTitle()
+		local title = if main == ""
+			then originalTitle
+			else projectTitle() .. " (" .. originalTitle .. ")"
 		if widget.Title ~= title then
 			widget.Title = title
 		end
@@ -271,6 +282,14 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return {}
 		end
 		return items
+	end
+	-- A failed recovery read is not an empty list.
+	local function canOfferSetup(): boolean
+		if main ~= "" then
+			return false
+		end
+		local ok, items = pcall(recovery.list)
+		return ok and #items == 0
 	end
 	local function refreshDrafts()
 		local count = if main == "" then #draftList() else 0
@@ -607,6 +626,31 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			end,
 		})
 	end
+	local explained = false
+	local function explain(names: Project.Files, proceed: () -> ()): boolean
+		if explained or not Storage.needsScript(project, names) then
+			return false
+		end
+		dialog.show({
+			title = Language.text("explorerAccess"),
+			body = Language.text("scriptChoice"),
+			confirm = Language.text("saveAction"),
+			secondary = {
+				label = Language.text("foldersOnly"),
+				action = function()
+					explained = true
+					Storage.useFolders()
+					proceed()
+				end,
+			},
+			submit = function()
+				explained = true
+				task.defer(proceed)
+				return nil
+			end,
+		})
+		return true
+	end
 	local function saveFile(filename: string)
 		if saving or not files[filename] then
 			return
@@ -617,6 +661,11 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return
 		end
 		if not changed(filename) then
+			return
+		end
+		if explain({ [filename] = files[filename] }, function()
+			saveFile(filename)
+		end) then
 			return
 		end
 		saving = true
@@ -636,6 +685,8 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 		if stored.failed then
 			notify(Language.text(if stored.json then "oldBuild" else "noBuild"), "warning")
+		elseif Storage.hasFolders(stored.folder) then
+			notify(Language.text("folderSaved"), "warning")
 		else
 			notify(Language.text("saved", { name = filename }), "success")
 		end
@@ -661,6 +712,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		explorer.reset()
 		play.reset()
 		files, main, project = sources, filename, folder
+		detached = nil
 		trackSavedNames()
 		setProjectName(if folder then folder.name else projectName, originalName)
 		save.Visible, footer.Visible = main ~= "", main ~= ""
@@ -715,8 +767,8 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			elseif key == "openProject" or key == "example" then "open"
 			else key
 		dialog.show({
-			title = if destination then label .. "   |   " .. destination else label,
-			body = body,
+			title = label,
+			body = if destination then destination .. (if body then "\n" .. body else "") else body,
 			warning = leaveWarning(),
 			confirm = Language.text(confirmKey),
 			initial = if key == "new" then "" else nil,
@@ -814,6 +866,113 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		)
 	end
 	local picker = Projects(root, openFolder)
+	local libraryChanged: () -> ()
+	local setup = SetupDialog(root, ink, settings, openFolder, function()
+		libraryChanged()
+	end)
+
+	-- Reopen only the original folder. A different folder with the same name
+	-- must go through the normal overwrite review.
+	local function refreshProject()
+		local previous = project or detached
+		if not previous or saving then
+			return
+		end
+		local ok, current = pcall(Storage.open, previous.folder)
+		local restored: Storage.Revision? = if ok then current else nil
+		local same = restored
+			and restored.name == previous.name
+			and restored.main == previous.main
+			and restored.failed == previous.failed
+			and restored.json == previous.json
+			and Project.matches(restored.files, previous.files)
+		if (project and same) or (detached and not restored) then
+			return
+		end
+		code.sync()
+		local incoming: Project.Files? = nil
+		if restored then
+			if detached then
+				if
+					same
+					or (
+						sourceName == restored.name
+						and main == restored.main
+						and Project.matches(files, restored.files)
+					)
+				then
+					incoming = files
+				end
+			elseif not dirty then
+				incoming = table.clone(restored.files)
+			elseif restored.main == previous.main and restored.name == previous.name then
+				incoming = Project.reconcile(previous.files, files, restored.files)
+			end
+		end
+		popup.hide()
+		dialog.dismiss()
+		baseline = if restored then restored.files else {}
+		local merged: Project.Files? = if incoming and (not dirty or incoming[main])
+			then incoming
+			else nil
+		if not restored or not merged then
+			project, detached = nil, previous
+			draw()
+			setDirty(true)
+			notify(Language.text("historyDraft"), "warning")
+			return
+		end
+
+		local entry = if dirty then main else restored.main
+		local recompile = entry ~= main or not Project.matches(merged, files)
+		project, detached = restored, nil
+		if not dirty then
+			setProjectName(restored.name, nil)
+		end
+		if not dirty or Project.matches(merged, baseline) then
+			trackSavedNames()
+		else
+			for name in previous.files do
+				if not baseline[name] then
+					localNames[name] = nil
+				end
+			end
+			for name in baseline do
+				if not previous.files[name] then
+					localNames[name] = name
+				end
+			end
+		end
+		if recompile then
+			for i = #tabs, 1, -1 do
+				if not merged[tabs[i]] then
+					Tabs.forget(recent, tabs[i])
+					table.remove(tabs, i)
+				end
+			end
+			main = entry
+			change(merged, if active == "" or merged[active] then active else entry)
+		else
+			draw()
+			refreshDirty(false)
+			if dirty then
+				notify(Language.text("unsaved"), "warning")
+			else
+				notify(savedStatus(), "muted")
+			end
+		end
+	end
+
+	local stopHistory: () -> ()
+	stopHistory, libraryChanged = PlaceHistory.watch(widget, function(changes)
+		setup.refresh(changes)
+		if changes.projects or changes.starter then
+			picker.refresh()
+		end
+		if changes.files or changes.projects or changes.starter then
+			refreshProject()
+		end
+	end)
 
 	local function requestCloseProject()
 		transition("closeProject", closeProject)
@@ -913,7 +1072,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if not ok then
 			return tostring(stored)
 		end
-		project = stored
+		project, detached = stored, nil
 		baseline = stored.files
 		draw()
 		trackSavedNames()
@@ -929,13 +1088,23 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if not backupFailed then
 			setDirty(false)
 		end
-		if not stored.failed then
-			notify(Language.text("savedTo", { path = stored.folder:GetFullName() }), "success")
+		if not stored.failed and Storage.hasFolders(stored.folder) then
+			notify(Language.text("folderSaved"), "warning")
+		elseif not stored.failed then
+			notify(
+				Language.text("savedTo", { path = Controls.code(Controls.location(stored.folder)) }),
+				"success",
+				nil,
+				true
+			)
 		end
 		return nil
 	end
 	local function requestSave()
 		if main == "" or saving then
+			return
+		end
+		if explain(files, requestSave) then
 			return
 		end
 		local problem = if project
@@ -1028,6 +1197,17 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 				action = showDrafts,
 			})
 		end
+		table.insert(items, {
+			key = "manageLibraries",
+			section = true,
+			heading = Language.text("thisPlace"),
+			action = setup.showLibraries,
+		})
+		table.insert(items, {
+			key = "starterSetup",
+			label = setup.starterLabel(),
+			action = setup.show,
+		})
 		if main ~= "" then
 			table.insert(items, {
 				key = "renameProject",
@@ -1041,6 +1221,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end)
 	local function blocked()
 		return saving
+			or setup.visible()
 			or settingsVisible()
 			or picker.visible()
 			or importer.visible()
@@ -1077,6 +1258,8 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		local folder, file = Storage.selected()
 		if folder and (not project or project.folder ~= folder or file) then
 			openFolder(folder, file)
+		elseif not folder and canOfferSetup() then
+			setup.offer()
 		end
 	end
 	local opened = ScriptEditorService.TextDocumentDidOpen:Connect(function(document)
@@ -1096,6 +1279,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end)
 	local function visibility()
 		if widget.Enabled then
+			Storage.preloadIcon()
 			refreshDrafts()
 		else
 			code.sync()
@@ -1106,6 +1290,19 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local blur = widget.WindowFocusReleased:Connect(popup.hide)
 	local enabled = widget:GetPropertyChangedSignal("Enabled"):Connect(visibility)
 	visibility()
+	if widget.Enabled then
+		task.defer(function()
+			if
+				alive
+				and widget.Enabled
+				and not blocked()
+				and not Storage.selected()
+				and canOfferSetup()
+			then
+				setup.offer()
+			end
+		end)
+	end
 	local heartbeat = RunService.Heartbeat:Connect(function()
 		if pendingBackup and os.clock() - lastBackup >= (if backupFailed then 10 else 1) then
 			flush()
@@ -1123,6 +1320,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		code.sync()
 		flush()
 		alive = false
+		stopHistory()
 		theme:Disconnect()
 		heartbeat:Disconnect()
 		selection:Disconnect()

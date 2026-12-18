@@ -28,22 +28,23 @@ rojo build test.project.json -o test.rbxl
 | Test | Nasıl çalıştırılır? |
 | --- | --- |
 | Sunucu, istemciler ve kayıtlar | `tests/multiplayer` klasörünü place, `tests/multiplayer/plugin.project.json` dosyasını yerel eklenti olarak oluşturun, ardından place'i Studio'da açın |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile` ve `pnpm test:roblox-ts`, ardından Studio'da `build/ink-roblox-ts.rbxl` dosyasını çalıştırın |
 | Test kapsamı | `lune run tools/lune/coverage` |
 
 ## Bir değişikliği denetleme
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI bu denetimleri, Lune ve Luau altındaki testleri çalıştırır, tüm modelleri ve place'leri oluşturur. Roblox Studio'yu çalıştırmaz, bu nedenle orada neyi denetlediğinizi pull request'te belirtin.
 
 ## Kurallar
 
-- `src` yalnızca Luau standart kütüphanesini kullanır.
+- `modules/ink/src` yalnızca Luau standart kütüphanesini kullanır.
 - Davranış, resmî derleyiciyi ve çalışma zamanını izler. Bunlar inkle'ın belgelerinden farklıysa program esas alınır.
-- Genel API'yi değiştirirseniz `index.d.ts` dosyasını da değiştirin. API başvurusu yorumlardan oluşturulduğu için her genel üyenin bir yorumu olmalıdır.
+- Genel API'yi değiştirirseniz `modules/*/index.d.ts` dosyasını da değiştirin. API başvurusu yorumlardan oluşturulduğu için her genel üyenin bir yorumu olmalıdır.
 - Başka bir projeden kod kopyalamadan veya port etmeden önce `agent/rules/sources.md` dosyasını okuyun.

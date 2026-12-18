@@ -8,8 +8,10 @@ See LICENSE in the root of the source tree.
 ]]
 
 local harness = require("./harness")
+local Dependencies = require("../plugin/core/Dependencies")
 local Navigation = require("../plugin/core/Navigation")
 local Search = require("../plugin/core/Search")
+local Caret = require("../plugin/core/Caret")
 local Editing = require("../plugin/core/Editing")
 local Editor = require("../plugin/core/Editor")
 local IconData = require("../plugin/core/IconData")
@@ -21,6 +23,39 @@ local Project = require("../plugin/core/Project")
 local Preview = require("../plugin/core/Preview")
 
 return function(ink: any, t: harness.Harness)
+	t.test("only direct imports of the shared Interaction module block older releases", function()
+		local prefix = "local InkRoblox = game.ReplicatedStorage.InkRoblox\n"
+		local import = "local play = require(InkRoblox.Interaction)"
+		t.equal(Dependencies.usesInteraction(prefix .. import), true)
+		t.equal(
+			Dependencies.usesInteraction(
+				[[require(game:GetService('ReplicatedStorage').InkRoblox:WaitForChild("Interaction"))]]
+			),
+			true
+		)
+		t.equal(
+			Dependencies.usesInteraction("--[=[\n" .. import .. "\n]=]\n" .. prefix .. import),
+			true
+		)
+		for _, source in
+			{
+				import,
+				"local InkRoblox = game.ServerStorage.InkRoblox\n" .. import,
+				prefix .. "local InkRoblox = script.Parent\n" .. import,
+				prefix .. "local require = script.Parent\n" .. import,
+				prefix .. "local s = [[\n" .. import .. "\n]]",
+				prefix .. "-- " .. import,
+				prefix .. "--[=[\n" .. import .. "\n]=]",
+				prefix .. "if enabled then\n" .. import .. "\nend",
+				prefix .. "local play = require(InkRoblox.Interaction2)",
+				prefix .. "local play = require(InkRoblox.Stories)",
+				prefix .. "local play = require(InkRoblox:FindFirstChild('Interaction'))",
+			}
+		do
+			t.equal(Dependencies.usesInteraction(source), false)
+		end
+	end)
+
 	local function play(source: string, replay: { Preview.Step }?): Preview.Session
 		local result = Project.compile(ink, { ["main.ink"] = source }, "main.ink")
 		local session = Preview.start(result.story, replay)
@@ -29,6 +64,29 @@ return function(ink: any, t: harness.Harness)
 		end
 		return session
 	end
+
+	t.test("place setup: both choices play in each language", function()
+		for locale in Language.all do
+			Language.use(locale)
+			local source = Language.text("helloStory")
+			Language.use("en")
+			local output = Project.compile(ink, { ["main.ink"] = source }, "main.ink")
+			assert(output.json, locale)
+			for choice = 1, 2 do
+				local story = ink.Story.new(output.json)
+				assert(story:ContinueMaximally() ~= "" and #story.currentChoices == 2, locale)
+				local original = story.variablesState.reply
+				assert(type(original) == "string" and original ~= "", locale)
+				story.variablesState.reply = "Updated 貓"
+				story:ChooseChoiceIndex(choice)
+				local text = story:ContinueMaximally()
+				assert(text ~= "" and not story.canContinue, locale)
+				assert((text == "Updated 貓\n") == (choice == 1), locale)
+				story:ResetState()
+				t.equal(story.variablesState.reply, original)
+			end
+		end
+	end)
 
 	t.test("editing: backward UTF-8 selection, replacement and undo", function()
 		local h = Editing.new("a貓😺\nb")
@@ -307,6 +365,28 @@ return function(ink: any, t: harness.Harness)
 		local valid = Project.compile(ink, files, main)
 		t.equal(ink.Story.new(valid.json):Continue(), "Hello\n")
 	end)
+	t.test("history: clean files follow the place and other local edits survive", function()
+		local saved = { a = "old", b = "old", c = "old" }
+		local working = { a = "draft", b = "old", c = "old", extra = "" }
+		local restored = { a = "old", b = "restored", added = "new" }
+		local result = assert(Project.reconcile(saved, working, restored))
+		t.equal(
+			Project.matches(result, { a = "draft", b = "restored", added = "new", extra = "" }),
+			true
+		)
+		t.equal(working.b, "old")
+		t.equal(working.c, "old")
+		t.equal(restored.a, "old")
+	end)
+	t.test("history: conflicting edits, removals and additions require review", function()
+		local saved, working = { a = "old" }, { a = "draft" }
+		t.equal(Project.reconcile(saved, working, { a = "incoming" }), nil)
+		t.equal(Project.reconcile(saved, working, {}), nil)
+		t.equal(Project.reconcile(saved, {}, { a = "incoming" }), nil)
+		t.equal(Project.reconcile({}, working, { a = "incoming" }), nil)
+		t.equal(assert(Project.reconcile(saved, working, working)).a, "draft")
+		t.equal(assert(Project.reconcile({}, working, working)).a, "draft")
+	end)
 	t.test("authoring: a file save compiles with the saved siblings", function()
 		local saved = { ["main.ink"] = "INCLUDE route.ink\n-> END", ["route.ink"] = "old" }
 		local files =
@@ -467,6 +547,139 @@ return function(ink: any, t: harness.Harness)
 			t.equal(pcall(Project.fromFiles, { { name = name, text = "" } }), false)
 		end
 	end)
+	local function arrows(text: string, at: number)
+		local doc = Editor.scan(text)
+		local h = Editing.new(text)
+		Editing.selectRange(h, at, -1)
+		local goal: number?
+		local function move(raw: number, anchor: number?): number
+			local cursor, start, nextGoal = Caret.move(
+				doc,
+				h.now,
+				raw,
+				anchor or -1,
+				goal,
+				function(s)
+					return #s
+				end,
+				function(s, x)
+					return math.min(#s, x)
+				end
+			)
+			goal = nextGoal
+			Editing.selectRange(h, cursor, start)
+			return cursor
+		end
+		return move, h
+	end
+	t.test("caret: the second Up reaches the start and reversing remembers column four", function()
+		local move, h = arrows("abcdef\nabcdef", 11)
+		t.equal(move(5), 4)
+		t.equal(move(1), 1)
+		t.equal(move(1), 1)
+		t.equal(move(9), 11)
+		t.equal(move(16), 14)
+		t.equal(move(8), 4)
+		t.equal(#h.past, 0)
+		t.equal(#h.future, 0)
+	end)
+	t.test("caret: vertical motion restores x through short, empty and trailing lines", function()
+		local move = arrows("abcdef\nx\n\nabcdef\n", 5)
+		t.equal(move(10), 9)
+		t.equal(move(11), 10)
+		t.equal(move(12), 15)
+		t.equal(move(19), 18)
+		t.equal(move(20), 18)
+		t.equal(move(12), 15)
+		t.equal(move(11), 10)
+		t.equal(move(9), 9)
+		t.equal(move(3), 5)
+	end)
+	t.test("caret: shift extends to the boundary then reverses past the anchor", function()
+		local move, h = arrows("abcdef\nabcdef", 11)
+		t.equal(move(5, 12), 4)
+		t.equal(move(1, 12), 1)
+		t.equal(Editing.selected(h.now), "abcdef\nabc")
+		t.equal(move(9, 12), 11)
+		t.equal(move(16, 12), 14)
+		t.equal(Editing.selected(h.now), "def")
+		t.equal(h.now.anchor, 11)
+		t.equal(move(12), 11)
+		t.equal(Editing.selected(h.now), "")
+	end)
+	t.test("caret: crossing a newline with a horizontal arrow clears the goal", function()
+		local move = arrows("abcdef\nx\nabcdef", 5)
+		t.equal(move(10), 9)
+		t.equal(move(11), 10)
+		t.equal(move(10), 9)
+		t.equal(move(3), 2)
+		t.equal(move(2), 1)
+		t.equal(move(9), 8)
+	end)
+	t.test("caret: native word jumps between rows keep their destination", function()
+		local move = arrows("word_a -> jump\ntest", 11)
+		t.equal(move(17), 16)
+		t.equal(move(12), 11)
+		local indented = arrows("    foo\n   hi\n     go", 5)
+		t.equal(indented(13), 12)
+		t.equal(indented(21), 20)
+		t.equal(indented(13), 12)
+	end)
+	t.test("caret: End resets x and document shortcuts skip the outside rows", function()
+		local move = arrows("abcdef\nabcdef", 4)
+		t.equal(move(12), 11)
+		t.equal(move(15), 14)
+		t.equal(move(8), 7)
+		t.equal(move(17), 14)
+		t.equal(move(1), 1)
+	end)
+	t.test("caret: one line, an empty document and bidirectional Select All", function()
+		local move = arrows("abc", 2)
+		t.equal(move(1), 1)
+		t.equal(move(6), 4)
+		local empty = arrows("", 1)
+		t.equal(empty(1), 1)
+		t.equal(empty(3), 1)
+		for _, text in { "", "\n", "\n\n", "🌙\n", "\n-> END", "a\n\nb" } do
+			local raw = Caret.input(text)
+			local a, b = Caret.range(#text, 1, #raw + 1)
+			t.equal(a, 1)
+			t.equal(b, #text + 1)
+			t.equal(string.sub(raw, a + 1, b), text)
+			local c, d = Caret.range(#text, #raw + 1, 1)
+			t.equal(c, b)
+			t.equal(d, a)
+		end
+	end)
+	t.test("caret: outside backspace and delete preserve all real line breaks", function()
+		for _, text in { "", "\n", "\n\n", "👩🏽‍💻", "\n\nhello\n", "x\n\n" } do
+			t.equal(Caret.read(text, text .. "\n\n", 1), text)
+			t.equal(Caret.read(text, "\n" .. text .. "\n", #text + 2), text)
+			t.equal(Caret.read(text, "\n" .. text, #text + 2), text)
+			t.equal(Caret.read("\n" .. text, Caret.input(text), 2), text)
+			t.equal(Caret.read(text .. "\n", Caret.input(text), #text + 2), text)
+			t.equal(Caret.read("", Caret.input(text), #text + 2), text)
+		end
+	end)
+	t.test("caret: width and hit testing use visual positions, never byte columns", function()
+		local family = "👩🏽‍💻"
+		local text = "\t\n" .. family .. "a\nabcdef"
+		local doc = Editor.scan(text)
+		local h = Editing.new(text)
+		Editing.selectRange(h, 2, -1)
+		local at, anchor, goal = Caret.move(doc, h.now, 4 + #family, -1, nil, function(line)
+			t.equal(line, "\t")
+			return 4
+		end, function(line, x)
+			t.equal(line, family .. "a")
+			t.equal(x, 4)
+			return #family
+		end)
+		t.equal(at, 3 + #family)
+		t.equal(anchor, at)
+		t.equal(goal, 4)
+		t.equal(string.sub(text, at, at), "a")
+	end)
 	t.test("editor: line and column of the cursor", function()
 		local doc = Editor.scan("-> a\n渡 ferry\n")
 		local function at(cursor: number): string
@@ -571,6 +784,23 @@ return function(ink: any, t: harness.Harness)
 			end
 		end
 		t.equal(table.concat(problems, ", "), "")
+	end)
+	t.test("libraries: ownership is clear without color in every language", function()
+		for locale in Language.all do
+			Language.use(locale)
+			local seen = {}
+			for _, key in { "updatesWith", "externalLib", "manualLib", "customLib" } do
+				local label = Language.text(key)
+				assert(not seen[label], locale)
+				seen[label] = true
+			end
+			for _, manager in { "InkStudio", "Wally", "pesde", "npm / roblox-ts", "Roblox" } do
+				local label = Language.text("managedBy", { manager = manager })
+				assert(string.find(label, manager, 1, true) and not seen[label], locale)
+				seen[label] = true
+			end
+		end
+		Language.use("en")
 	end)
 	t.test("languages: from the locale of Studio", function()
 		local expected: { [string]: string } = {

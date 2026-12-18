@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` chạy một truyện cho mỗi người chơi trên máy chủ. Máy khách nhận các dòng và lựa chọn của lượt hiện tại rồi gửi lại một lựa chọn. Build model bằng `rojo build roblox.project.json -o InkRoblox.rbxm` và đặt vào `ReplicatedStorage`.
+[Trò chuyện với NPC đầu tiên](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>Cách hoạt động của mẫu</summary>
+
+- `ServerScriptService > InkDialogue` kết nối nút trò chuyện của nhân vật với câu chuyện. Các liên kết `NPC` và `Project` vẫn hoạt động khi bạn đổi tên.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` hiển thị lời thoại và các lựa chọn. Mỗi người chơi tự chọn câu trả lời.
+
+Mẫu đã bao gồm `InkRoblox`. Để dùng trong trò chơi khác, hãy làm theo các bước cài đặt thủ công bên dưới.
+
+</details>
+
+`InkRoblox` chạy một truyện cho mỗi người chơi trên máy chủ. Máy khách nhận các dòng và lựa chọn của lượt hiện tại rồi gửi lại một lựa chọn.
+
+Tải [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) xuống và đặt vào `ReplicatedStorage`.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Máy chủ
+
+[Interaction](../../reference/interaction/) bắt đầu hội thoại qua ProximityPrompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Một dự án do plugin Studio lưu, hoặc bất kỳ truyện đã biên dịch nào ở dạng JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- Bắt đầu từ knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` chạy cho từng người chơi. Hãy gắn các hàm và hàm theo dõi ở đó. Toàn bộ tùy chọn nằm trong [tham chiếu API](../../reference/server/#options).
+
+Để thử trong Studio, hãy [kết nối InkDebugger](../../reference/ink-debugger/) sau `Server.new` trong tập lệnh máy chủ.
+
+Với các câu chuyện độc lập, gọi [`Server.group`](../../reference/server/#servergroup) một lần thay cho `Server.new`. Gán ID cố định cho từng câu chuyện. Đặt `store` cho nhóm để lưu cùng lúc.
 
 ## Máy khách
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+Mẫu cho phép đặt lại nhân vật. Bật `DisableResetDuringDialogue` để chặn thao tác này trong lúc đối thoại. Nếu trò chơi tự xử lý việc đặt lại, hãy để tùy chọn này tắt.
+
 [`DialogueView`](../dialogue/) là một giao diện mẫu. Để dùng giao diện của riêng bạn, hãy hiển thị `turn.lines` và `turn.choices` trong đó.
 
 ## Lượt
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 Máy chủ lưu mỗi phút, khi người chơi rời đi và khi máy chủ đóng. Khóa bảo vệ phiên đang hoạt động. `server:Save(player)` yêu cầu lưu sau khi kết thúc lượt hiện tại.
 
+Hội thoại đóng khi người chơi chết hoặc đi xa. Khi mất kết nối, `store` lưu lượt vừa hoàn tất. Mẫu chưa dùng kho lưu trữ.
+
+Hãy lưu phần thưởng cùng câu chuyện hoặc ngăn việc trao thưởng hai lần. ink không thể hoàn tác thay đổi trong kho đồ riêng.
+
 ## Giới hạn và kiểm tra
 
 - Truyện đã biên dịch và trạng thái luôn nằm trên máy chủ. Máy khách chỉ có thể gửi số thứ tự lượt của mình và chỉ số của một lựa chọn, trung bình tối đa 5 lần mỗi giây, và tối đa 10 lần liên tiếp trong thời gian ngắn.
@@ -93,7 +114,12 @@ Máy chủ lưu mỗi phút, khi người chơi rời đi và khi máy chủ đ�
 
 ## Ví dụ
 
-<a href={ferryDemo}>Chơi The Last Ferry trên Roblox</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Chơi The Last Ferry trên Roblox</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+Mở **Dự án > Mở dự án > Ferry**, chỉnh sửa `ferry.ink` rồi chọn **Lưu dự án vào địa điểm** trước khi chơi.
+
+Với địa điểm gốc v0.1.0, hãy chọn **Dự án > The Last Ferry > Chuyển đổi dự án** trước.
 
 Place ví dụ có hai nhân vật, một cửa hàng, một vật phẩm trong ba lô, âm thanh gõ chữ và một camera đi theo người nói:
 

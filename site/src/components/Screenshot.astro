@@ -81,6 +81,22 @@ const actions = [
 	}
 
 	/* Focus on the control being described. The dialog always fits the full capture. */
+	:is([data-shot="editor-blocked"], [data-shot="editor-tour"], [data-shot="editor-linked"], [data-shot="editor-debug"], [data-shot="editor-remove"], [data-shot="editor-update"]) img {
+		transform: scale(1.75);
+	}
+
+	[data-shot="editor-links"] img {
+		transform: scale(1.64);
+	}
+
+	[data-shot="editor-starter"] img {
+		transform: scale(1.48);
+	}
+
+	[data-shot="editor-libraries"] img {
+		transform: scale(1.14);
+	}
+
 	[data-shot="editor-welcome"] img {
 		transform: scale(2.25);
 	}

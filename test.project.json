@@ -4,7 +4,7 @@
 		"$path": "place",
 		"ReplicatedStorage": {
 			"ink": {
-				"$path": "src"
+				"$path": "modules/ink/src"
 			}
 		},
 		"ServerScriptService": {
@@ -12,9 +12,9 @@
 				"$className": "Folder",
 				"core": { "$path": "plugin/core" }
 			},
-			"roblox": {
+			"modules": {
 				"$className": "Folder",
-				"core": { "$path": "roblox/core" }
+				"roblox": { "$className": "Folder", "src": { "$className": "Folder", "core": { "$path": "modules/roblox/src/core" } } }
 			},
 			"runTests": {
 				"$path": "tests/roblox.server.luau"

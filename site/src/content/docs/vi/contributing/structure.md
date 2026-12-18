@@ -7,8 +7,11 @@ sidebar:
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `src` | Runtime, và trình biên dịch trong `src/compiler` |
-| `roblox` | Lớp Roblox. `roblox/core` không dùng API của Roblox |
+| `modules/ink/src` | Runtime, và trình biên dịch trong `modules/ink/src/compiler` |
+| `modules/roblox/src` | Lớp Roblox. `modules/roblox/src/core` không dùng API của Roblox |
+| `modules/debugger` | Kiểm tra biến trong Studio |
+| `modules/cli` | Biên dịch truyện và xuất bản dịch |
+| `starter` | Mẫu NPC và hội thoại |
 | `plugin` | Plugin Studio. `plugin/core` không dùng API của Studio |
 | `example` | Place ví dụ |
 | `place` | Các thiết lập mà mọi place dùng chung |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime và trình biên dịch
 
-`src/init.luau` xuất API công khai.
+`modules/ink/src/init.luau` xuất API công khai.
 
 | Module | Mục đích |
 | --- | --- |

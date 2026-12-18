@@ -5,6 +5,15 @@ sidebar:
   order: 5
 ---
 
+**จากโปรเจกต์ Lune**
+
+```sh
+pesde add yuna0x0/ink_cli --target lune --dev --alias ink-luau
+pesde install
+ink-luau compile -o story.json story.ink
+ink-luau strings story.json strings.csv
+```
+
 ที่เก็บโค้ดมีสองคำสั่งสำหรับ [Lune](https://lune-org.github.io/docs) ให้รันในโฟลเดอร์ของที่เก็บโค้ดหลังจาก `rokit install`
 
 ## compile

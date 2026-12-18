@@ -8,6 +8,7 @@ See LICENSE in the root of the source tree.
 ]]
 
 local UI = require(script.Parent.UI)
+local Stories = require(script.Parent.InkRoblox.Stories)
 local Language = require(script.Parent.core.Language)
 local px = UDim2.fromOffset
 
@@ -162,13 +163,12 @@ function Controls.truncated(root: Frame, button: GuiObject, label: TextLabel | T
 		end
 		local width = math.min(
 			root.AbsoluteSize.X - 20,
-			game:GetService("TextService")
-				:GetTextSize(
-					label.Text,
-					UI.fontSize(16),
-					Enum.Font.BuilderSans,
-					Vector2.new(4000, 50)
-				).X + 26
+			game:GetService("TextService"):GetTextSize(
+				label.ContentText,
+				UI.fontSize(16),
+				Enum.Font.BuilderSans,
+				Vector2.new(4000, 50)
+			).X + 26
 		)
 		local at = button.AbsolutePosition - root.AbsolutePosition
 		local below = at.Y + button.AbsoluteSize.Y + 3
@@ -183,6 +183,7 @@ function Controls.truncated(root: Frame, button: GuiObject, label: TextLabel | T
 			),
 			px(width, 0)
 		)
+		text.RichText = label.RichText
 		text.AnchorPoint = Vector2.new(0, if above then 1 else 0)
 		text.TextTruncate = Enum.TextTruncate.None
 		text.TextWrapped = true
@@ -276,6 +277,68 @@ function Controls.dialog(
 		end)
 	end
 	return shield, panel, heading
+end
+
+-- Use real ancestors so dots in project and package names stay intact.
+function Controls.location(instance: Instance): string
+	local parts = {}
+	local node: Instance? = instance
+	while node and node ~= game do
+		table.insert(parts, 1, node.Name)
+		node = node.Parent
+	end
+	return table.concat(parts, " > ")
+end
+
+-- Escape names before embedding them in a translated message.
+function Controls.escape(value: string): string
+	local literal = string.gsub(value, "&", "&amp;")
+	literal = string.gsub(literal, "<", "&lt;")
+	literal = string.gsub(literal, ">", "&gt;")
+	return literal
+end
+
+-- Mark a filename or Explorer location inside a sentence.
+function Controls.code(value: string): string
+	return '<font face="RobotoMono">' .. Controls.escape(value) .. "</font>"
+end
+
+-- Only fixed messages contain these paths. Names, errors and story text stay literal.
+function Controls.message(label: TextLabel | TextButton, message: string)
+	local term: string?
+	if message == Language.text("rootFolder") then
+		term = "InkStoriesRoot"
+	elseif message == Language.text("saveProject") then
+		term = "ServerStorage.InkStories"
+	elseif message == Language.text("renameHint") then
+		term = "InkStories"
+	elseif message == Language.text("restoreHint") then
+		term = "ServerStorage"
+	elseif message == Language.text("removePlatform") then
+		term = "InkPlatform"
+	elseif message == Language.text("customHint") then
+		term = "InkCustom"
+	elseif message == Language.text("editorUpdate") then
+		term = "InkStudio.rbxm"
+	end
+	local start, stop
+	if term then
+		start, stop = string.find(message, term, 1, true)
+	end
+	label.RichText = start ~= nil
+	if start and stop and term then
+		local code = term
+		if term == "ServerStorage.InkStories" or term == "InkStories" then
+			local folder = Stories.root()
+			local name = if folder then folder.Name else "InkStories"
+			code = if term == "InkStories" then name else "ServerStorage > " .. name
+		end
+		label.Text = string.sub(message, 1, start - 1)
+			.. Controls.code(code)
+			.. string.sub(message, stop + 1)
+	else
+		label.Text = message
+	end
 end
 
 -- Only fixed, translated command labels enter rich text.

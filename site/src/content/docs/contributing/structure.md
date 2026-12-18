@@ -7,8 +7,11 @@ sidebar:
 
 | Folder | Contents |
 | --- | --- |
-| `src` | The runtime, and the compiler in `src/compiler` |
-| `roblox` | The Roblox layer. `roblox/core` does not use Roblox APIs |
+| `modules/ink/src` | The runtime, and the compiler in `modules/ink/src/compiler` |
+| `modules/roblox/src` | The Roblox layer. `modules/roblox/src/core` does not use Roblox APIs |
+| `modules/debugger` | Inspect variables in Studio |
+| `modules/cli` | Compile stories and export translations |
+| `starter` | NPC and dialogue template |
 | `plugin` | The Studio plugin. `plugin/core` does not use Studio APIs |
 | `example` | The example place |
 | `place` | The settings that all places share |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime and compiler
 
-`src/init.luau` exports the public API.
+`modules/ink/src/init.luau` exports the public API.
 
 | Module | Purpose |
 | --- | --- |

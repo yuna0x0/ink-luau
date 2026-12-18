@@ -7,8 +7,11 @@ sidebar:
 
 | 資料夾 | 內容 |
 | --- | --- |
-| `src` | 執行階段，以及位於 `src/compiler` 的編譯器 |
-| `roblox` | Roblox 整合層。`roblox/core` 不使用 Roblox API |
+| `modules/ink/src` | 執行階段，以及位於 `modules/ink/src/compiler` 的編譯器 |
+| `modules/roblox/src` | Roblox 整合層。`modules/roblox/src/core` 不使用 Roblox API |
+| `modules/debugger` | 在 Studio 中檢查變數 |
+| `modules/cli` | 編譯故事並匯出翻譯 |
+| `starter` | NPC 與對話範本 |
 | `plugin` | Studio 外掛程式。`plugin/core` 不使用 Studio API |
 | `example` | 範例地點（place） |
 | `place` | 所有地點共用的設定 |
@@ -19,7 +22,7 @@ sidebar:
 
 ## 執行階段與編譯器
 
-`src/init.luau` 會匯出公開 API。
+`modules/ink/src/init.luau` 會匯出公開 API。
 
 | 模組 | 用途 |
 | --- | --- |

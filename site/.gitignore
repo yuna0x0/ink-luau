@@ -6,4 +6,5 @@
 /public/engine/
 /public/licences.txt
 /src/content/docs/reference/
+/src/content/docs/*/reference/
 /.wrangler/

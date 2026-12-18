@@ -1,0 +1,37 @@
+{
+	"name": "@yuna0x0/ink-debugger",
+	"version": "0.2.0",
+	"description": "Inspect ink story variables on the server during Roblox Studio playtests",
+	"main": "src/init.luau",
+	"types": "index.d.ts",
+	"files": [
+		"src",
+		"index.d.ts",
+		"THIRD-PARTY-NOTICES.md"
+	],
+	"keywords": [
+		"ink",
+		"roblox",
+		"roblox-ts",
+		"luau",
+		"dialogue",
+		"debugger"
+	],
+	"author": "yuna0x0 <yuna@yuna0x0.com>",
+	"license": "MIT",
+	"homepage": "https://ink-luau.yuna0x0.com/reference/ink-debugger/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yuna0x0/ink-luau.git",
+		"directory": "modules/debugger"
+	},
+	"bugs": {
+		"url": "https://github.com/yuna0x0/ink-luau/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"peerDependencies": {
+		"@yuna0x0/ink-roblox": "0.2.0"
+	}
+}

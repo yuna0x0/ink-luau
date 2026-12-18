@@ -7,8 +7,11 @@ sidebar:
 
 | Folder | Isi |
 | --- | --- |
-| `src` | Runtime, serta kompiler di `src/compiler` |
-| `roblox` | Lapisan Roblox. `roblox/core` tidak memakai API Roblox |
+| `modules/ink/src` | Runtime, serta kompiler di `modules/ink/src/compiler` |
+| `modules/roblox/src` | Lapisan Roblox. `modules/roblox/src/core` tidak memakai API Roblox |
+| `modules/debugger` | Periksa variabel di Studio |
+| `modules/cli` | Kompilasi cerita dan ekspor terjemahan |
+| `starter` | Templat NPC dan dialog |
 | `plugin` | Plugin Studio. `plugin/core` tidak memakai API Studio |
 | `example` | Place contoh |
 | `place` | Pengaturan yang dipakai bersama oleh semua place |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime dan kompiler
 
-`src/init.luau` mengekspor API publik.
+`modules/ink/src/init.luau` mengekspor API publik.
 
 | Modul | Kegunaan |
 | --- | --- |

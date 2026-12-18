@@ -1,14 +1,11 @@
-// The story of the example place. The functions below belong to the game: the
-// coins of the player, and the items in the backpack. The ones at the end are
-// used where the game is missing, such as in the preview of the Studio plugin.
-EXTERNAL coins()
-EXTERNAL pay(amount)
-EXTERNAL has(item)
-EXTERNAL give(item)
-EXTERNAL take(item)
-
+// The server shows the balance and ticket from the last completed turn.
+VAR balance = 5
 VAR trips = 0
-VAR preview_ticket = false
+VAR ticket = false
+
+// The editor starts here. Each prompt in the game starts at its own knot.
++ [Captain] -> captain
++ [Clerk] -> clerk
 
 === captain ===
 {trips > 0:
@@ -51,16 +48,22 @@ A ticket is 3 coins. You have {purse}. # speaker: Clerk # loc: clerk.offer # arg
 - -> END
 
 === function coins()
-~ return 10
+~ return balance
 
 === function pay(amount)
+{amount != 3 || balance < amount || ticket:
+    ~ return false
+}
+~ balance -= amount
 ~ return true
 
 === function has(item)
-~ return preview_ticket
+~ return item == "Ticket" && ticket
 
 === function give(item)
-~ preview_ticket = true
+~ ticket = true
 
 === function take(item)
-~ preview_ticket = false
+~ ticket = false
+// Start the next trip with a fresh purse.
+~ balance = 5

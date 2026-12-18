@@ -7,8 +7,11 @@ sidebar:
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src` | O runtime, e o compilador em `src/compiler` |
-| `roblox` | A camada do Roblox. `roblox/core` não usa as APIs do Roblox |
+| `modules/ink/src` | O runtime, e o compilador em `modules/ink/src/compiler` |
+| `modules/roblox/src` | A camada do Roblox. `modules/roblox/src/core` não usa as APIs do Roblox |
+| `modules/debugger` | Inspecionar variáveis no Studio |
+| `modules/cli` | Compilar histórias e exportar traduções |
+| `starter` | Modelo de NPC e diálogo |
 | `plugin` | O plugin do Studio. `plugin/core` não usa as APIs do Studio |
 | `example` | O place (lugar) de exemplo |
 | `place` | As configurações que todos os places compartilham |
@@ -19,7 +22,7 @@ sidebar:
 
 ## Runtime e compilador
 
-`src/init.luau` exporta a API pública.
+`modules/ink/src/init.luau` exporta a API pública.
 
 | Módulo | Finalidade |
 | --- | --- |

@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` 在服务器上为每个玩家运行故事。客户端会收到当前回合的文本和选项，再发回一个选择。使用 `rojo build roblox.project.json -o InkRoblox.rbxm` 构建模型，并放入 `ReplicatedStorage`。
+[与第一个 NPC 对话](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>模板如何运行</summary>
+
+- `ServerScriptService > InkDialogue` 将角色的对话提示与故事关联。重命名角色或项目后，`NPC` 和 `Project` 仍然指向原来的对象。
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` 显示台词和选项。每位玩家可以独立选择回复。
+
+模板已包含 `InkRoblox`。要在其他游戏中使用，请按照下方步骤手动安装。
+
+</details>
+
+`InkRoblox` 在服务器上为每个玩家运行故事。客户端会收到当前回合的文本和选项，再发回一个选择。
+
+下载 [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) 并将模型放入 `ReplicatedStorage`。
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## 服务器
+
+[Interaction](../../reference/interaction/) 通过 ProximityPrompt 开始对话。
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Studio 插件保存的项目，或任何已编译故事的 JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- 从 knot `captain` 开始
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` 会为每个玩家运行。请在这里绑定函数和观察函数。所有选项都列在 [API 参考](../../reference/server/#options)中。
+
+在 Studio 测试时，请在服务器脚本的 `Server.new` 之后[连接 InkDebugger](../../reference/ink-debugger/)。
+
+多个故事各自独立时，用 [`Server.group`](../../reference/server/#servergroup) 替代 `Server.new`，只需调用一次。为每个故事指定固定的 ID。在组上设置 `store` 即可一起保存。
 
 ## 客户端
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+模板默认允许重置角色。若要在对话期间禁用重置，请开启 `DisableResetDuringDialogue`。如果游戏已自行处理重置，请保持关闭。
+
 [`DialogueView`](../dialogue/) 是示例界面。要使用自己的界面，请在其中显示 `turn.lines` 和 `turn.choices`。
 
 ## 回合
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 服务器每分钟保存一次，也会在玩家离开或服务器关闭时保存。会话锁可保护当前会话。`server:Save(player)` 会请求在当前回合结束后保存。
 
+角色死亡或走远时，对话会关闭。设置 `store` 后，断线时会保存上一个已完成的回合。模板默认不保存进度。
+
+请将奖励与故事一起保存，或防止重复发放。ink 无法撤销独立背包系统中的更改。
+
 ## 限制和检查
 
 - 编译后的故事和状态会留在服务器上。客户端只能发送当前回合的编号和选项的索引，平均每秒最多 5 次，短时间内最多连续 10 次。
@@ -93,7 +114,12 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 ## 示例
 
-<a href={ferryDemo}>在 Roblox 上试玩 The Last Ferry</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>在 Roblox 上试玩 The Last Ferry</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+打开“**项目 > 打开项目 > Ferry**”，修改 `ferry.ink`，选择“**将项目保存到地点**”后再开始游戏。
+
+如果使用 v0.1.0 的原始场景，请先选择“**项目 > The Last Ferry > 转换项目**”。
 
 示例地点（place）包含两个角色、一家商店、一个背包中的物品、打字音效，以及跟随说话者的镜头：
 

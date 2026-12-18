@@ -1,21 +1,23 @@
 ---
 title: roblox-ts
-description: 在 roblox-ts 遊戲中使用 ink 模組。
+description: 在 TypeScript 中使用 ink、InkRoblox 和 InkDebugger。
 sidebar:
   order: 5
 ---
 
-npm 套件 `@yuna0x0/ink-luau` 包含編譯器、執行階段與 TypeScript 宣告。它不包含 Roblox 整合層。
-
-## 安裝
-
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[只安裝編譯器和執行階段](https://www.npmjs.com/package/@yuna0x0/ink-luau)
 
 ```sh
 npm install @yuna0x0/ink-luau
 ```
 
-**從原始碼安裝** 在儲存庫中執行 `pnpm pack --out ink.tgz`。將 `ink.tgz` 複製到遊戲資料夾，再於該資料夾執行 `pnpm add ./ink.tgz`。
+## 安裝
+
+**多人對話**
+
+```sh
+npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+```
 
 在 `tsconfig.json` 的 `compilerOptions` 中加入這個 scope：
 
@@ -23,15 +25,64 @@ npm install @yuna0x0/ink-luau
 "typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
 ```
 
-在 Rojo 專案檔的 `ReplicatedStorage.rbxts_include` 底下，對應這兩個 scope：
+請在 Rojo 中分別對應每個套件。若範圍內含 InkDebugger，請勿共用整個範圍。
+
+若只使用 ink，請省略 Rojo 中的 `ink-roblox` 項目。
+
+[default.project.json](https://github.com/yuna0x0/ink-luau/blob/main/tests/roblox-ts/default.project.json)
+
+**ReplicatedStorage > rbxts_include**
 
 ```json
 "node_modules": {
-	"$className": "Folder",
-	"@rbxts": { "$path": "node_modules/@rbxts" },
-	"@yuna0x0": { "$path": "node_modules/@yuna0x0" }
+  "$className": "Folder",
+  "@rbxts": { "$path": "node_modules/@rbxts" },
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
+    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+  }
 }
 ```
+
+```ts
+import { Server } from "@yuna0x0/ink-roblox";
+
+const server = new Server({ story: json });
+```
+
+<details>
+<summary>Studio 偵錯工具（選用）</summary>
+
+將 InkDebugger 放在 ServerScriptService 下。請只使用測試資料。
+
+```sh
+npm install @yuna0x0/ink-debugger
+```
+
+**ServerScriptService**
+
+```json
+"node_modules": {
+  "$className": "Folder",
+  "@yuna0x0": {
+    "$className": "Folder",
+    "ink-debugger": { "$path": "node_modules/@yuna0x0/ink-debugger" }
+  }
+}
+```
+
+```ts
+import { attach } from "@yuna0x0/ink-debugger";
+
+if (game.GetService("RunService").IsStudio()) {
+    attach(server, "View");
+}
+```
+
+[InkDebugger API](../../reference/ink-debugger/)
+
+</details>
 
 ## 使用
 

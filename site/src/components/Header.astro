@@ -17,7 +17,7 @@ const isReference = page.startsWith('reference/');
 const isLearn = page !== '' && !isPlayground && !isReference;
 const links = [
 	{ label: t('site.learn'), href: link('getting-started/introduction/', locale), isCurrent: isLearn },
-	{ label: t('site.api'), href: link('reference/ink/', locale), isCurrent: isReference },
+	{ label: t('site.api'), href: link('reference/overview/', locale), isCurrent: isReference },
 	{ label: t('site.playground'), href: link('playground/', locale), isCurrent: isPlayground },
 ];
 ---

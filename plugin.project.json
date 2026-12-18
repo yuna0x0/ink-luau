@@ -2,6 +2,16 @@
 	"name": "Ink",
 	"tree": {
 		"$path": "plugin",
-		"ink": { "$path": "default.project.json" }
+		"$attributes": {
+			"InkVersion": "0.2.0",
+			"InkLibrary": "InkStudio"
+		},
+		"InkRoblox": {
+			"$path": "roblox.project.json"
+		},
+		"InkDebugger": { "$path": "debugger.project.json" },
+		"Starter": {
+			"$path": "starter.project.json"
+		}
 	}
 }

@@ -7,8 +7,11 @@ sidebar:
 
 | โฟลเดอร์ | เนื้อหา |
 | --- | --- |
-| `src` | รันไทม์ และคอมไพเลอร์ใน `src/compiler` |
-| `roblox` | เลเยอร์ Roblox โดย `roblox/core` ไม่ใช้ API ของ Roblox |
+| `modules/ink/src` | รันไทม์ และคอมไพเลอร์ใน `modules/ink/src/compiler` |
+| `modules/roblox/src` | เลเยอร์ Roblox โดย `modules/roblox/src/core` ไม่ใช้ API ของ Roblox |
+| `modules/debugger` | ตรวจสอบตัวแปรใน Studio |
+| `modules/cli` | คอมไพล์เรื่องและส่งออกคำแปล |
+| `starter` | เทมเพลต NPC และบทสนทนา |
 | `plugin` | ปลั๊กอิน Studio โดย `plugin/core` ไม่ใช้ API ของ Studio |
 | `example` | เพลสตัวอย่าง |
 | `place` | การตั้งค่าที่เพลสทั้งหมดใช้ร่วมกัน |
@@ -19,7 +22,7 @@ sidebar:
 
 ## รันไทม์และคอมไพเลอร์
 
-`src/init.luau` ส่งออก API สาธารณะ
+`modules/ink/src/init.luau` ส่งออก API สาธารณะ
 
 | โมดูล | หน้าที่ |
 | --- | --- |

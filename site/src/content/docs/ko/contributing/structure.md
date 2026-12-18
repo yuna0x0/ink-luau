@@ -7,8 +7,11 @@ sidebar:
 
 | 폴더 | 내용 |
 | --- | --- |
-| `src` | 런타임과 `src/compiler`의 컴파일러 |
-| `roblox` | Roblox 레이어. `roblox/core`는 Roblox API를 사용하지 않음 |
+| `modules/ink/src` | 런타임과 `modules/ink/src/compiler`의 컴파일러 |
+| `modules/roblox/src` | Roblox 레이어. `modules/roblox/src/core`는 Roblox API를 사용하지 않음 |
+| `modules/debugger` | Studio에서 변수 확인 |
+| `modules/cli` | 스토리 컴파일 및 번역 내보내기 |
+| `starter` | NPC 및 대화 템플릿 |
 | `plugin` | Studio 플러그인. `plugin/core`는 Studio API를 사용하지 않음 |
 | `example` | 예제 플레이스 |
 | `place` | 모든 플레이스가 공유하는 설정 |
@@ -19,7 +22,7 @@ sidebar:
 
 ## 런타임과 컴파일러
 
-`src/init.luau`는 공개 API를 내보냅니다.
+`modules/ink/src/init.luau`는 공개 API를 내보냅니다.
 
 | 모듈 | 용도 |
 | --- | --- |

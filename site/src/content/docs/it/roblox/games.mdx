@@ -7,11 +7,27 @@ sidebar:
 
 import { ferryDemo } from '~/links';
 
-`InkRoblox` esegue una storia per ogni giocatore sul server. Il client riceve le righe e le scelte del suo turno attuale e invia una scelta. Crea il modello con `rojo build roblox.project.json -o InkRoblox.rbxm` e mettilo in `ReplicatedStorage`.
+[Parla con il tuo primo NPC](../studio-plugin/#talk-to-your-first-npc)
 
-[InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkRoblox.rbxm)
+<details>
+<summary>Come funziona il modello</summary>
+
+- `ServerScriptService > InkDialogue` collega l’interazione con il personaggio alla storia. I collegamenti `NPC` e `Project` restano validi anche se cambi i nomi.
+- `StarterPlayer > StarterPlayerScripts > InkDialogue` mostra battute e opzioni. Ogni giocatore sceglie la propria risposta.
+
+Il modello include già `InkRoblox`. Per un altro gioco, segui le istruzioni manuali qui sotto.
+
+</details>
+
+`InkRoblox` esegue una storia per ogni giocatore sul server. Il client riceve le righe e le scelte del suo turno attuale e invia una scelta.
+
+Scarica [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) e inserisci il modello in `ReplicatedStorage`.
+
+**[Wally / pesde / npm](../../getting-started/installation/#multiplayer-dialogue)**
 
 ## Server
+
+[Interaction](../../reference/interaction/) avvia una conversazione tramite un ProximityPrompt.
 
 ```luau
 local InkRoblox = game:GetService("ReplicatedStorage").InkRoblox
@@ -20,23 +36,20 @@ local Stories = require(InkRoblox.Stories)
 
 local server = Server.new({
 	-- Un progetto salvato dal plugin per Studio, o qualsiasi storia compilata in JSON
-	story = Stories.read(game:GetService("ServerStorage").InkStories["Ferry"]),
-	setup = function(player, story)
-		story:BindExternalFunction("coins", function()
-			return player.leaderstats.Coins.Value
-		end, true)
-	end,
+	story = Stories.read(assert(Stories.root()).Ferry),
 })
 
 -- Inizia dal knot `captain`
-workspace.Captain.ProximityPrompt.Triggered:Connect(function(player)
-	if not server:IsTalking(player) then
-		server:Start(player, "captain")
-	end
-end)
+local Interaction = require(InkRoblox.Interaction)
+local prompt = workspace.Captain:FindFirstChildWhichIsA("ProximityPrompt", true)
+Interaction.bind(server, assert(prompt), "captain", 12)
 ```
 
 `setup` viene eseguito per ogni giocatore. Collega lì funzioni e osservatori. Tutte le opzioni sono nel [riferimento API](../../reference/server/#options).
+
+Per i test in Studio, [collega InkDebugger](../../reference/ink-debugger/) dopo `Server.new` nello script del server.
+
+Per storie indipendenti, chiama [`Server.group`](../../reference/server/#servergroup) una sola volta al posto di `Server.new`. Assegna un ID stabile a ogni storia. Imposta `store` sul gruppo per salvarle insieme.
 
 ## Client
 
@@ -62,6 +75,10 @@ client = Client.new({
 })
 ```
 
+**StarterPlayer > StarterPlayerScripts > InkDialogue**
+
+Il modello consente il ripristino del personaggio. Attiva `DisableResetDuringDialogue` per bloccarlo durante il dialogo. Lascia disattivata l’opzione se il gioco gestisce già il ripristino.
+
 [`DialogueView`](../dialogue/) è un'interfaccia di esempio. Per usare la tua, mostra al suo interno `turn.lines` e `turn.choices`.
 
 ## Turni
@@ -84,6 +101,10 @@ store = game:GetService("DataStoreService"):GetDataStore("Stories"),
 
 Il server salva ogni minuto, quando il giocatore esce e alla chiusura del server. Un blocco protegge la sessione attiva. `server:Save(player)` richiede un salvataggio alla fine del turno corrente.
 
+Il dialogo si chiude se il giocatore muore o si allontana. Alla disconnessione, `store` salva l’ultimo turno completo. Il modello non usa un archivio.
+
+Salva le ricompense con la storia o evita di assegnarle due volte. ink non può annullare le modifiche a un inventario separato.
+
 ## Limiti e controlli
 
 - La storia compilata e lo stato restano sul server. Un client può inviare solo il numero del suo turno e l'indice di una scelta, al massimo 5 volte al secondo in media, e fino a 10 volte in rapida successione.
@@ -93,7 +114,12 @@ Il server salva ogni minuto, quando il giocatore esce e alla chiusura del server
 
 ## Esempio
 
-<a href={ferryDemo}>Gioca a The Last Ferry su Roblox</a> | [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/Ferry.rbxl)
+- <a href={ferryDemo}>Gioca a The Last Ferry su Roblox</a>
+- [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
+
+Apri **Progetto > Apri progetto > Ferry**, modifica `ferry.ink` e scegli **Salva progetto nel place** prima di giocare.
+
+Per il luogo originale della versione v0.1.0 scegli prima **Progetto > The Last Ferry > Converti progetto**.
 
 Il place di esempio contiene due personaggi, un negozio, un oggetto nello zaino, un suono di digitazione e una telecamera che segue chi parla:
 

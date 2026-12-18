@@ -7,9 +7,6 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
--- The items that the story can give and take. A story can only name an item of
--- this list.
-
 local ServerStorage = game:GetService("ServerStorage")
 
 local PAPER = Color3.fromRGB(240, 226, 190)
@@ -60,69 +57,32 @@ local function createTicket(): Tool
 	return tool
 end
 
-local templates: { [string]: Tool } = {}
-for _, tool in { createTicket() } do
-	templates[tool.Name] = tool
-	tool.Parent = ServerStorage
-end
-
+local template = createTicket()
+template.Parent = ServerStorage
 local Items = {}
 
--- A tool that is held is in the character. Roblox copies the tools in
--- StarterGear to the backpack when the player spawns again.
-local function places(player: Player): { Instance }
-	local list: { Instance? } = {
-		player.Character,
-		player:FindFirstChildOfClass("Backpack"),
-		player:FindFirstChild("StarterGear"),
-	}
-	local found = {}
-	for index = 1, 3 do
-		local place = list[index]
+-- A ticket can be equipped or in the backpack. Never copy one to StarterGear.
+function Items.showTicket(player: Player, owned: boolean)
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	local found = false
+	for _, place in { player.Character, backpack } do
 		if place then
-			table.insert(found, place)
+			for _, item in place:GetChildren() do
+				if item:IsA("Tool") and item:GetAttribute("FerryTicket") then
+					if owned and not found then
+						found = true
+					else
+						item:Destroy()
+					end
+				end
+			end
 		end
 	end
-	return found
-end
-
-function Items.has(player: Player, name: any): boolean
-	if not templates[name] then
-		return false
+	if owned and not found and backpack then
+		local ticket = template:Clone()
+		ticket:SetAttribute("FerryTicket", true)
+		ticket.Parent = backpack
 	end
-	for _, place in places(player) do
-		local tool = place:FindFirstChild(name)
-		if tool and tool:IsA("Tool") then
-			return true
-		end
-	end
-	return false
-end
-
-function Items.give(player: Player, name: any): boolean
-	local template = templates[name]
-	if not template or Items.has(player, name) then
-		return false
-	end
-	for _, place in places(player) do
-		if place ~= player.Character then
-			template:Clone().Parent = place
-		end
-	end
-	return true
-end
-
-function Items.take(player: Player, name: any): boolean
-	if not Items.has(player, name) then
-		return false
-	end
-	for _, place in places(player) do
-		local tool = place:FindFirstChild(name)
-		if tool and tool:IsA("Tool") then
-			tool:Destroy()
-		end
-	end
-	return true
 end
 
 return Items

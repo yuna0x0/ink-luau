@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { creatorStore } from '~/links';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Screenshot from '~/components/Screenshot.astro';
 
 ## Instalar
@@ -15,9 +16,103 @@ Instala ink-luau desde <a href={creatorStore}>Roblox Creator Store</a>. En Studi
 <details>
 <summary>Instalar desde un archivo</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.1.0/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
+
+```sh
+rojo build plugin.project.json -o InkStudio.rbxm
+```
 
 </details>
+
+## Habla con tu primer NPC
+
+Si usas tus propios scripts, omite la plantilla y abre **Proyecto > Bibliotecas**.
+
+1. Elige **Añadir diálogo**. Si omitiste la configuración, abre **Proyecto > Plantilla de diálogo**.
+2. Noob ya está en la escena. Usa **Proyecto > Plantilla de diálogo > Seleccionar en el Explorador** para localizarlo y muévelo en Studio.
+3. Pulsa Play en Studio y acércate a Noob para hablar.
+4. Detén la prueba, edita `main.ink` y elige **Guardar proyecto en el lugar**. Guarda el lugar en Studio.
+
+El proyecto `Hello` contiene el diálogo de Noob y las opciones de respuesta. Puedes omitir la guía y volver a abrirla desde **Proyecto > Plantilla de diálogo > Guía rápida**.
+
+<Tabs>
+  <TabItem label="Añadir diálogo">
+    <Screenshot name="editor-starter" alt="Añade a Noob, un NPC que puedes mover, la historia Hello y los scripts de diálogo multijugador y su interfaz." />
+  </TabItem>
+  <TabItem label="Guía rápida">
+    <Screenshot name="editor-tour" alt="El proyecto Hello contiene el diálogo de Noob y las opciones de respuesta" />
+  </TabItem>
+  <TabItem label="Seleccionar en el Explorador">
+    <Screenshot name="editor-linked" alt="Personaje vinculado (Workspace > Noob), Proyecto (ServerStorage > InkStories > Hello)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Quitar plantilla</summary>
+
+**Proyecto > Plantilla de diálogo > Quitar plantilla**
+
+Revisa el personaje y los scripts antes de confirmar. Los cambios o las referencias de otros objetos pueden impedir que se quite la plantilla. Usa Deshacer en Studio para restaurarla.
+
+Se conservan las historias y las bibliotecas. En un lugar vacío, la plantilla añade una plataforma para Noob (`Workspace > InkPlatform`). También se conserva al quitar la plantilla.
+
+Si hay varias historias, deja solo una vinculada. Si queda `Main`, se eliminarán Noob y los dos scripts de la plantilla. Si desvinculaste `Main`, solo se eliminarán los scripts y sus vínculos.
+
+<Screenshot name="editor-remove" alt="Quitar plantilla (Noob, InkDialogue)" />
+
+</details>
+
+<details>
+<summary>Vincular otro NPC</summary>
+
+El archivo principal y los archivos de `INCLUDE` forman una historia. Declara cada `VAR` una sola vez. Dos NPC pueden compartir el progreso mediante nudos distintos.
+
+Para separar el progreso, guarda otro proyecto como `Shop`. La plantilla agrupa las dos historias. Cada una puede tener su propia variable `reply`.
+
+1. **Proyecto > Plantilla de diálogo > Historias vinculadas > Vincular proyecto**
+2. Elige `Shop`. Añade un Noob o selecciona en el Explorador un `ProximityPrompt` de una pieza anclada.
+
+El script del servidor conecta cada interacción con su proyecto. El del cliente muestra el diálogo.
+
+La primera historia usa el ID `Main`. El ID se conserva al cambiar el nombre del proyecto. Así aparece el jugador Alex en la vista del servidor.
+
+| Proyecto | NPC | `Debug` |
+| --- | --- | --- |
+| `Hello` | `Noob` | `Main > Alex > reply` |
+| `Shop` | `Shop` | `Shop > Alex > reply` |
+
+<Screenshot name="editor-links" alt="Historias vinculadas (Hello, Shop)" />
+
+**Desvincular**
+
+Puedes desvincular `Main` o `Shop`. La otra historia conserva su ID. Solo se quitará el vínculo. El personaje, el aviso y el proyecto se conservarán.
+
+La plantilla necesita una historia que funcione. Para desvincular la última, elige «**Quitar plantilla**».
+
+</details>
+
+<details>
+<summary>¿Por qué está desactivado Añadir diálogo?</summary>
+
+Si InkRoblox está desactualizado, abre **Proyecto > Bibliotecas**, elige **Actualizar** junto a InkRoblox y confirma. Vuelve a abrir **Proyecto > Plantilla de diálogo**.
+
+<Screenshot name="editor-blocked" alt="No se puede instalar la plantilla (InkRoblox 0.1.0)" />
+
+</details>
+
+## Inspeccionar variables en Studio
+
+La plantilla conecta InkDebugger automáticamente. En un servidor propio, instálalo desde **Proyecto > Bibliotecas** y [conéctalo en tu script](../../reference/ink-debugger/).
+
+1. **Proyecto > Bibliotecas > InkDebugger > Ajustes**
+2. La vista del servidor funciona con el panel desactivado. Elige **Ver** para ver valores o **Editar** para cambiarlos. Pulsa Intro para confirmar.
+3. Durante la prueba, cambia a Servidor. Abre tu carpeta de jugador en el Explorador y cambia Value en las propiedades de la variable. `ServerScriptService > InkDebugger > Debug`
+
+El depurador se desactiva en partidas en vivo y si el servidor guarda la historia en un almacén de datos.
+
+En un grupo, abre primero el ID de la historia y luego el jugador. El panel sigue la conversación. La plantilla solo reinicia la historia que termina.
+
+<Screenshot name="editor-debug" alt="Depuración (InkDebugger)" />
 
 ## Vista previa
 
@@ -41,13 +136,57 @@ Empieza una línea con `*` para [ofrecer una opción al jugador](../../getting-s
 
 ## Guardar y recuperar un proyecto
 
+Sin permiso para scripts, elige **Usar carpetas**. Vuelve a abrir la historia con **Proyecto > Abrir proyecto**.
+
 1. Elige **Guardar proyecto en el lugar** para guardar todos los archivos en `ServerStorage.InkStories`.
 2. **Guarda el lugar en Studio** antes de cerrarlo.
 
 Para guardar un solo archivo después, haz clic derecho en su pestaña y elige **Guardar archivo en el lugar**.
+
+Deshacer y rehacer en Studio actualiza el proyecto abierto. Si hay un conflicto con cambios sin guardar, ink mantiene tus archivos abiertos como borrador.
 
 ¿Faltan cambios? Consulta **Proyecto > Borradores locales** en el mismo dispositivo. Al restaurar un borrador se abre una copia independiente.
 
 Si el nombre coincide, elige **Guardar como…** para conservar ambas versiones. **Sobrescribir** elimina los archivos que faltan en el borrador.
 
 Con [InkRoblox](../games/), cada jugador puede avanzar por la historia a su ritmo.
+
+<details>
+<summary>Cambiar el nombre de la carpeta de proyectos</summary>
+
+Usa una sola carpeta directamente en `ServerStorage`. Antes de cambiar el nombre, comprueba que su atributo booleano `InkStoriesRoot` sea `true`. Las carpetas nuevas ya lo tienen. Usa `Stories.root()` en tus scripts.
+
+</details>
+
+## Bibliotecas
+
+**Proyecto > Bibliotecas**
+
+- **Actualizar** instala la versión incluida en InkStudio. Solo aparece para copias anteriores verificadas.
+- Al actualizar InkRoblox también se actualiza el ink que incluye.
+- Si usas Wally, pesde, roblox-ts o paquetes vinculados, cambia la versión en tu gestor de paquetes.
+- Actualiza el plugin en Manage Plugins de Studio. Si lo instalaste en local, vuelve a compilar InkStudio.rbxm y reemplaza el archivo.
+
+<Tabs>
+  <TabItem label="Bibliotecas">
+    <Screenshot name="editor-libraries" alt="Bibliotecas (InkRoblox, ink, InkDebugger, InkStudio)" />
+  </TabItem>
+  <TabItem label="Actualizar">
+    Comprueba la ubicación y ambas versiones antes de confirmar. Actualiza una copia manual solo si quieres que InkStudio la gestione.
+
+    <Screenshot name="editor-update" alt="Actualizar (InkRoblox 0.1.0, 0.2.0)" />
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Bibliotecas personalizadas y reparaciones</summary>
+
+Antes de editar la biblioteca, asigna `true` al atributo booleano `InkCustom`. Conserva el número de versión original.
+
+El editor busca archivos ausentes sin ejecutar tu código. Prueba los cambios en Studio.
+
+**Restaurar** restaura la versión seleccionada y guarda una copia en `ServerStorage`.
+
+Si otra herramienta gestiona la biblioteca, activa `InkExternal` para dejarla en modo de solo lectura.
+
+</details>

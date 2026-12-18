@@ -7,8 +7,11 @@ sidebar:
 
 | 文件夹 | 内容 |
 | --- | --- |
-| `src` | 运行时，以及位于 `src/compiler` 的编译器 |
-| `roblox` | Roblox 集成层。`roblox/core` 不使用 Roblox API |
+| `modules/ink/src` | 运行时，以及位于 `modules/ink/src/compiler` 的编译器 |
+| `modules/roblox/src` | Roblox 集成层。`modules/roblox/src/core` 不使用 Roblox API |
+| `modules/debugger` | 在 Studio 中检查变量 |
+| `modules/cli` | 编译故事并导出翻译 |
+| `starter` | NPC 和对话模板 |
 | `plugin` | Studio 插件。`plugin/core` 不使用 Studio API |
 | `example` | 示例地点（place） |
 | `place` | 所有地点共用的设置 |
@@ -19,7 +22,7 @@ sidebar:
 
 ## 运行时和编译器
 
-`src/init.luau` 导出公开 API。
+`modules/ink/src/init.luau` 导出公开 API。
 
 | 模块 | 用途 |
 | --- | --- |

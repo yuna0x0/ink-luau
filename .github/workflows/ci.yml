@@ -5,10 +5,18 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+    inputs:
+      npm_module:
+        type: string
+        description: Upload one tested tarball for the staging job
+        required: true
     outputs:
-      npm_sha256:
-        description: SHA-256 of the checked npm archive
-        value: ${{ jobs.check.outputs.npm_sha256 }}
+      archive_id:
+        description: Artifact ID for the selected npm package
+        value: ${{ jobs.check.outputs.archive_id }}
+      archive_sha256:
+        description: SHA-256 of the checked tarball
+        value: ${{ jobs.check.outputs.archive_sha256 }}
 
 permissions:
   contents: read
@@ -17,7 +25,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     outputs:
-      npm_sha256: ${{ steps.packages.outputs.npm_sha256 }}
+      archive_id: ${{ steps.upload.outputs.artifact-id }}
+      archive_sha256: ${{ steps.packages.outputs[format('{0}_sha256', inputs.npm_module)] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -27,13 +36,13 @@ jobs:
         uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
 
       - name: Check formatting
-        run: stylua --check src tests tools/lune plugin roblox example site/src
+        run: stylua --check modules tests tools/lune plugin example starter site/src
 
       - name: Lint
-        run: selene src tests tools/lune plugin/core roblox/core
+        run: selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
 
       - name: Type check
-        run: luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+        run: luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 
       - name: Test with Lune
         run: lune run tests/run
@@ -54,8 +63,13 @@ jobs:
         run: |
           rojo build default.project.json --output ink.rbxm
           rojo build plugin.project.json --output InkStudio.rbxm
+          rojo build debugger.project.json --output InkDebugger.rbxm
+          lune run tools/lune/check-plugin InkStudio.rbxm InkDebugger.rbxm
           rojo build roblox.project.json --output InkRoblox.rbxm
           rojo build example.project.json --output example.rbxl
+          lune run tools/lune/check-ferry example.rbxl
+          lune run tools/lune/check-sessions
+          lune run tools/lune/check-debug
           rojo build test.project.json --output test.rbxl
           rojo build tests/multiplayer --output multiplayer.rbxl
 
@@ -71,14 +85,27 @@ jobs:
         with:
           run_install: false
 
-      - name: Inspect Wally, pesde (Luau and Roblox) and npm packages
+      - name: Verify Wally, pesde and npm archives
         id: packages
-        run: python3 tools/check-packages.py
+        run: python3 tools/check-packages.py --output build/registry
 
-      - name: Compile a roblox-ts game against the packed module
+      - name: Build registry consumers and check server isolation
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
-          pnpm test:roblox-ts
+          node tools/test-roblox-ts.mjs build/registry
+          python3 tools/test-registry.py build/registry
+          lune run tools/lune/check-registry InkStudio.rbxm build/registry/InkRegistry.rbxl build/ink-roblox-ts.rbxl
+
+      - name: Upload the selected npm archive
+        id: upload
+        if: github.event_name == 'workflow_dispatch' && contains(fromJSON('["ink","roblox","debugger"]'), inputs.npm_module)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-${{ inputs.npm_module }}-${{ github.run_attempt }}
+          path: build/registry/${{ inputs.npm_module }}.tgz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
   site:
     runs-on: ubuntu-latest

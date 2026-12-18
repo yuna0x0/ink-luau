@@ -23,7 +23,7 @@ pnpm dev
 ## Các trang
 
 - Các bài hướng dẫn nằm trong `site/src/content/docs`.
-- Các trang trong `reference` được `tools/reference.mjs` viết ra từ các kiểu và chú thích trong `src`, `roblox` và `index.d.ts`. Hãy sửa chú thích ở đó, không sửa trang. Chạy `pnpm prepare-files` để viết lại các trang này.
+- Các trang trong `reference` được `tools/reference.mjs` viết ra từ các kiểu và chú thích trong `modules/ink/src`, `modules/roblox/src` và `modules/ink/index.d.ts`. Hãy sửa chú thích ở đó, không sửa trang. Chạy `pnpm prepare-files` để viết lại các trang này.
 - Liên kết đến các trang khác bằng địa chỉ tương đối, như `../../guides/play/`.
 
 ## Bản dịch
@@ -40,4 +40,4 @@ Các bản dịch được tạo bằng AI và chưa được người bản ng�
 
 ## Playground
 
-`tools/engine.mjs` ghép các module của `src` với bản build web chính thức của Luau thành một script. Bản build web được tải về một lần và đối chiếu với checksum. Một worker trong trình duyệt dùng script này để biên dịch và chơi truyện, rồi lặp lại các lựa chọn sau mỗi thay đổi.
+`tools/engine.mjs` ghép các module của `modules/ink/src` với bản build web chính thức của Luau thành một script. Bản build web được tải về một lần và đối chiếu với checksum. Một worker trong trình duyệt dùng script này để biên dịch và chơi truyện, rồi lặp lại các lựa chọn sau mỗi thay đổi.

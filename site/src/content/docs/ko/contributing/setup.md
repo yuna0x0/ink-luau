@@ -28,22 +28,23 @@ Roblox Studio에서 `test.rbxl`을 열고 Run을 누른 다음 Output 창을 확
 | 테스트 | 실행 방법 |
 | --- | --- |
 | 서버, 클라이언트, 저장 데이터 | `tests/multiplayer`를 플레이스로, `tests/multiplayer/plugin.project.json`을 로컬 플러그인으로 빌드한 다음 Studio에서 플레이스 열기 |
+| Wally, pesde, npm | `python3 tools/check-packages.py` (Python 3.11+) |
 | roblox-ts | `pnpm install --frozen-lockfile`과 `pnpm test:roblox-ts`를 실행한 다음 Studio에서 `build/ink-roblox-ts.rbxl` 실행 |
 | 커버리지 | `lune run tools/lune/coverage` |
 
 ## 변경 사항 확인하기
 
 ```sh
-stylua --check src tests tools/lune plugin roblox example site/src
-selene src tests tools/lune plugin/core roblox/core
-luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" src tests plugin/core roblox/core
+stylua --check modules tests tools/lune plugin example starter site/src
+selene modules/ink/src tests tools/lune modules/cli/src plugin/core modules/roblox/src/core
+luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tests/multiplayer/**" --ignore "tests/registry/**" modules/ink/src tests plugin/core modules/roblox/src/core
 ```
 
 CI는 이 검사와 Lune 및 Luau 테스트, 모든 모델과 플레이스의 빌드를 실행합니다. Roblox Studio는 실행하지 않으므로 Studio에서 확인한 내용을 풀 리퀘스트에 적어 주세요.
 
 ## 규칙
 
-- `src`는 Luau 표준 라이브러리만 사용합니다.
+- `modules/ink/src`는 Luau 표준 라이브러리만 사용합니다.
 - 동작은 공식 컴파일러와 런타임을 따릅니다. inkle의 문서와 다르면 프로그램의 동작을 기준으로 합니다.
-- 공개 API를 변경하면 `index.d.ts`도 변경하세요. API 레퍼런스는 주석으로 만들어지므로 모든 공개 멤버에 주석이 필요합니다.
+- 공개 API를 변경하면 `modules/*/index.d.ts`도 변경하세요. API 레퍼런스는 주석으로 만들어지므로 모든 공개 멤버에 주석이 필요합니다.
 - 다른 프로젝트의 코드를 복사하거나 이식하기 전에 `agent/rules/sources.md`를 읽으세요.

@@ -1,8 +1,32 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-18)
 
-- The Studio editor asks before replacing a saved project with a restored draft or import. Choose **Save as…** to keep both versions.
+### Studio editor
+
+- **Project > Dialogue starter** adds a movable Noob, a Hello story and multiplayer dialogue. The optional tour covers editing and playtesting. Choose **Use folders** to store stories without script access.
+- Use **Linked stories** to connect other projects to NPCs. Unlink any story, including Main, while one working link remains. Unlinking keeps the project and NPC.
+- **Remove starter** previews the scripts and character it can remove. Stories, libraries and unlinked characters stay in the place.
+- **Project > Libraries** shows versions and who manages each copy. Review an update before replacing a verified older copy. Bundled ink updates with InkRoblox. Package-managed copies stay read-only.
+- When setup is blocked, **Add dialogue** stays visible with the reason. Undo and Redo refresh open views and preserve conflicting edits as drafts.
+- InkStudio asks before replacing a project with an import or recovered draft. **Save as…** keeps both copies.
+- Up and Down remember the cursor column across short lines and move to the start or end at file boundaries.
+
+### Multiplayer and debugging
+
+- `Server.group` keeps each story’s variables and progress separate. One player save holds all stories by ID and version. Single-story games can keep `Server.new`.
+- Back up saves before using `legacyStory` to migrate a single story. Older servers cannot read grouped saves.
+- InkDebugger shows variables in Studio’s Server view. The optional panel supports viewing or editing. Use `attach` for one server or `attachGroup` to follow the active conversation. Servers with a story store are excluded.
+- Death closes dialogue. Prompts recheck distance before accepting a choice. With a store, disconnecting saves the last completed turn and rejoining gets a new save lock.
+- Open *The Last Ferry* in InkStudio or convert the original v0.1.0 place. Tickets and coins now save with the story.
+
+### Packages and APIs
+
+- Install InkRoblox and the optional server-side InkDebugger with Wally, pesde or npm. The npm packages include roblox-ts declarations. The pesde tool `yuna0x0/ink_cli` compiles stories and exports translations with Lune.
+- For direct source imports, use `modules/ink/src` and `modules/roblox/src`. Use `roblox.project.json` to build InkRoblox with ink included.
+- `Stories` lists and inspects saved projects. `tryRead` reports failed builds. Set `InkStoriesRoot` to `true` before renaming the folder under ServerStorage.
+- `ObserveStory` follows turns alongside game callbacks. Check readiness, storage and variable editing with `IsReady`, `UsesStore` and `CanEditVariables`. Custom UIs can check turn IDs and dialogue view state.
+- `ink.Compatibility` checks story and save formats in Luau and roblox-ts. The API reference now separates ink, InkRoblox and tools. The overview and Studio guide cover all 15 languages.
 
 ## 0.1.0 (2026-12-17)
 
