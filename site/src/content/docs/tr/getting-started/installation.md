@@ -11,7 +11,7 @@ Studio’da hikâye yazmak ve önizlemek için [düzenleyiciyi yükleyin](../../
 
 - [ink modülü (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
 - [ink modülüyle birlikte InkRoblox (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
-- [Studio eklentisi (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.0/InkStudio.rbxm)
+- [Studio eklentisi (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.1/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
 
 ## Çok oyunculu diyalog
