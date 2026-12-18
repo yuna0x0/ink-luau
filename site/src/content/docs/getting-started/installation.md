@@ -11,7 +11,7 @@ To write and preview stories in Studio, [install the editor](../../roblox/studio
 
 - [ink module (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
 - [InkRoblox, with the ink module (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
-- [Studio plugin (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm)
+- [Studio plugin (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.2.1/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
 
 ## Multiplayer dialogue

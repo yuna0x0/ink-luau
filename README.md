@@ -127,7 +127,7 @@ Open ink-luau in the [Roblox Creator Store][store] and select **Install** on the
 
 ### 2. Local installation
 
-1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
+1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.2.1/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
 2. Copy `InkStudio.rbxm` to Studio's local Plugins folder and restart Studio.
 
 ### Talk to your first NPC
