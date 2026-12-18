@@ -23,7 +23,7 @@
 	"site.apiBundle": "将可信的 InkRoblox 副本与插件脚本放在同一目录中。",
 	"site.apiSelection": "在资源管理器中选择项目或文件。这个 Studio 插件示例使用 InkRoblox 读取已保存的文件列表。本地草稿和未保存的更改只在编辑器中可见。",
 	"site.apiKeys": "键盘快捷键",
-	"site.apiShortcuts": "在 Studio 的快捷键设置中搜索 ink。这些操作只能在 Studio 中使用，游戏脚本无法调用。",
+	"site.apiShortcuts": "在 Studio 的快捷键设置中搜索 ink。这些操作只能在 Studio 中使用，游戏脚本无法调用。\n\n`InkOpenProject` 会列出已保存的项目，并将资源管理器中选中的项目排在首位。你可以在这里打开、重命名或删除项目。",
 	"site.apiAction": "操作",
 	"site.contributing": "参与贡献",
 	"image.zoomIn": "放大",

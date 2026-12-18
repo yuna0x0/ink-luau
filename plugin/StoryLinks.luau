@@ -8,7 +8,6 @@ See LICENSE in the root of the source tree.
 ]]
 
 -- Starter bindings are references. Never rewrite a game script to add one.
-local Collection = game:GetService("CollectionService")
 local History = game:GetService("ChangeHistoryService")
 local Editor = game:GetService("ScriptEditorService")
 local RunService = game:GetService("RunService")
@@ -144,7 +143,7 @@ local function anchor(prompt: ProximityPrompt): BasePart?
 	return if part and part:IsA("BasePart") and part.Anchored then part else nil
 end
 
-local function working(handler: Script, binding: Link, verify: boolean): boolean
+local function working(handler: Script, binding: Link): boolean
 	local project, prompt = binding.project, binding.prompt
 	if
 		not project
@@ -170,19 +169,64 @@ local function working(handler: Script, binding: Link, verify: boolean): boolean
 	if not json then
 		return false
 	end
-	if verify then
-		local ok = pcall(ink.Story.new, json)
-		return ok
+	local ok = pcall(ink.Story.new, json)
+	return ok
+end
+
+-- Deletion guidance and Unlink must agree on whether another story can run.
+local function hasSurvivor(handler: Script, links: { Link }, source: ObjectValue): boolean
+	for _, other in links do
+		if other.source ~= source and working(handler, other) then
+			return true
+		end
 	end
-	return true
+	return false
+end
+
+-- Explain a confirmed starter binding. Other references keep the storage warning.
+export type Route = { handler: Script, links: boolean, removal: boolean }
+
+function Links.deletionHint(project: Folder): (string?, Route?)
+	local plan = Setup.existing()
+	local handler = plan and plan.server
+	if not plan or not handler then
+		return nil, nil
+	end
+	local links = Links.bindings(handler)
+	for _, binding in links do
+		if binding.project ~= project then
+			continue
+		end
+		local t = Language.text
+		local starter = t("project") .. " > " .. t("starterSetup")
+		if (plan.problem and not plan.missingTarget) or not Links.supported(handler) then
+			return t("deleteStarterLocked", { starter = starter }), nil
+		end
+		local route = { handler = handler, links = not plan.missingTarget, removal = true }
+		if plan.missingTarget then
+			return t("starterLinks"), route
+		end
+		if #links == 1 then
+			return t("deleteLastStory"), route
+		end
+		if not hasSurvivor(handler, links, binding.source) then
+			return t("deleteNeedsStory"), route
+		end
+		route.removal = false
+		return t("deleteLinkedStory", { unlink = t("unlinkStory") }), route
+	end
+	return nil, nil
 end
 
 -- Count once for the list. Check the actual story data again before detaching a link.
-function Links.removable(handler: Script, links: { Link }): { [ObjectValue]: boolean }
+function Links.removable(
+	handler: Script,
+	links: { Link }
+): ({ [ObjectValue]: boolean }, { [ObjectValue]: boolean })
 	local active: { [ObjectValue]: boolean } = {}
 	local count = 0
 	for _, binding in links do
-		if working(handler, binding, false) then
+		if working(handler, binding) then
 			count += 1
 			active[binding.source] = true
 		end
@@ -191,7 +235,7 @@ function Links.removable(handler: Script, links: { Link }): { [ObjectValue]: boo
 	for _, binding in links do
 		allowed[binding.source] = count > (if active[binding.source] then 1 else 0)
 	end
-	return allowed
+	return allowed, active
 end
 
 -- Recheck the chosen project and the exact prompt at commit time.
@@ -245,38 +289,12 @@ local function record(key: string, apply: () -> ()): string?
 	return if ok then nil else "starterChanged"
 end
 
--- A character left behind by Unlink still occupies its spot beside the first NPC.
-local function placeCharacter(npc: Model, pivot: CFrame, name: string)
-	local occupied: { [number]: boolean } = {}
-	for _, item in Collection:GetTagged("InkDialogueTalk") do
-		local part = item.Parent
-		if part and part:IsA("BasePart") and part:IsDescendantOf(workspace) then
-			local offset = pivot:PointToObjectSpace(part.Position)
-			if math.abs(offset.Z) < 2 and math.abs(offset.Y) < 6 then
-				occupied[math.round(offset.X / 6)] = true
-			end
-		end
-	end
-	local slot = 1
-	while occupied[slot] do
-		slot = if slot > 0 then -slot else 1 - slot
-	end
-	local candidate = name
-	local index = 1
-	while workspace:FindFirstChild(candidate) do
-		index += 1
-		candidate = name .. " " .. index
-	end
-	npc.Name = candidate
-	npc:PivotTo(pivot * CFrame.new(slot * 6, 0, 0))
-end
-
 -- Starter removal compares the complete generated reference tree before changing it.
 function Links.reference(
 	owner: string,
 	id: string,
-	project: Folder,
-	talk: ProximityPrompt
+	project: Folder?,
+	talk: ProximityPrompt?
 ): ObjectValue
 	local link = Instance.new("ObjectValue")
 	link.Name, link.Value = id, project
@@ -319,7 +337,7 @@ function Links.add(
 			return "starterChanged"
 		end
 		local npc = Noob.create(Language.text("talk"), project.Name)
-		placeCharacter(npc, pivot, project.Name)
+		Noob.placeBeside(npc, pivot, project.Name)
 		model = npc
 		talk = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
 	end
@@ -348,6 +366,17 @@ local function plain(ref: ObjectValue): boolean
 	return #ref:GetChildren() == 0 and not next(ref:GetAttributes()) and #ref:GetTags() == 0
 end
 
+-- Unlink and removal release the original pair in the caller's history recording.
+function Links.release(project: Folder?, npc: Model?)
+	for _, object in { project, npc } do
+		object:SetAttribute("InkStarterId", nil)
+		object:SetAttribute("InkStarter", nil)
+	end
+	if npc then
+		npc:SetAttribute("InkTemplateVersion", nil)
+	end
+end
+
 local function detach(handler: Script, link: Link, plan: Setup.Plan): string?
 	local npc, project = plan.npc, plan.story
 	local owner = handler:GetAttribute("InkStarterId")
@@ -372,11 +401,7 @@ local function detach(handler: Script, link: Link, plan: Setup.Plan): string?
 	return record("unlinkStory", function()
 		link.source.Value, target.Value = nil, nil
 		handler:SetAttribute("InkMainDetached", true)
-		for _, object in { npc, project } do
-			object:SetAttribute("InkStarterId", nil)
-			object:SetAttribute("InkStarter", nil)
-		end
-		npc:SetAttribute("InkTemplateVersion", nil)
+		Links.release(project, npc)
 	end)
 end
 
@@ -390,21 +415,21 @@ function Links.remove(handler: Script, link: Link): string?
 	if not plan or plan.problem or plan.server ~= handler or not Links.supported(handler) then
 		return "starterChanged"
 	end
-	local found, survivor = false, false
-	for _, current in Links.bindings(handler) do
+	local found = false
+	local links = Links.bindings(handler)
+	for _, current in links do
 		if current.source == source then
 			found = current.reference == link.reference
 				and current.id == link.id
 				and current.project == link.project
 				and current.prompt == link.prompt
 				and current.actor == link.actor
-		elseif not survivor and working(handler, current, true) then
-			survivor = true
+			break
 		end
 	end
 	if not found then
 		return "starterChanged"
-	elseif not survivor then
+	elseif not hasSurvivor(handler, links, source) then
 		return "linkRequired"
 	elseif link.actor then
 		return detach(handler, link, plan)

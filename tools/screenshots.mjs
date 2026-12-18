@@ -18,6 +18,7 @@ const output = fileURLToPath(new URL("../site/src/assets/screenshots/", import.m
 const images = [
 	{ from: "editor-play", to: "editor" },
 	{ from: "editor-welcome", to: "editor-welcome" },
+	{ from: "editor-open", to: "editor-open" },
 	{ from: "editor-project", to: "editor-project" },
 	{ from: "editor-state", to: "editor-state" },
 	{ from: "editor-suggest", to: "editor-suggestion" },

@@ -23,7 +23,7 @@
 	"site.apiBundle": "Bundle a trusted copy of InkRoblox beside the plugin script.",
 	"site.apiSelection": "Select a project or file in Explorer. This Studio plugin example uses InkRoblox to list the saved files. Unsaved edits and local drafts stay in the editor.",
 	"site.apiKeys": "Keyboard shortcuts",
-	"site.apiShortcuts": "Search for ink in Studio’s shortcut settings. These actions run in Studio and cannot be called by game scripts.",
+	"site.apiShortcuts": "Search for ink in Studio’s shortcut settings. These actions run in Studio and cannot be called by game scripts.\n\n`InkOpenProject` opens the list of saved projects. The project selected in Explorer appears first. You can open, rename or delete a project from the list.",
 	"site.apiAction": "Action",
 	"site.contributing": "Contributing",
 	"image.zoomIn": "Zoom in",

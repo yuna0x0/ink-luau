@@ -52,13 +52,13 @@ Dự án `Hello` chứa lời thoại của Noob và các lựa chọn trả l�
 
 **Dự án > Mẫu hội thoại > Gỡ mẫu**
 
-Kiểm tra nhân vật và tập lệnh trước khi xác nhận. Các thay đổi hoặc tham chiếu từ đối tượng khác có thể ngăn việc gỡ mẫu. Dùng Hoàn tác trong Studio để khôi phục mẫu.
+Chọn **Truyện và tập lệnh** để xem hai tập lệnh và các dự án đã liên kết. Xác nhận một lần để hủy mọi liên kết, kể cả khi không truyện nào chạy được. Tập lệnh đã sửa hoặc đang được sử dụng có thể ngăn việc gỡ mẫu. Hoàn tác sẽ khôi phục mẫu và các liên kết.
 
 Câu chuyện và thư viện vẫn được giữ lại. Trong một địa điểm trống, mẫu sẽ thêm bệ đứng cho Noob (`Workspace > InkPlatform`). Bệ này cũng được giữ lại khi gỡ mẫu.
 
-Nếu có nhiều câu chuyện, hãy giữ lại một liên kết. Nếu còn `Main`, Noob và hai tập lệnh của mẫu sẽ bị gỡ. Nếu đã hủy liên kết `Main`, chỉ các tập lệnh và liên kết của chúng bị gỡ.
+Các nhân vật được giữ lại. Nút trò chuyện có thể vẫn hiện nhưng không mở hội thoại. Trước khi xóa nút, hãy kiểm tra xem tập lệnh khác có dùng nút đó không.
 
-<Screenshot name="editor-remove" alt="Gỡ mẫu (Noob, InkDialogue)" />
+<Screenshot name="editor-remove" alt="Gỡ mẫu (Hello, Shop)" />
 
 </details>
 
@@ -134,6 +134,12 @@ Bắt đầu một dòng bằng `*` để [cho người chơi một lựa chọn
 
 <Screenshot name="editor" alt="Trình soạn thảo ink trong Roblox Studio, với truyện ở bên trái và bản xem trước ở bên phải" />
 
+Trong **Dự án > Mở dự án**, chọn một dự án để mở. Dùng biểu tượng bút chì để đổi tên thư mục hoặc biểu tượng thùng rác để xóa dự án. Các thay đổi chưa lưu vẫn mở dưới dạng bản nháp.
+
+<Screenshot name="editor-open" alt="Danh sách dự án đã lưu với nút đổi tên và xóa ở mỗi dòng. Dự án Hello đang mở." />
+
+Nếu dự án đang được liên kết, hãy vào **Dự án > Mẫu hội thoại > Truyện đã liên kết** và chọn **Hủy liên kết** bên cạnh dự án. Nếu đây là câu chuyện cuối cùng, hãy liên kết một câu chuyện khác hoạt động được trước hoặc chọn **Gỡ mẫu**. Trong Studio, bạn có thể hoàn tác riêng thao tác hủy liên kết và thao tác xóa.
+
 ## Lưu và khôi phục dự án
 
 Nếu không có quyền dùng tập lệnh, hãy chọn **Dùng thư mục**. Dùng **Dự án > Mở dự án** để mở lại câu chuyện.
@@ -152,7 +158,7 @@ Nếu tên dự án đã tồn tại, chọn **Lưu thành…** để giữ cả
 Với [InkRoblox](../games/), mỗi người chơi có thể đi theo nhánh truyện riêng.
 
 <details>
-<summary>Đổi tên thư mục dự án</summary>
+<summary>Đổi tên thư mục InkStories</summary>
 
 Dùng một thư mục ngay bên dưới `ServerStorage`. Trước khi đổi tên, hãy kiểm tra thuộc tính boolean `InkStoriesRoot` có giá trị `true`. Thư mục mới đã có sẵn thuộc tính này. Dùng `Stories.root()` trong tập lệnh.
 

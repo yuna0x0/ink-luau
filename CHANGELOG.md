@@ -1,5 +1,13 @@
 # Changelog
 
+## InkStudio 0.3.0 (2026-12-19)
+
+- **Project > Open project** now lets you rename or delete a saved project without opening it. The list marks the current project and shows the folder path in Explorer.
+- If a starter link blocks deletion, the editor highlights the project and offers the relevant actions.
+- **Remove starter** disconnects every story and removes the two scripts in one Undo step, even when no story can run. All projects, characters and Talk buttons stay in the place.
+- Studio Undo and Redo cover renames and deletions. If you delete the open project, unsaved edits stay open as a draft.
+- The bundled libraries and dialogue starter remain at 0.2.0.
+
 ## InkStudio 0.2.1 (2026-12-18)
 
 - Drag up from the blank space below the last line to select text from the end of the file. Clicking after scrolling keeps the view in place.

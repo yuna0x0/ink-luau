@@ -175,12 +175,18 @@ return function(
 			end)
 		)
 	end
+	local returnToPicker: (() -> ())? = nil
 	local function hide()
 		disconnect()
 		shield.Visible = false
 		UI.clear(content)
 		if first and game.PlaceId ~= 0 then
 			pcall(settings.SetSetting, settings, setting, true)
+		end
+		local resume = returnToPicker
+		returnToPicker = nil
+		if resume then
+			resume()
 		end
 	end
 	local function resize()
@@ -405,9 +411,10 @@ return function(
 		selectMode(current)
 		resize()
 	end
-	local function reviewRemoval()
+	local function reviewRemoval(previous: () -> ())
+		disconnect()
 		reset(t("removeStarter"), "removal")
-		back = overview
+		back = previous
 		cancel.Text = t("cancel")
 		local review, blocked = Removal.review()
 		if not review then
@@ -418,21 +425,63 @@ return function(
 			resize()
 			return
 		end
-		line(t("removeReview"))
-		line(t(if review.scriptsOnly then "removeScriptsOnly" else "removeKeep"), "muted")
-		local platform = workspace:FindFirstChild("InkPlatform")
-		if
-			platform
-			and platform:IsA("Part")
-			and platform:GetAttribute("InkStarterPlatform") == true
-		then
-			line(t("removePlatform"), "muted")
+		-- Expanding details must never replace the snapshot the user is confirming.
+		local function draw(expanded: boolean)
+			UI.clear(content)
+			y = 0
+			line(t("removeReview"))
+			line(t("removePrompts"), "warning")
+			local details = UI.button(content, "Details", "", px(0, y), px(CONTENT, 34), "flat")
+			local arrow = UI.make(
+				"Frame",
+				details,
+				{ Name = "Disclosure", Position = px(0, 6), Size = px(22, 22) }
+			)
+			Controls.icon(arrow, "expand", "muted")
+			arrow.Icon.Rotation = if expanded then 90 else 0
+			local caption = t("removeDetails")
+			UI.text(
+				details,
+				"Caption",
+				caption,
+				px(26, 0),
+				px(CONTENT - 26, 34),
+				"text",
+				Enum.Font.BuilderSansMedium,
+				16
+			)
+			details.Activated:Connect(function()
+				run(function()
+					draw(not expanded)
+				end)
+			end)
+			y += 36
+			if not expanded then
+				content.CanvasPosition = Vector2.zero
+				resize()
+				return
+			end
+			line(t("linkedStories") .. " (" .. tostring(#review.links) .. ")", "text", true)
+			for _, binding in review.links do
+				local project = binding.project
+				location(if project then Controls.location(project) else binding.id)
+			end
+			divider()
+			line(t("removeKeep"), "muted")
+			local platform = workspace:FindFirstChild("InkPlatform")
+			if
+				platform
+				and platform:IsA("Part")
+				and platform:GetAttribute("InkStarterPlatform") == true
+			then
+				line(t("removePlatform"), "muted")
+			end
+			RemovalTree(content, CONTENT, y, review.roots, function(bottom)
+				y = bottom
+				resize()
+			end)
 		end
-		divider()
-		RemovalTree(content, CONTENT, y, review.roots, function(bottom)
-			y = bottom
-			resize()
-		end)
+		draw(false)
 		step = function()
 			remove.Visible = false
 			local ok, problemKey = Removal.apply(review)
@@ -440,7 +489,7 @@ return function(
 				hide()
 			else
 				reset(t("removeStarter"))
-				back = overview
+				back = previous
 				line(t(problemKey or "removeBlocked"), "warning")
 				resize()
 			end
@@ -834,6 +883,8 @@ return function(
 			local failure = Links.remove(handler, binding)
 			if failure then
 				problem(failure)
+			elseif returnToPicker then
+				hide()
 			else
 				showLinks(handler)
 			end
@@ -844,7 +895,7 @@ return function(
 	function showLinks(handler: Script)
 		disconnect()
 		reset(t("linkedStories"), "links")
-		cancel.Text, back = t("back"), overview
+		cancel.Text, back = t("back"), if returnToPicker then hide else overview
 		local plan = Setup.existing()
 		if not plan or plan.server ~= handler then
 			problem("starterChanged")
@@ -854,7 +905,7 @@ return function(
 		line(t("linkShared"), "muted")
 		local editable = not plan.problem and Links.supported(handler)
 		local links = Links.bindings(handler)
-		local allowed = Links.removable(handler, links)
+		local allowed, active = Links.removable(handler, links)
 		if handler:FindFirstChild("StoryLinks") then
 			location(Controls.location(handler) .. " > StoryLinks")
 		end
@@ -875,6 +926,8 @@ return function(
 				or not target:IsDescendantOf(workspace)
 			then
 				line(t("starterLinks"), "warning")
+			elseif editable and not active[binding.source] then
+				line(t("linkBroken"), "warning")
 			end
 			local actions = UI.row(content, "Actions", px(0, y), px(CONTENT, 34))
 			if project and project:IsA("Folder") and Storage.locate(project) == project then
@@ -885,6 +938,7 @@ return function(
 							showLinks(handler)
 							return
 						end
+						returnToPicker = nil
 						hide()
 						openFolder(project)
 					end)
@@ -921,6 +975,11 @@ return function(
 		end
 		if editable and blocked then
 			line(t("linkRequired"), "muted")
+			link(t("removeStarter") .. "…", function()
+				reviewRemoval(function()
+					showLinks(handler)
+				end)
+			end)
 		end
 		primary(t("linkStory") .. "…", function()
 			chooseStory(handler)
@@ -982,14 +1041,7 @@ return function(
 				return
 			end
 			link(t("removeStarter") .. "…", function()
-				if plan.server and #Links.bindings(plan.server) > 1 then
-					showLinks(plan.server)
-					line(t("unlinkFirst"), "warning")
-					resize()
-					content.CanvasPosition = Vector2.new(0, y)
-				else
-					reviewRemoval()
-				end
+				reviewRemoval(overview)
 			end)
 			UI.paint(other, "TextColor3", "error")
 			if npc then
@@ -1140,6 +1192,19 @@ return function(
 	end
 	return {
 		show = show,
+		manage = function(handler: Script, removing: boolean, resume: () -> ())
+			open(function()
+				returnToPicker = resume
+				local plan = Setup.existing()
+				if not plan or plan.server ~= handler then
+					hide()
+				elseif removing then
+					reviewRemoval(hide)
+				else
+					showLinks(handler)
+				end
+			end)
+		end,
 		-- A confirmation belongs to its original snapshot. Return to the list
 		-- so the next action always starts with a fresh review.
 		refresh = function(changes: PlaceHistory.Changes)

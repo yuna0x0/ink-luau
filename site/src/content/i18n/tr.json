@@ -23,7 +23,7 @@
 	"site.apiBundle": "Eklenti betiğinin yanına InkRoblox’un güvenilir bir kopyasını ekleyin.",
 	"site.apiSelection": "Gezgin’de bir proje veya dosya seçin. Bu Studio eklentisi örneği InkRoblox ile kayıtlı dosya listesini okur. Yerel taslaklar ve kaydedilmemiş değişiklikler düzenleyicide kalır.",
 	"site.apiKeys": "Klavye kısayolları",
-	"site.apiShortcuts": "Studio kısayol ayarlarında ink araması yapın. Bu eylemler yalnızca Studio’da çalışır ve oyun betiklerinden çağrılamaz.",
+	"site.apiShortcuts": "Studio kısayol ayarlarında ink araması yapın. Bu eylemler yalnızca Studio’da çalışır ve oyun betiklerinden çağrılamaz.\n\n`InkOpenProject` kayıtlı projeleri listeler. Gezgin’de seçilen proje ilk sırada yer alır. Buradan proje açabilir, yeniden adlandırabilir veya silebilirsiniz.",
 	"site.apiAction": "Eylem",
 	"site.contributing": "Katkıda bulunma",
 	"image.zoomIn": "Yakınlaştır",

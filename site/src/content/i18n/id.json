@@ -23,7 +23,7 @@
 	"site.apiBundle": "Sertakan salinan InkRoblox tepercaya di samping skrip plugin.",
 	"site.apiSelection": "Pilih proyek atau berkas di Explorer. Contoh plugin Studio ini memakai InkRoblox untuk membaca daftar berkas tersimpan. Draf lokal dan perubahan yang belum disimpan tetap ada di editor.",
 	"site.apiKeys": "Pintasan papan ketik",
-	"site.apiShortcuts": "Cari ink di pengaturan pintasan Studio. Tindakan ini hanya berjalan di Studio dan tidak dapat dipanggil oleh skrip game.",
+	"site.apiShortcuts": "Cari ink di pengaturan pintasan Studio. Tindakan ini hanya berjalan di Studio dan tidak dapat dipanggil oleh skrip game.\n\n`InkOpenProject` menampilkan proyek tersimpan dengan proyek yang dipilih di Explorer di urutan pertama. Di sini kamu bisa membuka, mengganti nama, atau menghapus proyek.",
 	"site.apiAction": "Tindakan",
 	"site.contributing": "Berkontribusi",
 	"image.zoomIn": "Perbesar",

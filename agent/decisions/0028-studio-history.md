@@ -10,7 +10,7 @@ Listen to OnUndo and OnRedo for InkStudio recordings. Combine related work in a 
 | --- | --- |
 | `InkLibraries` | Libraries and Dialogue starter |
 | `InkSetup`, `InkRemoveStarter` | Libraries, Dialogue starter, project picker and current project |
-| `InkSave` | Project picker, current project and starter story name |
+| `InkSave`, `InkRenameProject`, `InkDeleteProject` | Project picker, current project and starter story name |
 | `InkSaveFile` | Current project |
 
 Only render an open dialog. Keep the filter and scroll offset where possible. Invalidate a library confirmation after a related change. While reviewing library data, also watch the listed roots for ownership, path and structural changes and check additions at the usual installation location. Do not subscribe to changes on every script in the game. Continue to check the target at confirmation time.

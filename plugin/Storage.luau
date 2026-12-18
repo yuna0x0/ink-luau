@@ -8,6 +8,8 @@ See LICENSE in the root of the source tree.
 ]]
 
 local ChangeHistory = game:GetService("ChangeHistoryService")
+local RunService = game:GetService("RunService")
+local ScriptEditor = game:GetService("ScriptEditorService")
 local Selection = game:GetService("Selection")
 local ServerStorage = game:GetService("ServerStorage")
 local StudioService = game:GetService("StudioService")
@@ -312,20 +314,19 @@ function Storage.import(): (Project.Files?, string?)
 	return Project.fromFiles(list)
 end
 
+-- Compare saved data independently of the folder name for Studio rename history.
+function Storage.sameContents(previous: Revision, current: Revision): boolean
+	return current.main == previous.main
+		and current.json == previous.json
+		and current.failed == previous.failed
+		and Project.matches(previous.files, current.files)
+end
+
 function Storage.unchanged(previous: Revision): boolean
 	local folder = previous.folder
-	if not valid(folder) or previous.name ~= folder.Name then
-		return false
-	end
-	local current = snapshot(folder)
-	if
-		current.main ~= previous.main
-		or current.json ~= previous.json
-		or current.failed ~= previous.failed
-	then
-		return false
-	end
-	return Project.matches(previous.files, current.files)
+	return valid(folder)
+		and previous.name == folder.Name
+		and Storage.sameContents(previous, snapshot(folder))
 end
 
 -- A detached save may offer to replace one unambiguous ink project.
@@ -407,6 +408,149 @@ function Storage.saveTarget(name: string): (string?, Revision?)
 		return Language.text("projectExists", { name = name }), nil
 	end
 	return nil, previous
+end
+
+-- Protect package roots and explicit ownership flags on the item or its parents.
+function Storage.managedAncestor(item: Instance): Instance?
+	local parent: Instance? = item
+	while parent and parent ~= game do
+		if
+			parent:FindFirstChildOfClass("PackageLink")
+			or parent:GetAttribute("InkExternal")
+			or parent:GetAttribute("InkManaged") == false
+			or parent:GetAttribute("InkCustom")
+		then
+			return parent
+		end
+		parent = parent.Parent
+	end
+	return nil
+end
+
+-- The picker can explain starter links without making storage depend on setup.
+type LinkHint = (Folder) -> string?
+
+-- A project deletion removes more than a save can overwrite. Protect extra
+-- objects, edited script tabs and links to any part of the project.
+local function deletionIssue(folder: Folder, linkHint: LinkHint?): string?
+	local function inUse(): string
+		return (linkHint and linkHint(folder)) or Language.text("projectInUse")
+	end
+	if folder:GetAttribute("InkStarter") or folder:GetAttribute("InkFerry") then
+		return inUse()
+	end
+	for _, ref in game:QueryDescendants("ObjectValue") do
+		if ref:IsA("ObjectValue") then
+			local target = ref.Value
+			if target and (target == folder or target:IsDescendantOf(folder)) then
+				return inUse()
+			end
+		end
+	end
+	if #folder:GetTags() > 0 then
+		return Language.text("projectProtected")
+	end
+	for key in folder:GetAttributes() do
+		if
+			key ~= "InkProject"
+			and key ~= "InkProjectVersion"
+			and key ~= "InkMain"
+			and key ~= "InkCompileFailed"
+		then
+			return Language.text("projectProtected")
+		end
+	end
+	for _, child in folder:GetChildren() do
+		if child.Name ~= "Sources" and child.Name ~= "Compiled" then
+			return Language.text("projectProtected")
+		end
+	end
+	if not replaceable(folder) then
+		return Language.text("projectProtected")
+	end
+	for _, item in folder:GetDescendants() do
+		if #item:GetTags() > 0 or next(item:GetAttributes()) then
+			return Language.text("projectProtected")
+		end
+		if
+			item:IsA("ModuleScript")
+			and (
+				ScriptEditor:FindScriptDocument(item)
+				or ScriptEditor:GetEditorSource(item) ~= STUB
+			)
+		then
+			return Language.text("projectProtected")
+		end
+	end
+	return nil
+end
+
+-- Review the exact saved folder, independently of the current editor buffers.
+function Storage.reviewProject(
+	folder: Folder,
+	deleting: boolean,
+	expected: Revision?,
+	linkHint: LinkHint?
+): Revision
+	local previous = Storage.open(folder)
+	if
+		expected
+		and (
+			expected.folder ~= folder
+			or expected.name ~= previous.name
+			or not Storage.sameContents(expected, previous)
+		)
+	then
+		error(Language.text("changed"), 0)
+	end
+	if not RunService:IsEdit() or Storage.managedAncestor(folder) then
+		error(Language.text("projectProtected"), 0)
+	end
+	if deleting then
+		local issue = Storage.validateName(previous.name, folder) or deletionIssue(folder, linkHint)
+		if issue then
+			error(issue, 0)
+		end
+	end
+	return previous
+end
+
+local function recordProject(action: string, label: string, change: () -> ())
+	local recording = ChangeHistory:TryBeginRecording(action, Language.text(label))
+	if not recording then
+		error(Language.text("starterBusy"), 0)
+	end
+	local ok, problem = pcall(change)
+	ChangeHistory:FinishRecording(
+		recording,
+		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+	)
+	if not ok then
+		error(tostring(problem), 0)
+	end
+end
+
+-- Renaming a saved project changes only the folder name, preserving instance links.
+function Storage.renameProject(previous: Revision, name: string)
+	local folder = previous.folder
+	Storage.reviewProject(folder, false, previous)
+	local problem = Storage.validateName(name, folder)
+	if problem then
+		error(problem, 0)
+	end
+	if previous.name ~= name then
+		recordProject("InkRenameProject", "renameProject", function()
+			folder.Name = name
+		end)
+	end
+end
+
+-- Recheck ownership, links and contents at confirmation. Keep the root for Undo.
+function Storage.deleteProject(previous: Revision, linkHint: LinkHint?)
+	Storage.reviewProject(previous.folder, true, previous, linkHint)
+	recordProject("InkDeleteProject", "deleteProject", function()
+		previous.folder.Parent = nil
+	end)
 end
 
 -- Save one source and its derived build in one Studio undo step. Preserve sibling

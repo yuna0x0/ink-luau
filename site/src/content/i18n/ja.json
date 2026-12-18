@@ -23,7 +23,7 @@
 	"site.apiBundle": "プラグインのスクリプトと同じ階層に、信頼できる InkRoblox のコピーを同梱します。",
 	"site.apiSelection": "エクスプローラーでプロジェクトかファイルを選びます。この Studio プラグインの例では、InkRoblox で保存済みのファイル一覧を読み取ります。未保存の変更やローカルの下書きはエディター内に残ります。",
 	"site.apiKeys": "キーボードショートカット",
-	"site.apiShortcuts": "Studio のショートカット設定で ink を検索します。これらの操作は Studio 専用で、ゲームのスクリプトからは呼び出せません。",
+	"site.apiShortcuts": "Studio のショートカット設定で ink を検索します。これらの操作は Studio 専用で、ゲームのスクリプトからは呼び出せません。\n\n`InkOpenProject` は保存済みのプロジェクトを一覧表示します。エクスプローラーで選択したプロジェクトが先頭に表示されます。一覧からプロジェクトを開いたり、名前を変更したり、削除したりできます。",
 	"site.apiAction": "操作",
 	"site.contributing": "開発に参加する",
 	"image.zoomIn": "拡大",

@@ -33,6 +33,7 @@ export type Plan = {
 	story: Folder?,
 	npc: Model?,
 	detached: boolean?,
+	missingTarget: boolean?,
 	server: Script?,
 	client: LocalScript?,
 	storyName: string?,
@@ -185,14 +186,23 @@ function Setup.existing(): Plan?
 			true
 		)
 	if
-		not valid
-		or conflict
+		conflict
 		or not client
 		or not scripts
 		or scripts:GetAttribute("InkStarterId") ~= client:GetAttribute("InkStarterId")
 		or not unique(Replicated, "InkRoblox")
 	then
 		plan.problem = if conflict then "rootFolder" else "setupConflict"
+	elseif not valid then
+		plan.problem = "setupConflict"
+		-- Missing targets may still leave a complete, verifiable pair of starter scripts.
+		plan.missingTarget = not detached
+			and project ~= nil
+			and project:IsA("ObjectValue")
+			and npc ~= nil
+			and npc:IsA("ObjectValue")
+			and (not folder or folder == plan.story)
+			and (not model or model == plan.npc)
 	end
 	return plan
 end
@@ -274,9 +284,10 @@ function Setup.inspect(entries: { Libraries.Entry }): Plan
 			return plan
 		end
 	end
+	local previous = workspace:FindFirstChild("Noob")
 	local occupied = Server:FindFirstChild("InkDialogue")
 		or PlayerScripts:FindFirstChild("InkDialogue")
-		or workspace:FindFirstChild("Noob")
+		or (if previous and not previous:IsA("Model") then previous else nil)
 	if Storage.validateName(name) then
 		occupied = (stories and stories:FindFirstChild(name)) or stories
 	end
@@ -389,22 +400,8 @@ function Setup.template(story: Folder, talk: string, id: string?, locale: string
 	return npc, server, client
 end
 
--- Protect package roots and explicit ownership flags on the item or its parents.
-function Setup.managedAncestor(item: Instance): Instance?
-	local parent: Instance? = item
-	while parent and parent ~= game do
-		if
-			parent:FindFirstChildOfClass("PackageLink")
-			or parent:GetAttribute("InkExternal")
-			or parent:GetAttribute("InkManaged") == false
-			or parent:GetAttribute("InkCustom")
-		then
-			return parent
-		end
-		parent = parent.Parent
-	end
-	return nil
-end
+-- Starter links and saved projects respect the same package and ownership markers.
+Setup.managedAncestor = Storage.managedAncestor
 
 -- Only offer the shortcut for an explicitly linked, editable debugger.
 function Setup.debugger(handler: Script): Instance?
@@ -449,7 +446,12 @@ local function install(plan: Plan, story: Folder): Model
 		floor.TopSurface = Enum.SurfaceType.Smooth
 		floor.Parent = workspace
 	end
-	position(npc)
+	local previous = workspace:FindFirstChild("Noob")
+	if previous and previous:IsA("Model") then
+		Noob.placeBeside(npc, previous:GetPivot(), "Noob")
+	else
+		position(npc)
+	end
 	npc.Parent = workspace
 	server.Parent = Server
 	client.Parent = PlayerScripts

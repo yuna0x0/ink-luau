@@ -23,7 +23,7 @@
 	"site.apiBundle": "Đặt một bản sao InkRoblox đáng tin cậy cạnh tập lệnh plugin.",
 	"site.apiSelection": "Chọn dự án hoặc tệp trong Explorer. Ví dụ plugin Studio này dùng InkRoblox để đọc danh sách tệp đã lưu. Bản nháp cục bộ và các thay đổi chưa lưu vẫn nằm trong trình soạn thảo.",
 	"site.apiKeys": "Phím tắt",
-	"site.apiShortcuts": "Tìm ink trong phần cài đặt phím tắt của Studio. Các thao tác này chỉ chạy trong Studio và không thể gọi từ tập lệnh trò chơi.",
+	"site.apiShortcuts": "Tìm ink trong phần cài đặt phím tắt của Studio. Các thao tác này chỉ chạy trong Studio và không thể gọi từ tập lệnh trò chơi.\n\n`InkOpenProject` liệt kê các dự án đã lưu và đưa dự án được chọn trong Explorer lên đầu danh sách. Bạn có thể mở, đổi tên hoặc xóa dự án tại đây.",
 	"site.apiAction": "Thao tác",
 	"site.contributing": "Đóng góp",
 	"image.zoomIn": "Phóng to",

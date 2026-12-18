@@ -23,6 +23,7 @@ export type Request = {
 	extension: string?,
 	alternative: { label: string, request: Request }?,
 	secondary: { label: string, action: () -> () }?,
+	closed: (() -> ())?,
 	submit: (string?) -> (string | Request)?,
 }
 
@@ -51,6 +52,7 @@ return function(root: Frame)
 	Controls.truncated(root, title, title)
 	Controls.truncated(root, body, body)
 	Controls.truncated(root, issue, issue)
+	Controls.truncated(root, hint, hint)
 
 	local function layout()
 		local content = width - 36
@@ -67,7 +69,15 @@ return function(root: Frame)
 			body.Visible = false
 		end
 		if hint.Visible then
-			y = Controls.wrap(hint, 18, y + 6, content)
+			-- Reserve space for validation and actions at the minimum widget height.
+			local limit = if issue.Text == "" then 280 else 228
+			y = Controls.wrap(
+				hint,
+				18,
+				y + 6,
+				content,
+				math.max(hint.TextSize + 4, limit - y - (if field.Visible then 46 else 0))
+			)
 		end
 		if field.Visible then
 			y += 12
@@ -105,9 +115,13 @@ return function(root: Frame)
 		if busy then
 			return
 		end
+		local closed = pending and pending.closed
 		pending, selected = nil, nil
 		shield.Visible = false
 		UI.clear(list)
+		if closed then
+			closed()
+		end
 	end
 	local show: (Request) -> ()
 	local function submit()

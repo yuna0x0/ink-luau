@@ -865,7 +865,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			end
 		)
 	end
-	local picker = Projects(root, openFolder)
 	local libraryChanged: () -> ()
 	local setup = SetupDialog(root, ink, settings, openFolder, function()
 		libraryChanged()
@@ -880,16 +879,23 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 		local ok, current = pcall(Storage.open, previous.folder)
 		local restored: Storage.Revision? = if ok then current else nil
-		local same = restored
-			and restored.name == previous.name
-			and restored.main == previous.main
-			and restored.failed == previous.failed
-			and restored.json == previous.json
-			and Project.matches(restored.files, previous.files)
+		local sameContents = restored and Storage.sameContents(previous, restored)
+		local same = restored and sameContents and restored.name == previous.name
 		if (project and same) or (detached and not restored) then
 			return
 		end
 		code.sync()
+		-- A folder-only rename (including Undo) leaves tabs, edits and preview intact.
+		if project and restored and sameContents then
+			project = restored
+			if renamedFrom and sourceName ~= restored.name then
+				setProjectName(sourceName, restored.name)
+			else
+				setProjectName(restored.name, nil)
+			end
+			refreshDirty(false)
+			return
+		end
 		local incoming: Project.Files? = nil
 		if restored then
 			if detached then
@@ -963,14 +969,36 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 	end
 
+	local picker = Projects(root, {
+		manage = setup.manage,
+		open = openFolder,
+		confirm = dialog.show,
+		current = function()
+			return project, sourceName, dirty
+		end,
+		changed = function(folder, name)
+			if not project or project.folder ~= folder then
+				return
+			end
+			if name then
+				project.name = name
+				setProjectName(name, nil)
+				refreshDirty(false)
+			elseif dirty then
+				refreshProject()
+			else
+				closeProject()
+			end
+		end,
+	})
 	local stopHistory: () -> ()
 	stopHistory, libraryChanged = PlaceHistory.watch(widget, function(changes)
 		setup.refresh(changes)
-		if changes.projects or changes.starter then
-			picker.refresh()
-		end
 		if changes.files or changes.projects or changes.starter then
 			refreshProject()
+		end
+		if changes.projects or changes.starter then
+			picker.refresh()
 		end
 	end)
 
@@ -978,9 +1006,13 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		transition("closeProject", closeProject)
 	end
 
+	local function showProjects()
+		code.sync()
+		picker.show()
+	end
 	local projectActions: { Controls.Item } = {
 		{ key = "new", action = newProject },
-		{ key = "openProject", action = picker.show },
+		{ key = "openProject", action = showProjects },
 		{
 			key = "import",
 			action = function()
@@ -1337,7 +1369,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if key == "openProject" then
 			widget.Enabled = true
 			popup.hide()
-			picker.show()
+			showProjects()
 			return
 		end
 		if not widget.Enabled or main == "" then

@@ -23,7 +23,7 @@
 	"site.apiBundle": "將可信任的 InkRoblox 副本與外掛程式指令碼放在同一層。",
 	"site.apiSelection": "在總管中選取專案或檔案。這個 Studio 外掛程式範例使用 InkRoblox 讀取已儲存的檔案清單。本機草稿和未儲存的變更只在編輯器中可見。",
 	"site.apiKeys": "鍵盤快速鍵",
-	"site.apiShortcuts": "在 Studio 的快速鍵設定中搜尋 ink。這些操作僅適用於 Studio，遊戲指令碼無法呼叫。",
+	"site.apiShortcuts": "在 Studio 的快速鍵設定中搜尋 ink。這些操作僅適用於 Studio，遊戲指令碼無法呼叫。\n\n`InkOpenProject` 會列出已儲存的專案，並將在總管中選取的專案排在最前面。你可以在這裡開啟、重新命名或刪除專案。",
 	"site.apiAction": "操作",
 	"site.contributing": "參與貢獻",
 	"image.zoomIn": "放大",

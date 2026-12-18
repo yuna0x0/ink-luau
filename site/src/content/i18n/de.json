@@ -23,7 +23,7 @@
 	"site.apiBundle": "Lege eine vertrauenswürdige Kopie von InkRoblox neben das Plugin-Skript.",
 	"site.apiSelection": "Wähle ein Projekt oder eine Datei im Explorer aus. Dieses Beispiel für ein Studio-Plugin liest die gespeicherte Dateiliste mit InkRoblox. Lokale Entwürfe und ungespeicherte Änderungen bleiben im Editor.",
 	"site.apiKeys": "Tastenkürzel",
-	"site.apiShortcuts": "Suche in den Tastenkürzeln von Studio nach ink. Diese Aktionen sind nur in Studio verfügbar und lassen sich nicht über Spielskripte aufrufen.",
+	"site.apiShortcuts": "Suche in den Tastenkürzeln von Studio nach ink. Diese Aktionen sind nur in Studio verfügbar und lassen sich nicht über Spielskripte aufrufen.\n\n`InkOpenProject` zeigt die gespeicherten Projekte an. Das im Explorer ausgewählte Projekt steht oben. Hier kannst du Projekte öffnen, umbenennen oder löschen.",
 	"site.apiAction": "Aktion",
 	"site.contributing": "Mitwirken",
 	"image.zoomIn": "Vergrößern",

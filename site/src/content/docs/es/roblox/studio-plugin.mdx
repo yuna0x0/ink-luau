@@ -52,13 +52,13 @@ El proyecto `Hello` contiene el diálogo de Noob y las opciones de respuesta. Pu
 
 **Proyecto > Plantilla de diálogo > Quitar plantilla**
 
-Revisa el personaje y los scripts antes de confirmar. Los cambios o las referencias de otros objetos pueden impedir que se quite la plantilla. Usa Deshacer en Studio para restaurarla.
+En **Historias y scripts** revisa los dos scripts y los proyectos vinculados. Una sola confirmación desvincula todas las historias, aunque ninguna funcione. Los scripts modificados o en uso pueden impedir la eliminación. Deshacer restaura la plantilla y sus vínculos.
 
 Se conservan las historias y las bibliotecas. En un lugar vacío, la plantilla añade una plataforma para Noob (`Workspace > InkPlatform`). También se conserva al quitar la plantilla.
 
-Si hay varias historias, deja solo una vinculada. Si queda `Main`, se eliminarán Noob y los dos scripts de la plantilla. Si desvinculaste `Main`, solo se eliminarán los scripts y sus vínculos.
+Los personajes se conservan. Los botones para hablar pueden seguir visibles sin iniciar diálogos. Antes de quitarlos, comprueba si otros scripts los usan.
 
-<Screenshot name="editor-remove" alt="Quitar plantilla (Noob, InkDialogue)" />
+<Screenshot name="editor-remove" alt="Quitar plantilla (Hello, Shop)" />
 
 </details>
 
@@ -134,6 +134,12 @@ Empieza una línea con `*` para [ofrecer una opción al jugador](../../getting-s
 
 <Screenshot name="editor" alt="El editor de ink en Roblox Studio, con una historia a la izquierda y su vista previa a la derecha" />
 
+En **Proyecto > Abrir proyecto**, selecciona un proyecto para abrirlo. Usa el lápiz para cambiar el nombre de su carpeta o la papelera para eliminar el proyecto. Los cambios sin guardar quedan abiertos como borrador.
+
+<Screenshot name="editor-open" alt="Proyectos guardados con botones para cambiar el nombre o eliminar cada proyecto. Hello está abierto." />
+
+Si el proyecto está vinculado, ve a **Proyecto > Plantilla de diálogo > Historias vinculadas** y elige **Desvincular** junto al proyecto. Si es la última historia, vincula primero otra que funcione o elige **Quitar plantilla**. En Studio puedes deshacer la desvinculación y la eliminación por separado.
+
 ## Guardar y recuperar un proyecto
 
 Sin permiso para scripts, elige **Usar carpetas**. Vuelve a abrir la historia con **Proyecto > Abrir proyecto**.
@@ -152,7 +158,7 @@ Si el nombre coincide, elige **Guardar como…** para conservar ambas versiones.
 Con [InkRoblox](../games/), cada jugador puede avanzar por la historia a su ritmo.
 
 <details>
-<summary>Cambiar el nombre de la carpeta de proyectos</summary>
+<summary>Cambiar el nombre de la carpeta InkStories</summary>
 
 Usa una sola carpeta directamente en `ServerStorage`. Antes de cambiar el nombre, comprueba que su atributo booleano `InkStoriesRoot` sea `true`. Las carpetas nuevas ya lo tienen. Usa `Stories.root()` en tus scripts.
 

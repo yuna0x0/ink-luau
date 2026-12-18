@@ -7,6 +7,7 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
+local Collection = game:GetService("CollectionService")
 local Noob = {}
 
 -- A movable block character. The pivot is at the torso, three studs above the feet.
@@ -60,6 +61,32 @@ function Noob.create(actionText: string?, objectText: string?): Model
 	prompt:AddTag("InkDialogueTalk")
 	prompt.Parent = torso
 	return model
+end
+
+-- A character left behind by Unlink still occupies its spot beside the first NPC.
+function Noob.placeBeside(npc: Model, pivot: CFrame, name: string)
+	local occupied: { [number]: boolean } = {}
+	for _, item in Collection:GetTagged("InkDialogueTalk") do
+		local part = item.Parent
+		if part and part:IsA("BasePart") and part:IsDescendantOf(workspace) then
+			local offset = pivot:PointToObjectSpace(part.Position)
+			if math.abs(offset.Z) < 2 and math.abs(offset.Y) < 6 then
+				occupied[math.round(offset.X / 6)] = true
+			end
+		end
+	end
+	local slot = 1
+	while occupied[slot] do
+		slot = if slot > 0 then -slot else 1 - slot
+	end
+	local candidate = name
+	local index = 1
+	while workspace:FindFirstChild(candidate) do
+		index += 1
+		candidate = name .. " " .. index
+	end
+	npc.Name = candidate
+	npc:PivotTo(pivot * CFrame.new(slot * 6, 0, 0))
 end
 
 return Noob

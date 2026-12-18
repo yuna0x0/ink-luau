@@ -52,13 +52,13 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 **專案 > 對話範本 > 移除範本**
 
-請先核對角色和腳本，再確認移除。如果內容已變更或有其他物件參照，外掛程式可能會停止移除。可以在 Studio 中復原這項操作。
+選擇「**故事與指令碼**」查看 2 個指令碼和所有已連結的專案。即使沒有故事能執行，也可以一次確認解除所有連結。如果指令碼已修改或使用中，外掛程式可能會阻止移除。在 Studio 中復原即可同時還原範本與連結。
 
 故事和程式庫都會保留。在空白場景中，外掛程式會為 Noob 加入一個站立平台（`Workspace > InkPlatform`）。移除時也會保留這個平台。
 
-如果連結了多個故事，請先只留下一個連結。保留 `Main` 時，會移除 Noob 和兩個範本腳本。如果已解除 `Main` 的連結，只會移除腳本及其連結。
+角色都會保留。「交談」按鈕可能仍會顯示，但不會再開始對話。移除按鈕前，請先檢查其他指令碼是否正在使用它。
 
-<Screenshot name="editor-remove" alt="移除範本 (Noob, InkDialogue)" />
+<Screenshot name="editor-remove" alt="移除範本 (Hello, Shop)" />
 
 </details>
 
@@ -134,6 +134,12 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 <Screenshot name="editor" alt="Roblox Studio 中的 ink 編輯器，左側是故事，右側是預覽" />
 
+在「**專案 > 開啟專案**」中選取專案即可開啟。按一下鉛筆圖示可重新命名專案資料夾，按一下垃圾桶圖示可刪除專案。未儲存的變更會以草稿形式保留在編輯器中。
+
+<Screenshot name="editor-open" alt="已儲存的專案清單，每個專案旁都有重新命名和刪除按鈕。目前開啟的是 Hello。" />
+
+如果專案已連結，請前往「**專案 > 對話範本 > 已連結的故事**」，選擇專案旁的「**取消連結**」。如果只剩一個故事，請先連結另一個能正常執行的故事，或選擇「**移除範本**」。在 Studio 中，取消連結和刪除專案可以分別復原。
+
 ## 儲存與還原專案
 
 如果沒有腳本權限，請選擇「**使用資料夾**」。之後可從「**專案 > 開啟專案**」重新開啟故事。
@@ -152,7 +158,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 使用 [InkRoblox](../games/) 讓每位玩家各自推進故事。
 
 <details>
-<summary>重新命名專案資料夾</summary>
+<summary>重新命名 InkStories 資料夾</summary>
 
 在 `ServerStorage` 正下方只保留一個專案資料夾。重新命名前，請確認布林屬性 `InkStoriesRoot` 為 `true`。新資料夾已有這項設定。請在指令碼中使用 `Stories.root()`。
 

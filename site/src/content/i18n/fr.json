@@ -23,7 +23,7 @@
 	"site.apiBundle": "Placez une copie de confiance d’InkRoblox à côté du script du plugin.",
 	"site.apiSelection": "Sélectionnez un projet ou un fichier dans l’explorateur. Cet exemple de plugin Studio lit la liste des fichiers enregistrés avec InkRoblox. Les brouillons locaux et les modifications non enregistrées restent dans l’éditeur.",
 	"site.apiKeys": "Raccourcis clavier",
-	"site.apiShortcuts": "Recherchez ink dans les paramètres des raccourcis de Studio. Ces actions sont propres à Studio. Les scripts du jeu ne peuvent pas les appeler.",
+	"site.apiShortcuts": "Recherchez ink dans les paramètres des raccourcis de Studio. Ces actions sont propres à Studio. Les scripts du jeu ne peuvent pas les appeler.\n\n`InkOpenProject` affiche les projets enregistrés en plaçant celui sélectionné dans l’explorateur en tête de liste. Vous pouvez y ouvrir, renommer ou supprimer un projet.",
 	"site.apiAction": "Action",
 	"site.contributing": "Contribuer",
 	"image.zoomIn": "Zoom avant",

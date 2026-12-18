@@ -23,7 +23,7 @@
 	"site.apiBundle": "Includi una copia affidabile di InkRoblox accanto allo script del plugin.",
 	"site.apiSelection": "Seleziona un progetto o un file in Explorer. Questo esempio per un plugin di Studio legge l’elenco dei file salvati con InkRoblox. Le bozze locali e le modifiche non salvate restano nell’editor.",
 	"site.apiKeys": "Scorciatoie da tastiera",
-	"site.apiShortcuts": "Cerca ink nelle impostazioni delle scorciatoie di Studio. Queste azioni sono disponibili solo in Studio e non possono essere richiamate dagli script del gioco.",
+	"site.apiShortcuts": "Cerca ink nelle impostazioni delle scorciatoie di Studio. Queste azioni sono disponibili solo in Studio e non possono essere richiamate dagli script del gioco.\n\n`InkOpenProject` elenca i progetti salvati, con quello selezionato in Explorer al primo posto. Qui puoi aprire, rinominare o eliminare un progetto.",
 	"site.apiAction": "Azione",
 	"site.contributing": "Contribuire",
 	"image.zoomIn": "Ingrandisci",

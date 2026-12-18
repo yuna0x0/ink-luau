@@ -14,23 +14,23 @@ local RunService = game:GetService("RunService")
 local Language = require(script.Parent.core.Language)
 local Setup = require(script.Parent.PlaceSetup)
 local Links = require(script.Parent.StoryLinks)
+local Server = require(script.Parent.InkRoblox.Server)
 local Removal = {}
 
-type Entry = { parent: Instance?, name: string }
+type Entry = { parent: Instance?, name: string, target: Instance?, targetName: string? }
 export type Review = {
 	roots: { Instance },
 	items: { [Instance]: Entry },
-	story: Folder,
-	pivot: CFrame?,
-	scriptsOnly: boolean,
-	prompt: ProximityPrompt,
+	story: Folder?,
+	npc: Model?,
+	links: { Links.Link },
 	id: string?,
 }
 
 local references: { [string]: { string } } = {}
 local properties: { [string]: { string } } = {}
 
--- Compare writable properties, including colors and sizes that Studio saves through aliases.
+-- Check writable properties on the scripts and their complete reference trees.
 local function fields(class: string): { string }
 	if properties[class] then
 		return properties[class]
@@ -44,10 +44,6 @@ local function fields(class: string): { string }
 			and property.Permits.Write
 			and name ~= "Parent"
 			and name ~= "Source"
-			and name ~= "WorldPivot"
-			and name ~= "Orientation"
-			and not (name == "Rotation" and class == "Part")
-			and name ~= "Position"
 		then
 			table.insert(list, name)
 			if property.Type.ScriptType == "Instance" then
@@ -105,15 +101,13 @@ local function clean(item: Instance, original: Instance, mapped: { [Instance]: I
 			expected = mapped[expected] or expected
 		end
 		if now ~= expected then
-			if typeof(now) ~= "CFrame" or not (now :: CFrame):FuzzyEq(expected, 0.0001) then
-				return false
-			end
+			return false
 		end
 	end
 	return true
 end
 
--- The complete subtree must match, even if a child has the same name as a generated part.
+-- Do not remove unknown children, including duplicate names.
 local function pair(item: Instance, original: Instance, mapped: { [Instance]: Instance }): boolean
 	if
 		not item
@@ -132,7 +126,12 @@ local function pair(item: Instance, original: Instance, mapped: { [Instance]: In
 	return true
 end
 
-local function shared(items: { [Instance]: Entry }, story: Folder, id: string?): Instance?
+local function shared(
+	items: { [Instance]: Entry },
+	story: Folder?,
+	npc: Model?,
+	id: string?
+): Instance?
 	for _, service in
 		{
 			workspace,
@@ -156,6 +155,7 @@ local function shared(items: { [Instance]: Entry }, story: Folder, id: string?):
 			-- A copy may have inherited the original installation's markers.
 			if
 				obj ~= story
+				and obj ~= npc
 				and obj:GetAttribute("InkStarter") == true
 				and obj:GetAttribute("InkStarterId") == id
 			then
@@ -176,6 +176,39 @@ local function shared(items: { [Instance]: Entry }, story: Folder, id: string?):
 	return nil
 end
 
+-- Validate the generated links themselves. Their targets can be missing or unable to run.
+local function expectLinks(
+	server: Script,
+	expected: Script,
+	id: string?,
+	links: { Links.Link }
+): Instance?
+	if #links == 0 then
+		return nil
+	end
+	if not id then
+		return server
+	end
+	local folder = Instance.new("Folder")
+	folder.Name, folder.Parent = "StoryLinks", expected
+	folder:SetAttribute("InkStarterId", id)
+	local seen = { Main = true } :: { [string]: boolean }
+	for _, link in links do
+		local project, target = link.project, link.prompt
+		if
+			seen[link.id]
+			or not Server.validId(link.id)
+			or (project and not project:IsA("Folder"))
+			or (target and not target:IsA("ProximityPrompt"))
+		then
+			return link.source
+		end
+		seen[link.id] = true
+		Links.reference(id, link.id, project, target).Parent = folder
+	end
+	return nil
+end
+
 local function inspect(): (Review?, Instance?)
 	if not RunService:IsEdit() then
 		return nil, nil
@@ -185,7 +218,7 @@ local function inspect(): (Review?, Instance?)
 		return nil, nil
 	end
 	local npc, server, client, story = plan.npc, plan.server, plan.client, plan.story
-	if not server or not client or plan.problem then
+	if not server or not client or (plan.problem and not plan.missingTarget) then
 		return nil, nil
 	end
 	local locale = server:GetAttribute("InkLocale")
@@ -196,69 +229,30 @@ local function inspect(): (Review?, Instance?)
 	if id ~= nil and (type(id) ~= "string" or id == "") then
 		return nil, server
 	end
-	local prompt: ProximityPrompt
-	local roots: { Instance } = { server, client }
-	local originals: { Instance } = {}
-	local expectedServer: Script
-	local expectedClient: LocalScript
-	if plan.detached then
-		local remaining = Links.list(server)
-		local last = remaining[1]
+	local links = Links.list(server)
+	if (plan.detached and #links == 0) or (plan.missingTarget and not id) then
+		return nil, server
+	end
+	for _, object in { story, npc } do
 		if
-			not id
-			or #remaining ~= 1
-			or not last
-			or not last.project
-			or not last.project:IsA("Folder")
-			or not last.prompt
-			or not last.prompt:IsA("ProximityPrompt")
+			object:GetAttribute("InkStarter") ~= true
+			or object:GetAttribute("InkStarterId") ~= id
 		then
-			return nil, server
+			return nil, object
 		end
-		story, prompt = last.project, last.prompt
-		expectedServer, expectedClient = Setup.scripts(id, locale, nil, nil)
-		local folder = Instance.new("Folder")
-		folder.Name, folder.Parent = "StoryLinks", expectedServer
-		folder:SetAttribute("InkStarterId", id)
-		Links.reference(id, last.id, story, prompt).Parent = folder
-		originals = { expectedServer, expectedClient }
-	else
-		if
-			not npc
-			or not story
-			or story:GetAttribute("InkStarter") ~= true
-			or story:GetAttribute("InkStarterId") ~= id
-		then
-			return nil, nil
-		end
-		local protected = Setup.managedAncestor(story)
+		local protected = Setup.managedAncestor(object)
 		if protected then
 			return nil, protected
 		end
-		local talk = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
-		if not talk then
-			return nil, npc
-		end
-		prompt = talk
-		local known = false
-		for _, language in Language.all do
-			if language.talk == prompt.ActionText then
-				known = true
-				break
-			end
-		end
-		if not known then
-			return nil, prompt
-		end
-		local expectedNpc: Model
-		expectedNpc, expectedServer, expectedClient =
-			Setup.template(story, prompt.ActionText, id, locale)
-		expectedNpc:PivotTo(npc:GetPivot())
-		table.insert(roots, 1, npc)
-		originals = { expectedNpc, expectedServer, expectedClient }
 	end
-	local items: { [Instance]: Entry } = {}
-	assert(story)
+	local expectedServer, expectedClient = Setup.scripts(id, locale, story, npc)
+	if not plan.detached then
+		expectedServer:SetAttribute("InkMainDetached", nil)
+	end
+	local invalid = expectLinks(server, expectedServer, id, links)
+	if invalid then
+		return nil, invalid
+	end
 	local link = server:FindFirstChild("Debugger")
 	if not link or not link:IsA("ObjectValue") then
 		return nil, server
@@ -275,24 +269,32 @@ local function inspect(): (Review?, Instance?)
 	end
 	local expectedLink = assert(expectedServer:FindFirstChild("Debugger")) :: ObjectValue
 	expectedLink.Value = debugger
+	local roots: { Instance } = { server, client }
 	local mapped: { [Instance]: Instance } = {}
-	for i, expected in originals do
-		local item = roots[i]
-		if not pair(item, expected, mapped) then
-			return nil, item
-		end
+	for index, original in { expectedServer, expectedClient } do
+		local item = roots[index]
 		local owner = Setup.managedAncestor(item)
 		if owner then
 			return nil, owner
 		end
-	end
-	for expected, item in mapped do
-		if not clean(item, expected, mapped) then
+		if not pair(item, original, mapped) then
 			return nil, item
 		end
-		items[item] = { parent = item.Parent, name = item.Name }
 	end
-	local used = shared(items, story, id)
+	local items: { [Instance]: Entry } = {}
+	for original, item in mapped do
+		if not clean(item, original, mapped) then
+			return nil, item
+		end
+		local target = if item:IsA("ObjectValue") then item.Value else nil
+		items[item] = {
+			parent = item.Parent,
+			name = item.Name,
+			target = target,
+			targetName = if target then target.Name else nil,
+		}
+	end
+	local used = shared(items, story, npc, id)
 	if used then
 		return nil, used
 	end
@@ -300,9 +302,8 @@ local function inspect(): (Review?, Instance?)
 		roots = roots,
 		items = items,
 		story = story,
-		pivot = if npc then npc:GetPivot() else nil,
-		prompt = prompt,
-		scriptsOnly = plan.detached == true,
+		links = Links.bindings(server),
+		npc = npc,
 		id = id,
 	},
 		nil
@@ -323,15 +324,25 @@ function Removal.apply(review: Review): (boolean, string?)
 	if
 		not fresh
 		or fresh.story ~= review.story
+		or fresh.npc ~= review.npc
 		or fresh.id ~= review.id
-		or fresh.prompt ~= review.prompt
-		or fresh.pivot ~= review.pivot
 	then
 		return false, "removeBlocked"
 	end
 	for item, old in review.items do
 		local now = fresh.items[item]
-		if not now or now.parent ~= old.parent or now.name ~= old.name then
+		if
+			not now
+			or now.parent ~= old.parent
+			or now.name ~= old.name
+			or now.target ~= old.target
+			or now.targetName ~= old.targetName
+		then
+			return false, "removeBlocked"
+		end
+	end
+	for item in fresh.items do
+		if not review.items[item] then
 			return false, "removeBlocked"
 		end
 	end
@@ -343,10 +354,7 @@ function Removal.apply(review: Review): (boolean, string?)
 		for _, root in fresh.roots do
 			root.Parent = nil
 		end
-		if not fresh.scriptsOnly then
-			fresh.story:SetAttribute("InkStarter", nil)
-			fresh.story:SetAttribute("InkStarterId", nil)
-		end
+		Links.release(fresh.story, fresh.npc)
 	end)
 	History:FinishRecording(
 		recording,

@@ -52,13 +52,13 @@ Kendi betiklerini kullanıyorsan şablonu atla ve **Proje > Kitaplıklar** menü
 
 **Proje > Diyalog şablonu > Şablonu kaldır**
 
-Onaylamadan önce karakteri ve betikleri kontrol et. Değişiklikler veya başka nesnelerin başvuruları kaldırmayı engelleyebilir. Şablonu geri yüklemek için Studio’da Geri Al komutunu kullan.
+**Hikâyeler ve betikler** bölümünde iki betiği ve bağlı projeleri incele. Hiçbiri çalışmasa bile tek onayla tüm hikâyelerin bağlantısını kesebilirsin. Değiştirilmiş veya kullanılan betikler kaldırmayı engelleyebilir. Geri Al, şablonu ve bağlantıları birlikte geri yükler.
 
 Hikâyeler ve kitaplıklar yerinde kalır. Şablon, boş bir yerde Noob için bir platform ekler (`Workspace > InkPlatform`). Bu platform da yerinde kalır.
 
-Birden fazla hikâye varsa yalnızca birini bağlı bırak. `Main` kalırsa Noob ve iki şablon betiği kaldırılır. `Main` bağlantısını kestiysen yalnızca betikler ve bağlantıları kaldırılır.
+Karakterler yerinde kalır. Konuşma düğmeleri diyalog başlatmasalar bile görünür kalabilir. Düğmeleri kaldırmadan önce başka betiklerin kullanıp kullanmadığını kontrol et.
 
-<Screenshot name="editor-remove" alt="Şablonu kaldır (Noob, InkDialogue)" />
+<Screenshot name="editor-remove" alt="Şablonu kaldır (Hello, Shop)" />
 
 </details>
 
@@ -134,6 +134,12 @@ Bir ink projesi, bir veya daha fazla `.ink` dosyasından oluşan tek bir hikâye
 
 <Screenshot name="editor" alt="Roblox Studio'daki ink düzenleyicisi, solda bir hikâye ve sağda önizlemesi" />
 
+**Proje > Proje aç** menüsünde açmak istediğiniz projeyi seçin. Klasörü yeniden adlandırmak için kalem simgesini, projeyi silmek için çöp kutusu simgesini kullanın. Kaydedilmemiş değişiklikler taslak olarak açık kalır.
+
+<Screenshot name="editor-open" alt="Her projenin yanında yeniden adlandırma ve silme düğmeleri bulunan kayıtlı projeler listesi. Hello açık." />
+
+Proje bağlıysa **Proje > Diyalog şablonu > Bağlı hikâyeler** menüsünde projenin yanındaki **Bağlantıyı kes** seçeneğini seçin. Son hikâyeyse önce çalışan başka bir hikâye bağlayın veya **Şablonu kaldır** seçeneğini seçin. Studio’da bağlantıyı kaldırma ve silme işlemlerini ayrı ayrı geri alabilirsiniz.
+
 ## Projeyi kaydetme ve kurtarma
 
 Betik izniniz yoksa **Klasör kullan** seçeneğini kullanın. Hikâyeyi **Proje > Proje aç** ile tekrar açın.
@@ -152,7 +158,7 @@ Aynı adlı bir proje varsa iki sürümü de saklamak için **Farklı kaydet…*
 [InkRoblox](../games/) ile her oyuncu hikâyede kendi seçimlerine göre ilerler.
 
 <details>
-<summary>Proje klasörünü yeniden adlandırın</summary>
+<summary>InkStories klasörünü yeniden adlandırın</summary>
 
 Doğrudan `ServerStorage` altında tek bir klasör kullanın. Adını değiştirmeden önce `InkStoriesRoot` mantıksal özniteliğinin `true` olduğunu kontrol edin. Yeni klasörlerde bu ayar hazırdır. Betiklerinizde `Stories.root()` kullanın.
 

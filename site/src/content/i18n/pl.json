@@ -23,7 +23,7 @@
 	"site.apiBundle": "Umieść zaufaną kopię InkRoblox obok skryptu wtyczki.",
 	"site.apiSelection": "Wybierz projekt lub plik w Eksploratorze. Ten przykład wtyczki Studio odczytuje listę zapisanych plików za pomocą InkRoblox. Lokalne szkice i niezapisane zmiany pozostają w edytorze.",
 	"site.apiKeys": "Skróty klawiszowe",
-	"site.apiShortcuts": "Wyszukaj ink w ustawieniach skrótów Studio. Te działania są dostępne tylko w Studio. Skrypty gry nie mogą ich wywołać.",
+	"site.apiShortcuts": "Wyszukaj ink w ustawieniach skrótów Studio. Te działania są dostępne tylko w Studio. Skrypty gry nie mogą ich wywołać.\n\n`InkOpenProject` wyświetla zapisane projekty. Projekt wybrany w Eksploratorze jest pierwszy na liście. Możesz tu otworzyć projekt, zmienić jego nazwę lub go usunąć.",
 	"site.apiAction": "Działanie",
 	"site.contributing": "Współtworzenie",
 	"image.zoomIn": "Powiększ",

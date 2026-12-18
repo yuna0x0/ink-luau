@@ -155,7 +155,7 @@ A project compiles its main file and any `INCLUDE` files into one story. A [grou
 
 **Unlink** disconnects a project and keeps its files, NPC and prompt. You can unlink `Main` or any other story while one working link remains. Other story IDs stay the same.
 
-**Remove starter** requires one remaining link. Review the tree before confirming. If `Main` remains, it includes Noob and the two starter scripts. If you unlinked `Main`, only the scripts and their links are removed.
+**Remove starter** disconnects all stories in one step, even if none can run. Expand **Stories and scripts** to review the linked projects and the two scripts that will be removed. All projects, characters and libraries stay in the place. Talk buttons may still appear without starting dialogue. Check whether other scripts use them before removing them.
 
 ### Inspect variables in Studio
 
@@ -186,6 +186,10 @@ For your own story, choose **Project > New project** for a blank `main.ink` or [
 
 Prefer to skip script access? Choose **Use folders**, then reopen the story with **Project > Open project**.
 
+In **Project > Open project**, use the pencil to rename a saved project or the trash can to delete it. Check any scripts that use the folder name.
+
+If a starter link blocks deletion, choose **Linked stories** to unlink the project. When no other story works, link another working project or choose **Remove starter**. Then return to the list and delete the project. Undo restores the project and the starter in separate steps.
+
 Studio’s Undo and Redo update the open project. If a change conflicts with unsaved edits, ink keeps your files open as a draft.
 
 Studio can close without warning about unsaved edits in ink. To [recover a draft](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), check **Project > Local drafts** on the same device.
@@ -210,7 +214,7 @@ local story = ink.Story.new(table.concat(parts))
 </details>
 
 <details>
-<summary>Rename the project folder</summary>
+<summary>Rename the InkStories folder</summary>
 
 New folders have the boolean attribute `InkStoriesRoot` set to `true`. For an older place, add it before renaming `InkStories`. Keep one project folder directly under `ServerStorage`. Use `Stories.root()` in your own InkRoblox scripts.
 
