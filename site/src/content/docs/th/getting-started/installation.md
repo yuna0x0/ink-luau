@@ -11,7 +11,7 @@ sidebar:
 
 - [โมดูล ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
 - [InkRoblox พร้อมโมดูล ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
-- [ปลั๊กอิน Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.2.1/InkStudio.rbxm)
+- [ปลั๊กอิน Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.3.0/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
 
 ## บทสนทนาแบบผู้เล่นหลายคน
