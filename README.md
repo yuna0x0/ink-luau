@@ -386,6 +386,8 @@ For package checks, use Python 3.11+, Node.js 26, npm 11.15+ and the pnpm versio
 - Run `python3 tools/check-packages.py` to build and check the Wally, pesde and npm archives. It prints the output folder.
 - For the roblox-ts example, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm test:roblox-ts`. The test installs the packed modules in a separate project. Open `build/ink-roblox-ts.rbxl` in Studio and press **Run**.
 
+See [Contributing](CONTRIBUTING.md) for component versions and checks.
+
 ## License
 
 MIT. See `LICENSE` and `THIRD-PARTY-NOTICES.md`.

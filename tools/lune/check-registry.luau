@@ -14,7 +14,7 @@ local serde = require("@lune/serde")
 local args = require("@lune/process").args
 local roblox = require("@lune/roblox")
 local kit = roblox.deserializeModel(fs.readFile(args[1]))[1]
-local version = kit:GetAttribute("InkVersion")
+local version = serde.decode("json", fs.readFile("package.json")).version
 
 -- Lune has no Studio script documents. Read the saved source for the health check.
 local editor = {
@@ -25,6 +25,7 @@ local editor = {
 		return nil
 	end,
 }
+roblox.implementMethod("ScriptEditorService", "GetEditorSource", editor.GetEditorSource)
 local encoding = {
 	ComputeStringHash = function(_, text)
 		return serde.hash("sha256", text)
@@ -56,6 +57,7 @@ local function check(file, count)
 		},
 	})
 	local libs = loadLibrary()
+	assert(libs.latest == version, "Wrong library target for the registry packages")
 	local found = {}
 	local sources = 0
 	local totals = { ink = 0, InkRoblox = 0, InkDebugger = 0 }
@@ -137,8 +139,22 @@ local function check(file, count)
 	end
 	assert(customized == 2 and external == count * 3, "Mixed ownership")
 	custom:Destroy()
+	local bundled = libs.create("InkRoblox")
+	bundled.Parent = shared
+	local current = 0
+	for _, entry in libs.scan() do
+		if entry.root == bundled or entry.root == bundled.ink then
+			assert(entry.state == "managed" and entry.version == version, entry.path)
+			assert(not libs.canUpdate(entry) and not entry.repairable, entry.path)
+			current += 1
+		end
+	end
+	assert(current == 2, "Missing managed library or runtime")
+	bundled:Destroy()
 	print("Verified package ownership and placement in " .. file)
 end
 
 check(args[2], 2)
+-- Keep testing a different editor version even when the release numbers coincide.
+kit:SetAttribute("InkVersion", "99.0.0")
 check(args[3], 1)

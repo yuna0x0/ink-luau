@@ -72,7 +72,7 @@ return function()
 		t.equal(if button and button:IsA("TextButton") then button.Text else nil, action)
 		if kind == "InkRoblox" then
 			local content = assert(status.Parent)
-			local linked, runtime = false, false
+			local linked, runtime, editor = false, false, false
 			for _, child in content:GetChildren() do
 				if child:IsA("TextLabel") and child.Text == Language.text("updatesWith") then
 					linked = true
@@ -82,11 +82,14 @@ return function()
 					local version = child:FindFirstChild("Version") :: TextLabel
 					if name.Text == "ink" then
 						runtime = version.Text == latest
+					elseif name.Text == "InkStudio" then
+						editor = version.Text == kit:GetAttribute("InkVersion")
 					end
 				end
 			end
 			t.equal(linked, true)
 			t.equal(runtime, true)
+			t.equal(editor, true)
 			t.equal(content:FindFirstChild("ink"), nil)
 		end
 		root:Destroy()

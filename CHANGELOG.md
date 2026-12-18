@@ -1,5 +1,10 @@
 # Changelog
 
+## InkStudio 0.2.1 (2026-12-18)
+
+- Drag up from the blank space below the last line to select text from the end of the file. Clicking after scrolling keeps the view in place.
+- The Libraries panel shows the editor and bundled libraries at their own versions. Existing 0.2.0 libraries need no update.
+
 ## 0.2.0 (2026-12-18)
 
 ### Studio editor

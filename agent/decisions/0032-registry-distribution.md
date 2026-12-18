@@ -4,7 +4,7 @@ Accepted for 0.2.0. Supersedes the distribution choice in [0031](0031-debugger-m
 
 ## Boundaries
 
-Keep one repository and one version. `modules/ink` is portable. `modules/roblox` consumes ink and exports the multiplayer API. `modules/debugger` takes a server instance and runs in Studio. `modules/cli` uses Lune, the portable compiler and the two translation helpers. The editor, starter, example, site and trailer are applications or templates with their own build targets.
+Keep the four registry modules in one repository at a shared version. See [0036](0036-component-versioning.md) for editor and template versions. `modules/ink` is portable. `modules/roblox` consumes ink and exports the multiplayer API. `modules/debugger` takes a server instance and runs in Studio. `modules/cli` uses Lune, the portable compiler and the two translation helpers. The editor, starter, example, site and trailer are applications or templates with their own build targets.
 
 The repository root is private to npm. Each module owns its manifests, source and package README. The staging script builds clean trees, adds the license and notices, writes the platform-specific import and checks the resulting archives. Source folders alone are not publishable builds. The Studio model keeps its own runtime for drag-and-drop use. Registry installs resolve one matching runtime through the package manager. The debugger shares the caller’s server and never starts another one.
 

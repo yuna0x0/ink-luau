@@ -11,7 +11,7 @@ InkStudio ships one InkRoblox build and its ink runtime. Install and Update targ
 - Review the source and target versions and Explorer location. Recheck ownership, path, contents and editing state before writing. Replace changed modules and add missing modules in one Studio undo recording.
 - A custom copy, an unknown release or a future version cannot be upgraded. Restore applies only to eligible plugin-managed copies of the bundled version and requires its own confirmation and backup.
 
-For another release, set the library, editor and starter attributes together. Add a predecessor fingerprint only after testing its migration. Verify paths, classes, source, notices, existing references and saved games. If a migration needs to rename or remove objects, implement that explicitly before adding the fingerprint. Do not bundle a historical tree.
+Follow [0036](0036-component-versioning.md) for component versions. Add a predecessor fingerprint only after testing its migration. Verify paths, classes, source, notices, existing references and saved games. If a migration needs to rename or remove objects, implement that explicitly before adding the fingerprint. Do not bundle a historical tree.
 
 ## Studio history
 

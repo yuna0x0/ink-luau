@@ -709,7 +709,7 @@ return function(
 			row("Issue", t("starterBlocked"), 12, "error", Enum.Font.BuilderSansBold, false)
 		local message = t(reason, {
 			installed = Controls.escape(plan.installedVersion or ""),
-			required = Controls.escape(plan.version),
+			required = Controls.escape(plan.libraryVersion),
 			libraries = Controls.projectPath("manageLibraries"),
 		})
 		bottom = row("Reason", message, bottom + 6, "text", Enum.Font.BuilderSans, true)
@@ -966,10 +966,12 @@ return function(
 				return
 			end
 			divider()
-			component("InkRoblox", plan.version)
+			component("InkRoblox", plan.libraryVersion)
 			y += 40
 			line(
-				if plan.library then t("paired", { version = plan.version }) else t("bundled"),
+				if plan.library
+					then t("paired", { version = plan.libraryVersion })
+					else t("bundled"),
 				"muted"
 			)
 			line(t(if plan.skipDebugger then "debugSkipped" else "debugIncluded"), "muted")
@@ -1187,7 +1189,7 @@ return function(
 			end
 			if Setup.canOffer() then
 				open(function()
-					setup({ mode = "new", version = Setup.version })
+					setup({ mode = "new", libraryVersion = Libraries.latest })
 				end, true)
 			end
 		end,

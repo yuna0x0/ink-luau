@@ -11,7 +11,7 @@
 
 ## One npm package per run
 
-Keep one version across the modules. InkRoblox needs the matching ink runtime. InkDebugger has a matching InkRoblox peer for its types. Select one package from an immutable release and check its dependency on npm. Retrying a missing package leaves the others alone. Independent version numbers would require changing the compatibility rules and testing version combinations.
+Keep one version across the four registry modules as defined in [0036](0036-component-versioning.md). InkRoblox needs the matching ink runtime. InkDebugger has a matching InkRoblox peer for its types. Select one package from an immutable release and check its dependency on npm. Retrying a missing package leaves the others alone. Independent version numbers would require changing the compatibility rules and testing version combinations.
 
 The unprivileged job builds and tests all archives. It passes the selected tarball and its SHA-256 to the staging job. Only that job can request an OIDC token. It checks the digest, package name and version, then submits the archive for maintainer review. No checkout, dependency install or lifecycle scripts run there.
 

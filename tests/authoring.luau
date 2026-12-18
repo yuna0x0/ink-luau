@@ -651,6 +651,40 @@ return function(ink: any, t: harness.Harness)
 			t.equal(d, a)
 		end
 	end)
+	t.test("caret: a drag from below the file keeps its anchor until it reaches text", function()
+		for _, text in { "acacacac\n\nc\nac\na\nc\n", "abc\nlast", "abc\n\n", "abc👩🏽‍💻" } do
+			local h = Editing.new(text)
+			local bottom = #Caret.input(text) + 1
+			local function drag(cursor: number, anchor: number): boolean
+				Editing.selectRange(h, Caret.range(#text, cursor, anchor))
+				return Caret.needsSync(h.now, cursor, anchor, true)
+			end
+			t.equal(drag(bottom, -1), false)
+			t.equal(drag(bottom, bottom), false)
+			t.equal(drag(bottom - 1, bottom), false)
+			t.equal(h.now.cursor, #text + 1)
+			t.equal(drag(5, bottom), true)
+			t.equal(h.now.anchor, #text + 1)
+			t.equal(Editing.selected(h.now), string.sub(text, 4))
+			t.equal(drag(5, #text + 2), false)
+			t.equal(drag(bottom, 5), true)
+			t.equal(Editing.selected(h.now), string.sub(text, 4))
+			t.equal(#h.past, 0)
+		end
+	end)
+	t.test("caret: releasing in empty space puts the native cursor back inside the file", function()
+		for _, text in { "", "\n", "end", "end\n", "海\n\n" } do
+			local h = Editing.new(text)
+			local bottom = #Caret.input(text) + 1
+			for _, anchor in { -1, bottom, bottom - 1 } do
+				Editing.selectRange(h, Caret.range(#text, bottom, anchor))
+				t.equal(Caret.needsSync(h.now, bottom, anchor, true), false)
+				t.equal(Caret.needsSync(h.now, bottom, anchor, false), true)
+				t.equal(Caret.needsSync(h.now, #text + 2, -1, false), false)
+				t.equal(Editing.selected(h.now), "")
+			end
+		end
+	end)
 	t.test("caret: outside backspace and delete preserve all real line breaks", function()
 		for _, text in { "", "\n", "\n\n", "👩🏽‍💻", "\n\nhello\n", "x\n\n" } do
 			t.equal(Caret.read(text, text .. "\n\n", 1), text)

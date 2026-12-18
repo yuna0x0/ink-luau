@@ -24,6 +24,20 @@ function Caret.range(length: number, cursor: number, anchor: number): (number, n
 	return at, if anchor > 0 then math.clamp(anchor - 1, 1, length + 1) else at
 end
 
+-- Moving the native caret before a drag reaches the text cancels its anchor.
+-- Correct the hidden rows once the selection has content or the mouse is up.
+function Caret.needsSync(
+	state: Editing.State,
+	cursor: number,
+	anchor: number,
+	dragging: boolean
+): boolean
+	if dragging and state.cursor == state.anchor then
+		return false
+	end
+	return cursor ~= state.cursor + 1 or (anchor > 0 and anchor ~= state.anchor + 1)
+end
+
 -- Backspace at the start and Delete at the end can remove an outside newline.
 -- Distinguish those edits from deleting a real empty line by the native cursor.
 function Caret.read(previous: string, raw: string, cursor: number): string

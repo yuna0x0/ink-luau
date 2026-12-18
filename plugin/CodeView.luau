@@ -83,9 +83,11 @@ return function(
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTransparency = 1,
 		TextColor3 = "text",
-		Position = px(gutter, pad - lineHeight),
+		Position = px(0, pad - lineHeight),
 		ZIndex = 3,
 	})
+	-- Keep the space below the line numbers inside the native drag surface.
+	local inset = UI.make("UIPadding", box, { PaddingLeft = UDim.new(0, gutter) })
 	local caret = UI.frame(scroll, "Cursor", px(0, 0), px(2, lineHeight), "text")
 	caret.ZIndex = 4
 	caret.Visible = false
@@ -247,7 +249,7 @@ return function(
 				view.mark.Position = px(0, y)
 				view.text.Visible = true
 				view.text.Position = px(gutter, y)
-				view.text.Size = px(box.Size.X.Offset, lineHeight)
+				view.text.Size = px(box.Size.X.Offset - gutter, lineHeight)
 				view.draw(row)
 			elseif view then
 				view.number.Visible = false
@@ -271,7 +273,11 @@ return function(
 		local width = math.max(scroll.AbsoluteSize.X - gutter - 12, contentWidth + 14)
 		local height = math.max(scroll.AbsoluteSize.Y - pad * 2 - 6, (#doc.rows + 1) * lineHeight)
 		scroll.CanvasSize = px(width + gutter + 4, height + pad * 2)
-		box.Size = px(width, height + lineHeight * 2) -- Height already includes one spare row.
+		local window = scroll.AbsoluteWindowSize
+		box.Size = px(
+			math.max(width + gutter, window.X),
+			math.max(height + lineHeight * 2, window.Y + lineHeight - pad)
+		)
 		backdrop.Size = px(width + gutter, lineHeight)
 		paint()
 	end
@@ -459,9 +465,9 @@ return function(
 		local at, start = Caret.range(#known, cursor, anchor)
 		local now = history.now
 		if
-			cursor == now.cursor + 1
+			at == now.cursor
 			and start == now.anchor
-			and (anchor < 1 or anchor == start + 1)
+			and not Caret.needsSync(now, cursor, anchor, dragging)
 		then
 			return
 		end
@@ -472,7 +478,7 @@ return function(
 		end
 		history.typing = nil
 		Editing.selectRange(history, at, start)
-		if cursor ~= at + 1 or (anchor > 0 and anchor ~= start + 1) then
+		if Caret.needsSync(now, cursor, anchor, dragging) then
 			loading = true
 			setSelection()
 			loading = false
@@ -510,7 +516,8 @@ return function(
 		focused = true
 		goal = nil
 		queue()
-		cursorChanged(false, true)
+		-- Wait for the new cursor before scrolling. The old one may be off screen.
+		cursorChanged(false, false)
 	end)
 	box.FocusLost:Connect(function()
 		focused, dragging, goal = false, false, nil
@@ -525,15 +532,25 @@ return function(
 		end)
 	end)
 
-	local function byteAt(at: Vector2): number
-		local pos = at - box.AbsolutePosition
-		local index = math.clamp(math.floor(pos.Y / lineHeight), 1, #doc.rows)
-		return doc.offsets[index] + nearest(doc.rows[index].text, pos.X)
+	local function byteAt(index: number, x: number): number
+		if index > #doc.rows then
+			return #known + 1
+		end
+		return doc.offsets[index] + nearest(doc.rows[index].text, x - gutter)
 	end
 	local function pointer(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton2 then
-			local at = Vector2.new(input.Position.X, input.Position.Y)
-			local point = byteAt(at)
+		local button = input.UserInputType
+		if
+			button ~= Enum.UserInputType.MouseButton1
+			and button ~= Enum.UserInputType.MouseButton2
+		then
+			return
+		end
+		local at = Vector2.new(input.Position.X, input.Position.Y)
+		local pos = at - box.AbsolutePosition
+		local line = math.max(1, math.floor(pos.Y / lineHeight))
+		if button == Enum.UserInputType.MouseButton2 then
+			local point = byteAt(line, pos.X)
 			local a, b = Editing.range(history.now)
 			if point < a or point >= b then
 				Editing.selectRange(history, point, -1)
@@ -541,27 +558,27 @@ return function(
 			apply(true)
 			hide()
 			commands.show(at, false, definition(point))
-		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		else
 			dragging, goal = true, nil
 			popup.hide()
 			if input:IsModifierKeyDown(Enum.ModifierKey.Alt) then
-				local jump = definition(byteAt(Vector2.new(input.Position.X, input.Position.Y)))
+				local jump = definition(byteAt(line, pos.X))
 				if jump then
 					task.defer(jump)
 					return
 				end
 			end
-			local pos = Vector2.new(input.Position.X, input.Position.Y) - box.AbsolutePosition
-			if pos.X < 0 then
-				local line = math.clamp(math.floor(pos.Y / lineHeight), 1, #doc.rows)
+			if pos.X < gutter and line <= #doc.rows then
 				Editing.selectRange(history, doc.offsets[line + 1] or #known + 1, doc.offsets[line])
 				apply(true)
 			end
 		end
 	end
 	local function release(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if dragging and input.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = false
+			-- A click in the space below the file may end without another cursor event.
+			queue()
 		end
 	end
 	scroll.InputEnded:Connect(release)
@@ -687,7 +704,8 @@ return function(
 			end
 			gutter = math.max(49, math.ceil(charWidth * 4) + 15)
 			goal = nil
-			box.Position = px(gutter, pad - lineHeight)
+			inset.PaddingLeft = UDim.new(0, gutter)
+			box.Position = px(0, pad - lineHeight)
 			caret.Size = px(2, lineHeight)
 			UI.clear(overlay)
 			UI.clear(selection)

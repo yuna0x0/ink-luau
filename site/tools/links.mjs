@@ -25,7 +25,11 @@ const version = JSON.parse(readFileSync(new URL("../../package.json", import.met
 const debuggerPackage = JSON.parse(readFileSync(new URL("../../modules/debugger/package.json", import.meta.url), "utf8")).name;
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 if (!readme.includes(debuggerPackage)) problems.push(`README is missing ${debuggerPackage}`);
-const downloads = ["ink.rbxm", "InkRoblox.rbxm", "InkStudio.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
+const downloads = ["ink.rbxm", "InkRoblox.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
+downloads.push(urls.editorDownload);
+if (!/^https:\/\/github\.com\/yuna0x0\/ink-luau\/releases\/download\/(?:inkstudio-)?v\d+\.\d+\.\d+\/InkStudio\.rbxm$/.test(urls.editorDownload)) {
+	problems.push("Use a tagged InkStudio.rbxm download");
+}
 const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, urls.release, ...downloads];
 for (const url of destinations) if (!readme.includes(url)) problems.push(`README is missing ${url}`);
 if (!urls.downloads.endsWith("/v" + version + "/")) problems.push("Update the download version");
@@ -83,7 +87,7 @@ for (const locale of Object.keys(languages)) {
 		["roblox/dialogue/", [], 2],
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
-		["roblox/studio-plugin/", [urls.plugin, urls.downloads + "InkStudio.rbxm"], studioShots.length],
+		["roblox/studio-plugin/", [urls.plugin, urls.editorDownload], studioShots.length],
 		["roblox/games/", [urls.demo, urls.downloads + "Ferry.rbxl", urls.downloads + "InkRoblox.rbxm"], 0],
 	]) {
 		const file = prefix + path + "index.html";

@@ -18,6 +18,12 @@ Inky provides [Alt-click navigation](https://github.com/inkle/inky/blob/3d46aa92
 
 Build the outline from the current file's scanned rows. Keep knots, stitches and functions in source order, including external declarations. Alt-click and Go to definition follow includes, diverts and recognized references across project files. Prefer a local stitch or label to a global name. Skip ambiguous destinations. This is a lexical lookup and can miss references in complex expressions. It works during a compile error.
 
+## Selecting from blank space
+
+The native [TextBox](https://create.roblox.com/docs/reference/engine/classes/TextBox#SelectionStart) spans the code pane. Left padding keeps the text aligned with the gutter. Only numbered rows handle line selection.
+
+Arrow navigation uses extra newlines around the source. A press below the last line maps to the end of the file. In Studio, moving the native cursor before the drag reaches text cancels the selection anchor. Clamp the displayed range immediately. Correct the native range when it contains source text or the mouse is released.
+
 ## Find and replace
 
 Inky uses the [Ace search box](https://github.com/inkle/inky/blob/3d46aa92bf1572797f35d338bf75e37bb047f2e3/app/renderer/acesrc/ext-searchbox.js#L250-L291) with a [collapsible replacement row](https://github.com/inkle/inky/blob/3d46aa92bf1572797f35d338bf75e37bb047f2e3/app/renderer/acesrc/ext-searchbox.js#L320-L394). Zed has [buffer search controls](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/search/src/buffer_search.rs#L233-L410), [search defaults](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/assets/settings/default.json#L823-L855) and [replace then advance](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/search/src/buffer_search.rs#L1783-L1835).

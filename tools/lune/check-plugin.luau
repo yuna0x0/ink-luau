@@ -76,11 +76,23 @@ for _, name in { "PlaceSetup", "SetupDialog", "RemovalTree", "StarterRemoval" } 
 	assert(module and module:IsA("ModuleScript"), "Missing starter module " .. name)
 end
 
-local version = libs.latest
+local function attribute(project: string, key: string): string
+	local data = serde.decode("json", fs.readFile(project .. ".project.json"))
+	local value = data.tree["$attributes"][key]
+	assert(type(value) == "string" and value ~= "", "Missing " .. key .. " in " .. project)
+	return value
+end
+
+local version = serde.decode("json", fs.readFile("package.json")).version
+local editorVersion = attribute("plugin", "InkVersion")
+local templateVersion = attribute("starter", "InkTemplateVersion")
+assert(libs.latest == version, "Library target differs from the package version")
 assert(
-	version == serde.decode("json", fs.readFile("package.json")).version,
-	"Plugin and package versions disagree"
+	kit:GetAttribute("InkLibrary") == "InkStudio"
+		and kit:GetAttribute("InkVersion") == editorVersion,
+	"Wrong editor version"
 )
+assert(kit.Starter:GetAttribute("InkTemplateVersion") == templateVersion, "Wrong template version")
 local starter = kit.Starter.Server
 assert(
 	starter:GetAttribute("InkStoryLinks") == 2 and not starter:GetAttribute("InkMainDetached"),
@@ -102,8 +114,6 @@ assert(kit.InkDebugger:GetAttribute("InkVersion") == version, "Debugger version"
 for key, value in kit.InkDebugger.Panel:GetAttributes() do
 	assert(Language.all.en[key] == value, key)
 end
-assert(kit:GetAttribute("InkVersion") == version, "Wrong plugin version")
-assert(kit.Starter:GetAttribute("InkTemplateVersion") == version, "Wrong template version")
 assert(
 	kit.Starter.Client.Disabled and kit.Starter.Server.Disabled,
 	"Starter must be inactive in the plugin"
@@ -143,7 +153,7 @@ if process.args[2] then
 end
 local library = libs.create("InkRoblox")
 local runtime = libs.create("ink")
-for _, item in { library, library.ink, runtime } do
+for _, item in { library, library.ink, runtime, debugger } do
 	assert(
 		item:GetAttribute("InkVersion") == version and item:GetAttribute("InkManaged") == true,
 		"Missing or incorrect ownership metadata"
@@ -154,4 +164,4 @@ assert(
 	library.Interaction:IsA("ModuleScript") and runtime.Compatibility:IsA("ModuleScript"),
 	"Missing bundled modules"
 )
-print("Verified the starter, editor and bundled libraries for " .. version)
+print(`Verified InkStudio {editorVersion}, libraries {version}, starter {templateVersion}`)

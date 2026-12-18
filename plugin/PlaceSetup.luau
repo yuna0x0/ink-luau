@@ -22,11 +22,11 @@ local Storage = require(script.Parent.Storage)
 local template = script.Parent.Starter
 local Setup = {}
 
-Setup.version = template:GetAttribute("InkTemplateVersion") :: string
+local templateVersion = template:GetAttribute("InkTemplateVersion") :: string
 
 export type Plan = {
 	mode: string,
-	version: string,
+	libraryVersion: string,
 	library: Instance?,
 	debugger: Instance?,
 	skipDebugger: boolean?,
@@ -150,7 +150,7 @@ function Setup.existing(): Plan?
 	if not (scripts or client or duplicateServer or duplicateClient) then
 		return nil
 	end
-	local plan: Plan = { mode = "existing", version = Setup.version }
+	local plan: Plan = { mode = "existing", libraryVersion = Libraries.latest }
 	local stories, conflict = Storage.root()
 	plan.server = scripts :: Script?
 	plan.client = client :: LocalScript?
@@ -203,7 +203,7 @@ function Setup.inspect(entries: { Libraries.Entry }): Plan
 	if existing then
 		return existing
 	end
-	local plan: Plan = { mode = "new", version = Setup.version }
+	local plan: Plan = { mode = "new", libraryVersion = Libraries.latest }
 	local stories, conflict = Storage.root()
 	if conflict then
 		plan.problem = "rootFolder"
@@ -330,7 +330,7 @@ function Setup.inspect(entries: { Libraries.Entry }): Plan
 			plan.problem = "starterUnverified"
 		elseif found.root ~= library then
 			plan.problem = "starterLocation"
-		elseif found.version ~= Setup.version then
+		elseif found.version ~= plan.libraryVersion then
 			plan.problem, plan.installedVersion = "starterVersion", found.version
 		else
 			plan.library = found.root
@@ -360,7 +360,7 @@ end
 local function mark(object: Instance, id: string?)
 	object:SetAttribute("InkStarterId", id)
 	object:SetAttribute("InkStarter", true)
-	object:SetAttribute("InkTemplateVersion", Setup.version)
+	object:SetAttribute("InkTemplateVersion", templateVersion)
 end
 
 -- Once Main is unlinked, the starter owns only its scripts and their references.
@@ -504,7 +504,7 @@ function Setup.apply(ink: any, plan: Plan): (Folder?, Model?, string?)
 		or fresh.library ~= plan.library
 		or fresh.debugger ~= plan.debugger
 		or fresh.skipDebugger ~= plan.skipDebugger
-		or fresh.version ~= plan.version
+		or fresh.libraryVersion ~= plan.libraryVersion
 		or fresh.handler ~= plan.handler
 		or fresh.legacy ~= plan.legacy
 		or fresh.source ~= plan.source

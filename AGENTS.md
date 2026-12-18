@@ -7,6 +7,7 @@ Start every task by reading `agent/README.md`. In the maintainer's workspace, th
 - Scope: the ink runtime, the ink compiler, a Studio plugin, a Roblox integration layer, the languages of the plugin and a documentation site, in that order.
 - `modules/ink/src/` uses only the Luau standard library and runs in Roblox, Lune and the Luau CLI (`agent/decisions/0003-any-luau-runtime.md`).
 - Keep launch artwork, recordings, listing copy, post drafts, upload helpers and release planning local. Keep the buildable example, documentation images, branding and Motion Canvas source in Git.
+- Before changing versions, bundles, release workflows or downloads, read [0036](agent/decisions/0036-component-versioning.md). Version InkStudio and the starter independently. Only the four registry modules share the root version.
 - Every public member has a comment in the source. The API reference of the site is generated from them.
 - Reference source: `inkle/ink` at the commit in `agent/knowledge/upstream.md`. Port from the C# source, and check behaviour against the official compiler and runtime.
 - Licences: read `agent/rules/sources.md` before opening or copying third-party code.

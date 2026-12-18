@@ -37,9 +37,9 @@ local templates: { [string]: Instance } = {
 	ink = script.Parent.InkRoblox.ink,
 	InkDebugger = script.Parent.InkDebugger,
 }
-local latest = script.Parent:GetAttribute("InkVersion") :: string
+local latest = templates.InkRoblox:GetAttribute("InkVersion") :: string
 
--- The only install target is the version bundled with this editor.
+-- All three libraries share a release. InkStudio has its own version.
 Libraries.latest = latest
 Libraries.kinds = table.freeze({ "InkRoblox", "ink", "InkDebugger" })
 
