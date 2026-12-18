@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+選擇「**新增專案**」或「**開啟範例**」即可開始。即使拒絕了 **Script Injection** 權限，仍可撰寫、預覽及儲存故事。
+
+<Screenshot name="editor-welcome" alt="新增專案, 開啟專案, 開啟範例, 設定 NPC 對話…" />
+
 ## 與第一個 NPC 對話
 
 若使用自己的腳本，請略過範本，開啟「**專案 > 程式庫**」。
 
-1. 選擇「**加入對話**」。如果略過了設定，請開啟「**專案 > 對話範本**」。
+1. 選擇「**設定 NPC 對話…**」或開啟「**專案 > 對話範本**」。選擇「**安裝入門範例**」，允許 **Script Injection** 以安裝遊戲指令碼。
 2. Noob 已在場景中。按一下「**專案 > 對話範本 > 在總管中選取**」找到它，再用 Studio 的移動工具調整位置。
 3. 在 Studio 中按下 Play，走近 Noob 即可對話。
 4. 停止測試，修改 `main.ink`，再選擇「**將專案儲存到地點**」。記得在 Studio 中儲存地點。
@@ -36,8 +40,8 @@ rojo build plugin.project.json -o InkStudio.rbxm
 `Hello` 專案包含 Noob 的台詞和回覆選項。可以略過導覽，之後從「**專案 > 對話範本 > 快速導覽**」重新開啟。
 
 <Tabs>
-  <TabItem label="加入對話">
-    <Screenshot name="editor-starter" alt="加入可移動的 Noob、Hello 故事，以及多人對話和介面所需的腳本。" />
+  <TabItem label="安裝入門範例">
+    <Screenshot name="editor-starter" alt="加入 Noob、Hello 故事，以及多人對話所需的伺服器和用戶端指令碼。" />
   </TabItem>
   <TabItem label="快速導覽">
     <Screenshot name="editor-tour" alt="Hello 專案包含 Noob 的台詞和回覆選項" />
@@ -46,6 +50,13 @@ rojo build plugin.project.json -o InkStudio.rbxm
     <Screenshot name="editor-linked" alt="已連結的角色 (Workspace > Noob), 專案 (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Studio 阻止寫入指令碼時該怎麼辦？</summary>
+
+在「**外掛程式 > 管理外掛程式**」中找到 **ink-luau**，按一下 **Script Injection Denied** 旁的圖示開啟權限設定。啟用 **Script Injection**，再回到 ink 選擇「**重試**」。也可以取消安裝，繼續編輯故事。安裝、更新及還原程式庫也會用到這項權限。
+
+</details>
 
 <details>
 <summary>移除範本</summary>
@@ -92,7 +103,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 </details>
 
 <details>
-<summary>為什麼無法選取「加入對話」？</summary>
+<summary>為什麼無法選取「安裝入門範例」？</summary>
 
 如果 InkRoblox 版本過舊，請開啟「**專案 > 程式庫**」，選取 InkRoblox 旁的「**更新**」並確認，再重新開啟「**專案 > 對話範本**」。
 
@@ -160,7 +171,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 <details>
 <summary>舊專案</summary>
 
-請先備份地點。開啟舊專案時，選擇「**更新並開啟**」。Studio 可能會要求移除舊指令碼的權限。選擇「**取消**」會保留專案原狀。使用 Studio 的復原功能即可還原舊格式。
+請先備份地點。開啟舊專案時，選擇「**更新並開啟**」。選擇「**取消**」會保留專案原狀。使用 Studio 的復原功能即可還原舊格式。
 
 請將自訂指令碼中的 `file.Text.Value` 改為 `file.Value`。`Compiled` 中的編譯結果和範本連結都會保留。透過「**專案 > 開啟專案**」重新開啟轉換後的檔案。
 

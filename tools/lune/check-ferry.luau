@@ -47,11 +47,15 @@ local game = {
 }
 local Stories =
 	luau.load(fs.readFile("modules/roblox/src/Stories.luau"), { environment = { game = game } })()
+local PlaceHistory = luau.load(fs.readFile("plugin/PlaceHistory.luau"), {
+	environment = { game = game, Enum = roblox.Enum },
+})()
 local Storage = luau.load(fs.readFile("plugin/Storage.luau"), {
 	environment = {
 		script = {
 			Parent = {
 				InkRoblox = { Stories = Stories },
+				PlaceHistory = PlaceHistory,
 				core = { Language = Language, Project = Project },
 			},
 		},

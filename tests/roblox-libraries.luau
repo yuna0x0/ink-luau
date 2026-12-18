@@ -61,7 +61,7 @@ return function()
 
 	local function checkRow(kind: string, caption: string, role: string, action: string?)
 		local root = Instance.new("Frame")
-		local dialog = SetupDialog(root, require(kit.InkRoblox.ink), {} :: any, function() end)
+		local dialog = SetupDialog(root, require(kit.InkRoblox.ink), function() end)
 		dialog.showLibraries()
 		local status = root:FindFirstChild("LibraryStatus", true)
 		assert(status and status:IsA("TextLabel"))
@@ -446,7 +446,7 @@ return function()
 		local widget = Instance.new("ScreenGui")
 		local frame = Instance.new("Frame")
 		frame.Parent = widget
-		local dialog = SetupDialog(frame, require(kit.InkRoblox.ink), {} :: any, function() end)
+		local dialog = SetupDialog(frame, require(kit.InkRoblox.ink), function() end)
 		local updates = 0
 		local disconnect = PlaceHistory.watch(widget, function(changes)
 			dialog.refresh(changes)

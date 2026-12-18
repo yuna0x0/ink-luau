@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+**Yeni proje** veya **Örneği aç** ile başlayabilirsin. **Script Injection** iznini reddetsen bile hikâye yazabilir, önizleyebilir ve kaydedebilirsin.
+
+<Screenshot name="editor-welcome" alt="Yeni proje, Proje aç, Örneği aç, NPC diyaloğunu ayarla…" />
+
 ## İlk NPC ile konuş
 
 Kendi betiklerini kullanıyorsan şablonu atla ve **Proje > Kitaplıklar** menüsünü aç.
 
-1. **Diyalog ekle** seçeneğini kullanın. Kurulumu atladıysanız **Proje > Diyalog şablonu** menüsünü açın.
+1. **NPC diyaloğunu ayarla…** seçeneğini kullan veya **Proje > Diyalog şablonu** menüsünü aç. **Başlangıç paketini kur** seçeneğini seç ve oyun betiklerini kurmak için **Script Injection** izni ver.
 2. Noob zaten sahnede. **Proje > Diyalog şablonu > Gezgin’de seç** ile bulup Studio’da istediğin yere taşı.
 3. Studio’da Play’e bas ve konuşmak için Noob’a yaklaş.
 4. Testi durdurun, `main.ink` dosyasını düzenleyip **Projeyi yere kaydet** seçeneğini kullanın. Yeri Studio’da kaydedin.
@@ -36,8 +40,8 @@ Kendi betiklerini kullanıyorsan şablonu atla ve **Proje > Kitaplıklar** menü
 `Hello` projesi Noob’un repliklerini ve yanıt seçeneklerini içerir. Turu atlayabilir ve **Proje > Diyalog şablonu > Hızlı tur** menüsünden yeniden açabilirsin.
 
 <Tabs>
-  <TabItem label="Diyalog ekle">
-    <Screenshot name="editor-starter" alt="Yerini değiştirebileceğin Noob karakterini, Hello hikâyesini, çok oyunculu diyalog ve arayüz betiklerini ekle." />
+  <TabItem label="Başlangıç paketini kur">
+    <Screenshot name="editor-starter" alt="Noob karakterini, Hello hikâyesini ve çok oyunculu diyalog için sunucu ve istemci betiklerini ekler." />
   </TabItem>
   <TabItem label="Hızlı tur">
     <Screenshot name="editor-tour" alt="Hello projesi Noob’un repliklerini ve yanıt seçeneklerini içerir" />
@@ -46,6 +50,13 @@ Kendi betiklerini kullanıyorsan şablonu atla ve **Proje > Kitaplıklar** menü
     <Screenshot name="editor-linked" alt="Bağlı karakter (Workspace > Noob), Proje (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Studio betikleri engellerse ne yapmalıyım?</summary>
+
+**Eklentiler > Eklentileri Yönet** bölümünde **ink-luau** altındaki **Script Injection Denied** yazısının yanından izinleri aç. **Script Injection** iznini aç ve ink içinde **Tekrar dene** seçeneğini kullan. İptal edip düzenlemeye de devam edebilirsin. Bu izin kitaplıkları kurarken, güncellerken ve onarırken de kullanılır.
+
+</details>
 
 <details>
 <summary>Şablonu kaldır</summary>
@@ -92,7 +103,7 @@ Sunucu betiği her etkileşimi projesine bağlar. İstemci betiği diyaloğu gö
 </details>
 
 <details>
-<summary>Diyalog ekle neden devre dışı?</summary>
+<summary>Başlangıç paketini kur neden devre dışı?</summary>
 
 InkRoblox eskiyse **Proje > Kitaplıklar** bölümünü aç, InkRoblox yanındaki **Güncelle** seçeneğini seç ve onayla. **Proje > Diyalog şablonu** bölümünü yeniden aç.
 
@@ -160,7 +171,7 @@ Aynı adlı bir proje varsa iki sürümü de saklamak için **Farklı kaydet…*
 <details>
 <summary>Eski projeler</summary>
 
-Yerinin yedeğini al. Eski bir projeyi açarken **Güncelle ve aç** seçeneğini kullan. Studio eski betikleri kaldırmak için izin isteyebilir. **İptal** seçeneği projeyi değiştirmez. Studio’da Geri Al ile önceki biçimi geri yükleyebilirsin.
+Yerinin yedeğini al. Eski bir projeyi açarken **Güncelle ve aç** seçeneğini kullan. **İptal** seçeneği projeyi değiştirmez. Studio’da Geri Al ile önceki biçimi geri yükleyebilirsin.
 
 Kendi betiklerinde `file.Text.Value` yerine `file.Value` kullan. `Compiled` içindeki derlenmiş hikâye ve başlangıç bağlantıları korunur. Dönüştürülen dosyaları yeniden açmak için **Proje > Proje aç** seçeneğini kullan.
 

@@ -10,7 +10,7 @@ Editing dialogue needs text and a compiled story. Studio's [script modification 
 | --- | --- |
 | Browse, preview, select or open a current file | No place writes. Use Open project, the sidebar or an [explicit action on the selection](https://create.roblox.com/docs/studio/plugins#check-user-selection). |
 | Save new or edited text | Write data. Never probe script access, create a shortcut or upgrade an older file as a side effect. |
-| Update and open an older project | After explicit review, move existing text values and detach old containers. Studio may check script permission when removing an old script. |
+| Update and open an older project | After explicit review, move existing text values and detach old containers. Both supported layouts converted with Script Injection denied in [the 0.4.0 Store check](0040-optional-starter.md). |
 | Rename or remove a file, overwrite a project or delete it | Deleting an older project can remove scripts. Protect custom content and references before removal. |
 | Install, update, repair or remove the starter or libraries | These operations can change executable code. Keep their existing reviews and let Studio enforce permissions. |
 

@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Scegli **Nuovo progetto** o prova **Apri esempio**. Puoi scrivere, provare e salvare storie anche se hai negato **Script Injection**.
+
+<Screenshot name="editor-welcome" alt="Nuovo progetto, Apri progetto, Apri esempio, Configura il dialogo con un NPC…" />
+
 ## Parla con il tuo primo NPC
 
 Se usi i tuoi script, salta il modello e apri **Progetto > Librerie**.
 
-1. Scegli **Aggiungi dialogo**. Se hai saltato la configurazione, apri **Progetto > Modello di dialogo**.
+1. Scegli **Configura il dialogo con un NPC…** o apri **Progetto > Modello di dialogo**. Seleziona **Installa il modello** e consenti **Script Injection** per installare gli script del gioco.
 2. Noob è già nella scena. Usa **Progetto > Modello di dialogo > Seleziona in Esplora** per trovarlo e spostarlo in Studio.
 3. Premi Play in Studio e avvicinati a Noob per parlargli.
 4. Interrompi il test, modifica `main.ink` e scegli **Salva progetto nel place**. Salva il luogo in Studio.
@@ -36,8 +40,8 @@ Se usi i tuoi script, salta il modello e apri **Progetto > Librerie**.
 Il progetto `Hello` contiene le battute di Noob e le possibili risposte. Puoi saltare la guida e riaprirla da **Progetto > Modello di dialogo > Guida rapida**.
 
 <Tabs>
-  <TabItem label="Aggiungi dialogo">
-    <Screenshot name="editor-starter" alt="Aggiungi Noob, un NPC che puoi spostare, la storia Hello e gli script per il dialogo multigiocatore e la sua interfaccia." />
+  <TabItem label="Installa il modello">
+    <Screenshot name="editor-starter" alt="Aggiunge Noob, la storia Hello e gli script server e client per il dialogo multigiocatore." />
   </TabItem>
   <TabItem label="Guida rapida">
     <Screenshot name="editor-tour" alt="Il progetto Hello contiene le battute di Noob e le possibili risposte" />
@@ -46,6 +50,13 @@ Il progetto `Hello` contiene le battute di Noob e le possibili risposte. Puoi sa
     <Screenshot name="editor-linked" alt="Personaggio collegato (Workspace > Noob), Progetto (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Cosa fare se Studio blocca gli script?</summary>
+
+In **Plugin > Gestisci plugin**, apri le autorizzazioni accanto a **Script Injection Denied** sotto **ink-luau**. Attiva **Script Injection** e scegli **Riprova** in ink. Puoi anche annullare e continuare a scrivere. L’autorizzazione si applica anche all’installazione, all’aggiornamento e al ripristino delle librerie.
+
+</details>
 
 <details>
 <summary>Rimuovi modello</summary>
@@ -92,7 +103,7 @@ Il modello richiede una storia funzionante. Per scollegare l’ultima, scegli «
 </details>
 
 <details>
-<summary>Perché Aggiungi dialogo è disattivato?</summary>
+<summary>Perché Installa il modello è disattivato?</summary>
 
 Se InkRoblox non è aggiornato, apri **Progetto > Librerie**, scegli **Aggiorna** accanto a InkRoblox e conferma. Riapri **Progetto > Modello di dialogo**.
 
@@ -160,7 +171,7 @@ Con [InkRoblox](../games/) ogni giocatore può seguire il proprio percorso nella
 <details>
 <summary>Progetti precedenti</summary>
 
-Fai una copia di backup del luogo. Quando apri un progetto precedente, scegli **Aggiorna e apri**. Studio potrebbe chiedere il permesso di rimuovere i vecchi script. Con **Annulla** il progetto rimane invariato. Il comando Annulla di Studio ripristina il formato precedente.
+Fai una copia di backup del luogo. Quando apri un progetto precedente, scegli **Aggiorna e apri**. Con **Annulla** il progetto rimane invariato. Il comando Annulla di Studio ripristina il formato precedente.
 
 Nei tuoi script sostituisci `file.Text.Value` con `file.Value`. La storia compilata in `Compiled` e i collegamenti del modello rimangono invariati. Riapri i file convertiti con **Progetto > Apri progetto**.
 

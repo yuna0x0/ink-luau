@@ -14,6 +14,7 @@ local Selection = game:GetService("Selection")
 local ServerStorage = game:GetService("ServerStorage")
 local StudioService = game:GetService("StudioService")
 local Language = require(script.Parent.core.Language)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 local Project = require(script.Parent.core.Project)
 
 local Stories = require(script.Parent.InkRoblox.Stories)
@@ -434,17 +435,9 @@ function Storage.reviewProject(
 end
 
 local function recordProject(action: string, label: string, change: () -> ())
-	local recording = ChangeHistory:TryBeginRecording(action, Language.text(label))
-	if not recording then
-		error(Language.text("starterBusy"), 0)
-	end
-	local ok, problem = pcall(change)
-	ChangeHistory:FinishRecording(
-		recording,
-		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
-	)
+	local ok, problem = PlaceHistory.record(action, Language.text(label), change)
 	if not ok then
-		error(tostring(problem), 0)
+		error(Language.text(problem or "placeFailed"), 0)
 	end
 end
 

@@ -130,15 +130,19 @@ Open ink-luau in the [Roblox Creator Store][store] and select **Install** on the
 1. Download [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.0/InkStudio.rbxm) or run `rojo build plugin.project.json -o InkStudio.rbxm` from the repository root.
 2. Copy `InkStudio.rbxm` to Studio's local Plugins folder and restart Studio.
 
+Open **Plugins > ink** and choose **New project** or **Open example**. You can write, preview and save stories with **Script Injection** denied.
+
 ### Talk to your first NPC
 
 If you use your own scripts, go straight to **Project > Libraries**.
 
-1. In a new place, choose **Plugins > ink > Add dialogue**. If you skipped setup, choose **Project > Dialogue starter**.
+1. Choose **Set up NPC dialogue…** or **Project > Dialogue starter**. Select **Install starter** and allow **Script Injection** to install the game scripts.
 2. Noob is already in the scene. Press **Play**, walk up to Noob and choose **Talk**.
 3. Stop the test, edit `main.ink` and choose **Save project to place**. Save the place in Studio.
 
-If **Add dialogue** is disabled, check the reason in the dialog. For a version mismatch, open **Project > Libraries**, choose **Update** next to InkRoblox and confirm.
+If Studio blocks the scripts, open **Plugins > Manage Plugins** and enable **Script Injection** for **ink-luau**. Choose **Retry** in ink, or cancel to keep editing. Installing, updating and restoring libraries also uses this permission.
+
+If **Install starter** is disabled, check the reason in the dialog. For a version mismatch, open **Project > Libraries**, choose **Update** next to InkRoblox and confirm.
 
 The `Hello` project contains Noob’s lines and choices. To find Noob or replay the optional **Quick tour**, choose **Project > Dialogue starter**. **Select in Explorer** selects the character so you can move it.
 
@@ -184,7 +188,7 @@ For your own story, choose **Project > New project** for a blank `main.ink` or [
 2. **Save the place in Studio** to keep your changes.
 3. To reopen it, choose **Project > Open project** in ink and select the saved project.
 
-Saving `.ink` files writes text without requesting script access. For an [older project](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), back up your place and choose **Update and open** when prompted. Custom scripts that read source files should use `file.Value` in place of `file.Text.Value`.
+For an [older project](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), back up your place and choose **Update and open** when prompted. Custom scripts that read source files should use `file.Value` in place of `file.Text.Value`.
 
 In **Project > Open project**, use the pencil to rename a saved project or the trash can to delete it. Check any scripts that use the folder name.
 

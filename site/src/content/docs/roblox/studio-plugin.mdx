@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Start with **New project** or try **Open example**. Writing, previewing and saving a story work with **Script Injection** denied.
+
+<Screenshot name="editor-welcome" alt="New project, Open project, Open example, Set up NPC dialogue…" />
+
 ## Talk to your first NPC
 
 Using your own scripts? Skip the starter and open **Project > Libraries**.
 
-1. Choose **Add dialogue**. If you skipped setup, open **Project > Dialogue starter**.
+1. Choose **Set up NPC dialogue…** or open **Project > Dialogue starter**. Select **Install starter** and allow **Script Injection** to install the game scripts.
 2. Noob is already in the scene. Use **Project > Dialogue starter > Select in Explorer** to find it, then move it in Studio.
 3. Press Play in Studio and walk up to Noob to talk.
 4. Stop the test, edit `main.ink` and choose **Save project to place**. Save the place in Studio.
@@ -36,8 +40,8 @@ Using your own scripts? Skip the starter and open **Project > Libraries**.
 The `Hello` project supplies Noob’s lines and choices. You can skip the tour and reopen it from **Project > Dialogue starter > Quick tour**.
 
 <Tabs>
-  <TabItem label="Add dialogue">
-    <Screenshot name="editor-starter" alt="Add a movable Noob, a Hello story and the scripts for multiplayer dialogue and UI." />
+  <TabItem label="Install starter">
+    <Screenshot name="editor-starter" alt="Adds Noob, the Hello story, and server and client scripts for multiplayer dialogue." />
   </TabItem>
   <TabItem label="Quick tour">
     <Screenshot name="editor-tour" alt="The Hello project supplies Noob’s lines and choices" />
@@ -46,6 +50,13 @@ The `Hello` project supplies Noob’s lines and choices. You can skip the tour a
     <Screenshot name="editor-linked" alt="Linked character (Workspace > Noob), Project (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>What if Studio blocks the scripts?</summary>
+
+In **Plugins > Manage Plugins**, open the permissions beside **Script Injection Denied** under **ink-luau**. Enable **Script Injection**, then choose **Retry** in ink. You can also cancel and keep editing. This permission also covers library installs, updates and repairs.
+
+</details>
 
 <details>
 <summary>Remove starter</summary>
@@ -92,7 +103,7 @@ You can unlink either `Main` or `Shop`. Both NPCs, prompts and projects stay in 
 </details>
 
 <details>
-<summary>Why is Add dialogue disabled?</summary>
+<summary>Why is Install starter disabled?</summary>
 
 If InkRoblox is out of date, open **Project > Libraries**, choose **Update** next to InkRoblox and confirm. Reopen **Project > Dialogue starter**.
 
@@ -160,7 +171,7 @@ Use [InkRoblox](../games/) to run the saved story for each player.
 <details>
 <summary>Older projects</summary>
 
-Back up your place. When you open an older project, choose **Update and open**. Studio may ask for permission to remove old scripts. **Cancel** leaves the project unchanged. Studio Undo restores the previous format.
+Back up your place. When you open an older project, choose **Update and open**. **Cancel** leaves the project unchanged. Studio Undo restores the previous format.
 
 Update custom paths from `file.Text.Value` to `file.Value`. The compiled story in `Compiled` and starter links stay in place. Use **Project > Open project** to reopen converted files.
 

@@ -16,7 +16,12 @@ local px = UDim2.fromOffset
 
 local icons: { [string]: string } = { example = "book", add = "newFile" }
 
-return function(parent: Frame, projects: { Controls.Item }, files: { Controls.Item })
+return function(
+	parent: Frame,
+	projects: { Controls.Item },
+	files: { Controls.Item },
+	showSetup: () -> ()
+)
 	local empty = UI.frame(parent, "Empty", px(0, 0), UDim2.fromScale(1, 1), "canvas")
 	local cat = UI.make("ImageLabel", empty, {
 		Name = "BlobCat",
@@ -80,6 +85,16 @@ return function(parent: Frame, projects: { Controls.Item }, files: { Controls.It
 
 	local start = actions(projects)
 	local project = actions(files)
+	local setup =
+		UI.button(empty, "setupNPC", Language.text("setupNPC") .. "…", px(0, 0), px(0, 0), "flat")
+	UI.paint(setup, "TextColor3", "accent")
+	setup.AnchorPoint = Vector2.new(0.5, 0)
+	setup.Visible = false
+	setup.Activated:Connect(function()
+		if empty.Visible and setup.Visible then
+			showSetup()
+		end
+	end)
 	local current = start
 	local function layout()
 		local size = empty.AbsoluteSize
@@ -107,10 +122,17 @@ return function(parent: Frame, projects: { Controls.Item }, files: { Controls.It
 		width = math.min(width, size.X - 32)
 		local height = if single or size.Y < 340 then 44 else 52
 		local gridHeight = rows * (height + gap) - gap
+		local linkHeight = if setup.Visible then 34 + gap else 0
+		local linkWidth = math.min(size.X - 32, math.max(380, width))
 		local space = if size.Y < 340 then 16 else 28
-		local catHeight =
-			math.clamp(size.Y - gridHeight - space - 40, 0, if current == start then 144 else 126)
-		local top = math.floor((size.Y - gridHeight - space - catHeight) / 2)
+		local catHeight = math.clamp(
+			size.Y - gridHeight - linkHeight - space - 40,
+			0,
+			if current == start then 144 else 126
+		)
+		local top = math.floor((size.Y - gridHeight - linkHeight - space - catHeight) / 2)
+		setup.Size = px(linkWidth, 34)
+		setup.Position = UDim2.new(0.5, 0, 0, top + catHeight + space + gridHeight + gap)
 		cat.Position = UDim2.new(0.5, 0, 0, top)
 		cat.Size = px(math.round(catHeight * 10 / 9), catHeight)
 		local x = math.floor((size.X - columns * (width + gap) + gap) / 2)
@@ -123,9 +145,10 @@ return function(parent: Frame, projects: { Controls.Item }, files: { Controls.It
 		end
 	end
 	empty:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
-	return function(visible: boolean, hasProject: boolean)
+	return function(visible: boolean, hasProject: boolean, offerSetup: boolean)
 		empty.Visible = visible
 		current = if hasProject then project else start
+		setup.Visible = offerSetup
 		for _, group in { start, project } do
 			for _, button in group do
 				button.Visible = group == current

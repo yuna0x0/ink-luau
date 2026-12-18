@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Escolha **Novo projeto** ou **Abrir exemplo**. Você pode escrever, testar e salvar histórias mesmo se tiver negado **Script Injection**.
+
+<Screenshot name="editor-welcome" alt="Novo projeto, Abrir projeto, Abrir exemplo, Configurar diálogo com NPC…" />
+
 ## Fale com seu primeiro NPC
 
 Se usa seus próprios scripts, pule o modelo e abra **Projeto > Bibliotecas**.
 
-1. Escolha **Adicionar diálogo**. Se tiver pulado a configuração, abra **Projeto > Modelo de diálogo**.
+1. Escolha **Configurar diálogo com NPC…** ou abra **Projeto > Modelo de diálogo**. Selecione **Instalar modelo** e permita **Script Injection** para instalar os scripts do jogo.
 2. Noob já está na cena. Use **Projeto > Modelo de diálogo > Selecionar no Explorador** para encontrá-lo e movê-lo no Studio.
 3. Clique em Play no Studio e aproxime-se do Noob para conversar.
 4. Pare o teste, edite `main.ink` e escolha **Salvar projeto no lugar**. Salve o lugar no Studio.
@@ -36,8 +40,8 @@ Se usa seus próprios scripts, pule o modelo e abra **Projeto > Bibliotecas**.
 O projeto `Hello` contém as falas do Noob e as opções de resposta. Você pode pular o guia e abri-lo novamente em **Projeto > Modelo de diálogo > Guia rápido**.
 
 <Tabs>
-  <TabItem label="Adicionar diálogo">
-    <Screenshot name="editor-starter" alt="Adicione o Noob, um NPC que você pode mover, a história Hello e os scripts de diálogo multijogador e da interface." />
+  <TabItem label="Instalar modelo">
+    <Screenshot name="editor-starter" alt="Adiciona o Noob, a história Hello e os scripts de servidor e cliente para diálogos multijogador." />
   </TabItem>
   <TabItem label="Guia rápido">
     <Screenshot name="editor-tour" alt="O projeto Hello contém as falas do Noob e as opções de resposta" />
@@ -46,6 +50,13 @@ O projeto `Hello` contém as falas do Noob e as opções de resposta. Você pode
     <Screenshot name="editor-linked" alt="Personagem vinculado (Workspace > Noob), Projeto (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>E se o Studio bloquear os scripts?</summary>
+
+Em **Plugins > Gerenciar plugins**, abra as permissões ao lado de **Script Injection Denied** em **ink-luau**. Ative **Script Injection** e escolha **Tentar novamente** no ink. Você também pode cancelar e continuar editando. Essa permissão também se aplica à instalação, atualização e restauração de bibliotecas.
+
+</details>
 
 <details>
 <summary>Remover modelo</summary>
@@ -92,7 +103,7 @@ O modelo precisa de uma história que funcione. Para desvincular a última, esco
 </details>
 
 <details>
-<summary>Por que Adicionar diálogo está desativado?</summary>
+<summary>Por que Instalar modelo está desativado?</summary>
 
 Se o InkRoblox estiver desatualizado, abra **Projeto > Bibliotecas**, selecione **Atualizar** ao lado do InkRoblox e confirme. Abra **Projeto > Modelo de diálogo** novamente.
 
@@ -160,7 +171,7 @@ Com o [InkRoblox](../games/), cada jogador segue seu próprio caminho na histór
 <details>
 <summary>Projetos anteriores</summary>
 
-Faça uma cópia de segurança do lugar. Ao abrir um projeto antigo, escolha **Atualizar e abrir**. O Studio pode pedir permissão para remover scripts antigos. A opção **Cancelar** mantém o projeto intacto. Use Desfazer no Studio para restaurar o formato anterior.
+Faça uma cópia de segurança do lugar. Ao abrir um projeto antigo, escolha **Atualizar e abrir**. A opção **Cancelar** mantém o projeto intacto. Use Desfazer no Studio para restaurar o formato anterior.
 
 Nos seus scripts, troque `file.Text.Value` por `file.Value`. A história compilada em `Compiled` e os vínculos do modelo são mantidos. Use **Projeto > Abrir projeto** para reabrir os arquivos convertidos.
 

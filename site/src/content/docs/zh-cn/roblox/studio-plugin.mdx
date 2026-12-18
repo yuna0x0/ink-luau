@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+选择“**新建项目**”或“**打开示例**”即可开始。即使拒绝了 **Script Injection** 权限，也可以编写、预览和保存故事。
+
+<Screenshot name="editor-welcome" alt="新建项目, 打开项目, 打开示例, 设置 NPC 对话…" />
+
 ## 与第一个 NPC 对话
 
 如果使用自己的脚本，请跳过模板，打开“**项目 > 代码库**”。
 
-1. 选择“**添加对话**”。如果跳过了设置，请打开“**项目 > 对话模板**”。
+1. 选择“**设置 NPC 对话…**”或打开“**项目 > 对话模板**”。选择“**安装入门示例**”，允许 **Script Injection** 以安装游戏脚本。
 2. Noob 已在场景中。点击“**项目 > 对话模板 > 在资源管理器中选中**”找到它，再用 Studio 的移动工具调整位置。
 3. 在 Studio 中点击 Play，走近 Noob 即可对话。
 4. 停止测试，修改 `main.ink`，然后选择“**将项目保存到地点**”。记得在 Studio 中保存场景。
@@ -36,8 +40,8 @@ rojo build plugin.project.json -o InkStudio.rbxm
 `Hello` 项目包含 Noob 的台词和回复选项。可以跳过教程，之后从“**项目 > 对话模板 > 快速入门**”重新打开。
 
 <Tabs>
-  <TabItem label="添加对话">
-    <Screenshot name="editor-starter" alt="添加可移动的 Noob、Hello 故事，以及多人对话和界面所需的脚本。" />
+  <TabItem label="安装入门示例">
+    <Screenshot name="editor-starter" alt="添加 Noob、Hello 故事，以及多人对话所需的服务器和客户端脚本。" />
   </TabItem>
   <TabItem label="快速入门">
     <Screenshot name="editor-tour" alt="Hello 项目包含 Noob 的台词和回复选项" />
@@ -46,6 +50,13 @@ rojo build plugin.project.json -o InkStudio.rbxm
     <Screenshot name="editor-linked" alt="已关联的角色 (Workspace > Noob), 项目 (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Studio 阻止写入脚本时该怎么办？</summary>
+
+在“**插件 > 管理插件**”中找到 **ink-luau**，点击 **Script Injection Denied** 旁的图标打开权限设置。启用 **Script Injection**，再回到 ink 选择“**重试**”。也可以取消安装，继续编辑故事。安装、更新和还原库也会用到这项权限。
+
+</details>
 
 <details>
 <summary>移除模板</summary>
@@ -92,7 +103,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 </details>
 
 <details>
-<summary>为什么无法选择“添加对话”？</summary>
+<summary>为什么无法选择“安装入门示例”？</summary>
 
 如果 InkRoblox 版本过旧，请打开“**项目 > 代码库**”，选择 InkRoblox 旁的“**更新**”并确认。然后重新打开“**项目 > 对话模板**”。
 
@@ -160,7 +171,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 <details>
 <summary>旧项目</summary>
 
-先备份场景。打开旧项目时，选择“**更新并打开**”。Studio 可能会请求移除旧脚本的权限。选择“**取消**”会保留项目原样。使用 Studio 的撤销功能可以恢复旧格式。
+先备份场景。打开旧项目时，选择“**更新并打开**”。选择“**取消**”会保留项目原样。使用 Studio 的撤销功能可以恢复旧格式。
 
 请将自定义脚本中的 `file.Text.Value` 改为 `file.Value`。`Compiled` 中的编译结果和模板链接保持不变。通过「**项目 > 打开项目**」重新打开转换后的文件。
 

@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Choisissez **Nouveau projet** ou **Ouvrir un exemple**. Vous pouvez écrire, tester et enregistrer des histoires même si vous avez refusé **Script Injection**.
+
+<Screenshot name="editor-welcome" alt="Nouveau projet, Ouvrir un projet, Ouvrir un exemple, Configurer un dialogue avec un PNJ…" />
+
 ## Parlez à votre premier PNJ
 
 Vous utilisez vos propres scripts ? Ignorez le modèle et ouvrez **Projet > Bibliothèques**.
 
-1. Choisissez **Ajouter un dialogue**. Si vous avez ignoré la configuration, ouvrez **Projet > Modèle de dialogue**.
+1. Choisissez **Configurer un dialogue avec un PNJ…** ou ouvrez **Projet > Modèle de dialogue**. Sélectionnez **Installer le modèle** et autorisez **Script Injection** pour installer les scripts du jeu.
 2. Noob est déjà dans la scène. Utilisez **Projet > Modèle de dialogue > Sélectionner dans l’explorateur** pour le retrouver et le déplacer dans Studio.
 3. Cliquez sur Play dans Studio et approchez-vous de Noob pour lui parler.
 4. Arrêtez le test, modifiez `main.ink` et choisissez **Enregistrer le projet dans la place**. Enregistrez le lieu dans Studio.
@@ -36,8 +40,8 @@ Vous utilisez vos propres scripts ? Ignorez le modèle et ouvrez **Projet > Bibl
 Le projet `Hello` contient les répliques de Noob et les réponses possibles. Vous pouvez passer la visite et la rouvrir depuis **Projet > Modèle de dialogue > Visite guidée**.
 
 <Tabs>
-  <TabItem label="Ajouter un dialogue">
-    <Screenshot name="editor-starter" alt="Ajoutez Noob, un PNJ que vous pouvez déplacer, l’histoire Hello et les scripts du dialogue multijoueur et de son interface." />
+  <TabItem label="Installer le modèle">
+    <Screenshot name="editor-starter" alt="Ajoute Noob, l’histoire Hello et les scripts serveur et client du dialogue multijoueur." />
   </TabItem>
   <TabItem label="Visite guidée">
     <Screenshot name="editor-tour" alt="Le projet Hello contient les répliques de Noob et les réponses possibles" />
@@ -46,6 +50,13 @@ Le projet `Hello` contient les répliques de Noob et les réponses possibles. Vo
     <Screenshot name="editor-linked" alt="Personnage lié (Workspace > Noob), Projet (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Que faire si Studio bloque les scripts ?</summary>
+
+Dans **Plugins > Gérer les plugins**, ouvrez les autorisations à côté de **Script Injection Denied** sous **ink-luau**. Activez **Script Injection**, puis choisissez **Réessayer** dans ink. Vous pouvez aussi annuler et continuer à écrire. Cette autorisation couvre aussi l’installation, la mise à jour et la restauration des bibliothèques.
+
+</details>
 
 <details>
 <summary>Retirer le modèle</summary>
@@ -92,7 +103,7 @@ Le modèle nécessite une histoire qui fonctionne. Pour dissocier la dernière, 
 </details>
 
 <details>
-<summary>Pourquoi le bouton Ajouter un dialogue est-il désactivé ?</summary>
+<summary>Pourquoi le bouton Installer le modèle est-il désactivé ?</summary>
 
 Si InkRoblox est obsolète, ouvrez **Projet > Bibliothèques**, cliquez sur **Mettre à jour** à côté d’InkRoblox et confirmez. Rouvrez **Projet > Modèle de dialogue**.
 
@@ -160,7 +171,7 @@ Avec [InkRoblox](../games/), chaque joueur progresse dans l’histoire à son ry
 <details>
 <summary>Anciens projets</summary>
 
-Sauvegardez une copie du lieu. À l’ouverture d’un ancien projet, choisissez **Mettre à jour et ouvrir**. Studio peut demander l’autorisation de supprimer les anciens scripts. Avec **Annuler**, le projet reste inchangé. La commande Annuler de Studio rétablit le format précédent.
+Sauvegardez une copie du lieu. À l’ouverture d’un ancien projet, choisissez **Mettre à jour et ouvrir**. Avec **Annuler**, le projet reste inchangé. La commande Annuler de Studio rétablit le format précédent.
 
 Dans vos scripts, remplacez `file.Text.Value` par `file.Value`. L’histoire compilée dans `Compiled` et les liens du modèle sont conservés. Utilisez **Projet > Ouvrir un projet** pour rouvrir les fichiers convertis.
 

@@ -8,12 +8,12 @@ See LICENSE in the root of the source tree.
 ]]
 
 -- Starter bindings are references. Never rewrite a game script to add one.
-local History = game:GetService("ChangeHistoryService")
 local Editor = game:GetService("ScriptEditorService")
 local RunService = game:GetService("RunService")
 local Selection = game:GetService("Selection")
 local Setup = require(script.Parent.PlaceSetup)
 local Language = require(script.Parent.core.Language)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 local Noob = require(script.Parent.Noob)
 local Stories = require(script.Parent.InkRoblox.Stories)
 local Server = require(script.Parent.InkRoblox.Server)
@@ -277,16 +277,8 @@ function Links.check(handler: Script, project: Folder, prompt: ProximityPrompt?)
 end
 
 local function record(key: string, apply: () -> ()): string?
-	local recording = History:TryBeginRecording("InkStoryLink", Language.text(key))
-	if not recording then
-		return "starterBusy"
-	end
-	local ok = pcall(apply)
-	History:FinishRecording(
-		recording,
-		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
-	)
-	return if ok then nil else "starterChanged"
+	local _, reason = PlaceHistory.record("InkStoryLink", Language.text(key), apply)
+	return reason
 end
 
 -- Starter removal compares the complete generated reference tree before changing it.

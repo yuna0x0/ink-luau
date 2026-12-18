@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Pilih **Proyek baru** atau **Buka contoh**. Anda bisa menulis, mencoba, dan menyimpan cerita meskipun izin **Script Injection** ditolak.
+
+<Screenshot name="editor-welcome" alt="Proyek baru, Buka proyek, Buka contoh, Siapkan dialog NPC…" />
+
 ## Bicara dengan NPC pertamamu
 
 Jika memakai skrip sendiri, lewati templat dan buka **Proyek > Pustaka**.
 
-1. Pilih **Tambah dialog**. Jika pengaturan dilewati, buka **Proyek > Templat dialog**.
+1. Pilih **Siapkan dialog NPC…** atau buka **Proyek > Templat dialog**. Pilih **Pasang paket awal** dan izinkan **Script Injection** untuk memasang skrip game.
 2. Noob sudah ada di tempat ini. Gunakan **Proyek > Templat dialog > Pilih di Explorer** untuk menemukannya, lalu pindahkan di Studio.
 3. Tekan Play di Studio, lalu dekati Noob untuk berbicara.
 4. Hentikan pengujian, edit `main.ink` lalu pilih **Simpan proyek ke place**. Simpan tempat di Studio.
@@ -36,8 +40,8 @@ Jika memakai skrip sendiri, lewati templat dan buka **Proyek > Pustaka**.
 Proyek `Hello` berisi dialog Noob dan pilihan jawaban. Kamu bisa melewati panduan dan membukanya lagi lewat **Proyek > Templat dialog > Panduan singkat**.
 
 <Tabs>
-  <TabItem label="Tambah dialog">
-    <Screenshot name="editor-starter" alt="Tambahkan Noob yang bisa dipindahkan, cerita Hello, serta skrip dialog dan UI untuk multipemain." />
+  <TabItem label="Pasang paket awal">
+    <Screenshot name="editor-starter" alt="Menambahkan Noob, cerita Hello, dan skrip server serta klien untuk dialog multipemain." />
   </TabItem>
   <TabItem label="Panduan singkat">
     <Screenshot name="editor-tour" alt="Proyek Hello berisi dialog Noob dan pilihan jawaban" />
@@ -46,6 +50,13 @@ Proyek `Hello` berisi dialog Noob dan pilihan jawaban. Kamu bisa melewati pandua
     <Screenshot name="editor-linked" alt="Karakter tertaut (Workspace > Noob), Proyek (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Bagaimana jika Studio memblokir skrip?</summary>
+
+Di **Plugin > Kelola Plugin**, buka izin di samping **Script Injection Denied** di bawah **ink-luau**. Aktifkan **Script Injection**, lalu pilih **Coba lagi** di ink. Anda juga bisa membatalkan dan tetap mengedit. Izin ini juga berlaku untuk pemasangan, pembaruan, dan pemulihan pustaka.
+
+</details>
 
 <details>
 <summary>Hapus templat</summary>
@@ -92,7 +103,7 @@ Templat perlu satu cerita yang berfungsi. Pilih **Hapus templat** untuk melepas 
 </details>
 
 <details>
-<summary>Mengapa Tambah dialog dinonaktifkan?</summary>
+<summary>Mengapa Pasang paket awal dinonaktifkan?</summary>
 
 Jika InkRoblox sudah usang, buka **Proyek > Pustaka**, pilih **Perbarui** di samping InkRoblox, lalu konfirmasi. Buka kembali **Proyek > Templat dialog**.
 
@@ -160,7 +171,7 @@ Dengan [InkRoblox](../games/), setiap pemain dapat mengikuti alur ceritanya send
 <details>
 <summary>Proyek lama</summary>
 
-Cadangkan place Anda. Saat membuka proyek lama, pilih **Perbarui dan buka**. Studio mungkin meminta izin untuk menghapus skrip lama. Pilih **Batalkan** agar proyek tidak berubah. Gunakan Undo di Studio untuk memulihkan format sebelumnya.
+Cadangkan place Anda. Saat membuka proyek lama, pilih **Perbarui dan buka**. Pilih **Batalkan** agar proyek tidak berubah. Gunakan Undo di Studio untuk memulihkan format sebelumnya.
 
 Di skrip sendiri, ubah `file.Text.Value` menjadi `file.Value`. Cerita terkompilasi di `Compiled` dan tautan templat tetap ada. Gunakan **Proyek > Buka proyek** untuk membuka kembali file hasil konversi.
 

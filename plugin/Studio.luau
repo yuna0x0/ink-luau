@@ -22,6 +22,7 @@ local Controls = require(script.Parent.Controls)
 local Explorer = require(script.Parent.Explorer)
 local Recovery = require(script.Parent.Recovery)
 local ProjectDialog = require(script.Parent.ProjectDialog)
+local Setup = require(script.Parent.PlaceSetup)
 local SetupDialog = require(script.Parent.SetupDialog)
 local PlaceHistory = require(script.Parent.PlaceHistory)
 local SaveDialog = require(script.Parent.SaveDialog)
@@ -288,14 +289,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return {}
 		end
 		return items
-	end
-	-- A failed recovery read is not an empty list.
-	local function canOfferSetup(): boolean
-		if main ~= "" then
-			return false
-		end
-		local ok, items = pcall(recovery.list)
-		return ok and #items == 0
 	end
 	local function refreshDrafts()
 		local count = if main == "" then #draftList() else 0
@@ -841,7 +834,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end)
 	end
 	local libraryChanged: () -> ()
-	local setup = SetupDialog(root, ink, settings, openFolder, function()
+	local setup = SetupDialog(root, ink, openFolder, function()
 		libraryChanged()
 	end)
 
@@ -969,6 +962,9 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local stopHistory: () -> ()
 	stopHistory, libraryChanged = PlaceHistory.watch(widget, function(changes)
 		setup.refresh(changes)
+		if main == "" then
+			explorer.refreshWelcome()
+		end
 		if changes.files or changes.projects or changes.starter then
 			refreshProject()
 		end
@@ -1006,6 +1002,10 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 
 	explorer = Explorer(root, left, right, toggleFiles, togglePreview, popup, {
 		projectActions = projectActions,
+		showSetup = setup.show,
+		canOfferSetup = function()
+			return widget.Enabled and Setup.canOffer()
+		end,
 		linked = function()
 			return project ~= nil
 		end,
@@ -1259,13 +1259,14 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		local folder, file = Storage.selected()
 		if folder and (not project or project.folder ~= folder or file) then
 			openFolder(folder, file)
-		elseif not folder and canOfferSetup() then
-			setup.offer()
 		end
 	end
-	local function visibility()
+	local function visibility(initial: boolean?)
 		if widget.Enabled then
 			Storage.preloadIcon()
+			if not initial and main == "" then
+				explorer.refreshWelcome()
+			end
 			refreshDrafts()
 		else
 			code.sync()
@@ -1275,20 +1276,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end
 	local blur = widget.WindowFocusReleased:Connect(popup.hide)
 	local enabled = widget:GetPropertyChangedSignal("Enabled"):Connect(visibility)
-	visibility()
-	if widget.Enabled then
-		task.defer(function()
-			if
-				alive
-				and widget.Enabled
-				and not blocked()
-				and not Storage.selected()
-				and canOfferSetup()
-			then
-				setup.offer()
-			end
-		end)
-	end
+	visibility(true)
 	local heartbeat = RunService.Heartbeat:Connect(function()
 		if pendingBackup and os.clock() - lastBackup >= (if backupFailed then 10 else 1) then
 			flush()

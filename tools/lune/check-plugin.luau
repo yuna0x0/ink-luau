@@ -39,7 +39,7 @@ local libs = luau.load(kit.Libraries.Source, {
 				return Dependencies
 			end
 			assert(
-				module == kit.core.Language or module == kit.LibraryHealth,
+				module == kit.PlaceHistory or module == kit.LibraryHealth,
 				"Unknown plugin dependency"
 			)
 			return {}

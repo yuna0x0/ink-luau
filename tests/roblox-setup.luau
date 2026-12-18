@@ -8,6 +8,7 @@ See LICENSE in the root of the source tree.
 ]]
 
 -- Run once in a fresh local tests/overwrite.project.json place, in Edit mode.
+local History = game:GetService("ChangeHistoryService")
 local server = game:GetService("ServerStorage")
 local shared = game:GetService("ReplicatedStorage")
 local kit = script.Parent.Kit
@@ -75,6 +76,24 @@ return function()
 	for locale in Language.all do
 		Language.use(locale)
 		assert(Language.locale() == locale)
+		local root = Instance.new("Frame")
+		local dialog = SetupDialog(root, ink, function() end)
+		assert(not dialog.visible())
+		dialog.show()
+		local accept = root:FindFirstChild("Accept", true) :: TextButton
+		local cancel = root:FindFirstChild("Cancel", true) :: TextButton
+		assert(accept.Interactable and accept.Text == Language.text("starterAction"))
+		assert(cancel.Text == Language.text("cancel"))
+		local hint = false
+		for _, child in root:GetDescendants() do
+			if child:IsA("TextLabel") and child.Text == Language.text("scriptHint") then
+				hint = true
+			end
+		end
+		assert(hint and string.find(Language.text("scriptHint"), "Script Injection", 1, true))
+		assert(string.find(Language.text("scriptDenied"), "ink-luau", 1, true) ~= nil)
+		assert(not string.find(Language.text("placeFailed"), "Script Injection", 1, true))
+		root:Destroy()
 		local debugger = Libraries.create("InkDebugger")
 		local panel = assert(debugger:FindFirstChild("Panel"))
 		for key in panel:GetAttributes() do
@@ -101,6 +120,40 @@ return function()
 	assert(Compatibility.save(8) and Compatibility.save(10) and not Compatibility.save(11))
 	local plan = Setup.inspect(Libraries.scan())
 	assert(not plan.problem and plan.mode == "new")
+	-- Preserve an unrelated recording and avoid suggesting a permission change.
+	local held = assert(History:TryBeginRecording("BusyTest"))
+	local _, _, busy = Setup.apply(ink, plan)
+	local installedLibrary, libraryBusy = Libraries.install("InkRoblox")
+	History:FinishRecording(held, Enum.FinishRecordingOperation.Cancel)
+	assert(busy == "starterBusy" and not installedLibrary and libraryBusy == "starterBusy")
+	assert(not server:FindFirstChild("InkStories") and #Libraries.scan() == 0)
+
+	-- Fail after creating the story and the first library. Studio must roll both back.
+	local create = Libraries.create
+	local denied = 'Plugin "ink-luau" was denied script injection permission.'
+	Libraries.create = function(kind: string): Instance
+		if kind == "InkDebugger" then
+			error(denied)
+		end
+		return create(kind)
+	end
+	local rejected, rejectedNpc, failureKey = Setup.apply(ink, plan)
+	Libraries.create = create
+	assert(not rejected and not rejectedNpc and failureKey == "scriptDenied", tostring(failureKey))
+	assert(not server:FindFirstChild("InkStories") and #Libraries.scan() == 0)
+	assert(not workspace:FindFirstChild("Noob") and not workspace:FindFirstChild("InkPlatform"))
+	local function failedInstall(message: string, expected: string)
+		Libraries.create = function(): Instance
+			error(message)
+		end
+		local ok, failure = Libraries.install("ink")
+		Libraries.create = create
+		assert(not ok and failure == expected and not shared:FindFirstChild("ink"))
+	end
+	failedInstall(denied, "scriptDenied")
+	failedInstall(denied .. " The user has been prompted for future attempts.", "scriptPrompt")
+	failedInstall("Permission denied when opening a file", "placeFailed")
+
 	local function blocked(key: string): Setup.Plan
 		local current = Setup.inspect(Libraries.scan())
 		assert(current.mode == "new" and current.problem == key, tostring(current.problem))
@@ -117,7 +170,7 @@ return function()
 	for locale in Language.all do
 		Language.use(locale)
 		local root = Instance.new("Frame")
-		local dialog = SetupDialog(root, ink, {} :: any, function() end)
+		local dialog = SetupDialog(root, ink, function() end)
 		dialog.show()
 		local button = root:FindFirstChild("Accept", true) :: TextButton
 		local reason = root:FindFirstChild("Reason", true) :: TextLabel
@@ -204,7 +257,7 @@ return function()
 	otherRoot.Name, otherRoot.Parent = "InkStories", server
 	assert(Setup.inspect({}).problem == "rootFolder" and Storage.validateName("Shop"))
 	local surface = Instance.new("Frame")
-	local dialog = SetupDialog(surface, ink, {} :: any, function() end)
+	local dialog = SetupDialog(surface, ink, function() end)
 	dialog.show()
 	local issue = surface:FindFirstChild("Issue", true) :: TextLabel
 	assert(
@@ -219,7 +272,7 @@ return function()
 	surface:Destroy()
 	for _, removing in { false, true } do
 		local frame = Instance.new("Frame")
-		local actions = SetupDialog(frame, ink, {} :: any, function() end)
+		local actions = SetupDialog(frame, ink, function() end)
 		actions.manage(handler, removing, function() end)
 		local link = frame:FindFirstChild("Other", true) :: TextButton
 		local confirm = frame:FindFirstChild("ConfirmRemoval", true) :: TextButton

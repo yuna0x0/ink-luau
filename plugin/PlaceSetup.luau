@@ -7,7 +7,6 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
-local History = game:GetService("ChangeHistoryService")
 local Replicated = game:GetService("ReplicatedStorage")
 local Server = game:GetService("ServerScriptService")
 local StorageService = game:GetService("ServerStorage")
@@ -15,6 +14,7 @@ local RunService = game:GetService("RunService")
 local PlayerScripts = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts")
 local StudioScripts = game:GetService("ScriptEditorService")
 local Language = require(script.Parent.core.Language)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 local Libraries = require(script.Parent.Libraries)
 local Noob = require(script.Parent.Noob)
 local Project = require(script.Parent.core.Project)
@@ -513,28 +513,21 @@ function Setup.apply(ink: any, plan: Plan): (Folder?, Model?, string?)
 	then
 		return nil, nil, "setupConflict"
 	end
-	local recording = History:TryBeginRecording(
-		"InkSetup",
-		Language.text(if legacy then "migrateAction" else "starterAction")
-	)
-	if not recording then
-		return nil, nil, "busy"
-	end
 	local npc: Model?
-	local ok = pcall(function()
-		project.Parent = Storage.ensureRoot()
-		if fresh.handler then
-			migrate(fresh.handler, project)
-		else
-			npc = install(fresh, project)
+	local ok, reason = PlaceHistory.record(
+		"InkSetup",
+		Language.text(if legacy then "migrateAction" else "starterAction"),
+		function()
+			project.Parent = Storage.ensureRoot()
+			if fresh.handler then
+				migrate(fresh.handler, project)
+			else
+				npc = install(fresh, project)
+			end
 		end
-	end)
-	History:FinishRecording(
-		recording,
-		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
 	)
 	if not ok then
-		return nil, nil, "libraryFailed"
+		return nil, nil, reason
 	end
 	return project, npc, nil
 end

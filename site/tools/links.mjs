@@ -18,7 +18,7 @@ const headings = (html) => [...html.matchAll(/<h[1-6]\b[^>]*? id="([^"]*)"/g)].m
 
 const problems = [];
 const studioShots = [
-	"editor", "editor-open", "editor-convert", "editor-starter", "editor-blocked", "editor-tour", "editor-linked", "editor-links", "editor-debug", "editor-remove", "editor-libraries", "editor-update",
+	"editor", "editor-welcome", "editor-open", "editor-convert", "editor-starter", "editor-blocked", "editor-tour", "editor-linked", "editor-links", "editor-debug", "editor-remove", "editor-libraries", "editor-update",
 ];
 const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
 const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;

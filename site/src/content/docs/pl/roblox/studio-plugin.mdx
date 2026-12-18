@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Wybierz **Nowy projekt** lub **Otwórz przykład**. Nawet po odmowie przyznania uprawnienia **Script Injection** możesz pisać, testować i zapisywać historie.
+
+<Screenshot name="editor-welcome" alt="Nowy projekt, Otwórz projekt, Otwórz przykład, Skonfiguruj dialog z NPC…" />
+
 ## Porozmawiaj z pierwszym NPC
 
 Masz własne skrypty? Pomiń szablon i otwórz **Projekt > Biblioteki**.
 
-1. Wybierz **Dodaj dialog**. Po pominięciu konfiguracji otwórz **Projekt > Szablon dialogu**.
+1. Wybierz **Skonfiguruj dialog z NPC…** lub otwórz **Projekt > Szablon dialogu**. Kliknij **Zainstaluj szablon** i zezwól na **Script Injection**, aby zainstalować skrypty gry.
 2. Noob jest już na scenie. Użyj opcji **Projekt > Szablon dialogu > Zaznacz w Eksploratorze**, aby znaleźć postać i przesunąć ją w Studio.
 3. Kliknij Play w Studio i podejdź do postaci Noob, aby porozmawiać.
 4. Zatrzymaj test, edytuj `main.ink` i wybierz **Zapisz projekt w miejscu**. Zapisz miejsce w Studio.
@@ -36,8 +40,8 @@ Masz własne skrypty? Pomiń szablon i otwórz **Projekt > Biblioteki**.
 Projekt `Hello` zawiera kwestie postaci Noob i odpowiedzi do wyboru. Samouczek można pominąć i otworzyć ponownie w menu **Projekt > Szablon dialogu > Samouczek**.
 
 <Tabs>
-  <TabItem label="Dodaj dialog">
-    <Screenshot name="editor-starter" alt="Dodaj postać Noob, którą możesz przesuwać, historię Hello oraz skrypty dialogu wieloosobowego i jego interfejsu." />
+  <TabItem label="Zainstaluj szablon">
+    <Screenshot name="editor-starter" alt="Dodaje postać Noob, historię Hello oraz skrypty serwera i klienta do dialogów wieloosobowych." />
   </TabItem>
   <TabItem label="Samouczek">
     <Screenshot name="editor-tour" alt="Projekt Hello zawiera kwestie postaci Noob i odpowiedzi do wyboru" />
@@ -46,6 +50,13 @@ Projekt `Hello` zawiera kwestie postaci Noob i odpowiedzi do wyboru. Samouczek m
     <Screenshot name="editor-linked" alt="Powiązana postać (Workspace > Noob), Projekt (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Co zrobić, jeśli Studio blokuje skrypty?</summary>
+
+W sekcji **Wtyczki > Zarządzaj wtyczkami** znajdź **ink-luau** i otwórz uprawnienia obok **Script Injection Denied**. Włącz **Script Injection**, a następnie wybierz **Ponów próbę** w ink. Możesz też anulować i kontynuować edycję. To uprawnienie dotyczy również instalacji, aktualizacji i naprawy bibliotek.
+
+</details>
 
 <details>
 <summary>Usuń szablon</summary>
@@ -92,7 +103,7 @@ Szablon wymaga jednej działającej historii. Aby odłączyć ostatnią, wybierz
 </details>
 
 <details>
-<summary>Dlaczego opcja Dodaj dialog jest nieaktywna?</summary>
+<summary>Dlaczego opcja Zainstaluj szablon jest nieaktywna?</summary>
 
 Jeśli InkRoblox jest nieaktualny, otwórz **Projekt > Biblioteki**, wybierz **Aktualizuj** obok InkRoblox i potwierdź. Ponownie otwórz **Projekt > Szablon dialogu**.
 
@@ -160,7 +171,7 @@ Dzięki [InkRoblox](../games/) każdy gracz może przejść historię własną d
 <details>
 <summary>Starsze projekty</summary>
 
-Utwórz kopię zapasową miejsca. Przy otwieraniu starszego projektu wybierz **Zaktualizuj i otwórz**. Studio może poprosić o zgodę na usunięcie starych skryptów. Opcja **Anuluj** pozostawia projekt bez zmian. Polecenie Cofnij w Studio przywraca poprzedni format.
+Utwórz kopię zapasową miejsca. Przy otwieraniu starszego projektu wybierz **Zaktualizuj i otwórz**. Opcja **Anuluj** pozostawia projekt bez zmian. Polecenie Cofnij w Studio przywraca poprzedni format.
 
 W swoich skryptach zmień `file.Text.Value` na `file.Value`. Skompilowana historia w `Compiled` i połączenia szablonu pozostaną bez zmian. Otwórz przekonwertowane pliki za pomocą **Projekt > Otwórz projekt**.
 

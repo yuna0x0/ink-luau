@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Chọn **Dự án mới** hoặc **Mở ví dụ**. Bạn có thể viết, xem trước và lưu truyện ngay cả khi đã từ chối quyền **Script Injection**.
+
+<Screenshot name="editor-welcome" alt="Dự án mới, Mở dự án, Mở ví dụ, Thiết lập hội thoại NPC…" />
+
 ## Trò chuyện với NPC đầu tiên
 
 Nếu dùng tập lệnh riêng, hãy bỏ qua mẫu và mở **Dự án > Thư viện**.
 
-1. Chọn **Thêm hội thoại**. Nếu đã bỏ qua phần thiết lập, hãy mở **Dự án > Mẫu hội thoại**.
+1. Chọn **Thiết lập hội thoại NPC…** hoặc mở **Dự án > Mẫu hội thoại**. Chọn **Cài bộ khởi đầu** và cho phép **Script Injection** để cài tập lệnh của trò chơi.
 2. Noob đã có trong cảnh. Dùng **Dự án > Mẫu hội thoại > Chọn trong Explorer** để tìm rồi di chuyển Noob trong Studio.
 3. Nhấn Play trong Studio rồi đến gần Noob để trò chuyện.
 4. Dừng thử nghiệm, sửa `main.ink` rồi chọn **Lưu dự án vào địa điểm**. Lưu địa điểm trong Studio.
@@ -36,8 +40,8 @@ Nếu dùng tập lệnh riêng, hãy bỏ qua mẫu và mở **Dự án > Thư 
 Dự án `Hello` chứa lời thoại của Noob và các lựa chọn trả lời. Bạn có thể bỏ qua hướng dẫn và mở lại từ **Dự án > Mẫu hội thoại > Hướng dẫn nhanh**.
 
 <Tabs>
-  <TabItem label="Thêm hội thoại">
-    <Screenshot name="editor-starter" alt="Thêm Noob có thể di chuyển, truyện Hello và các tập lệnh cho hội thoại nhiều người chơi cùng giao diện." />
+  <TabItem label="Cài bộ khởi đầu">
+    <Screenshot name="editor-starter" alt="Thêm Noob, truyện Hello và các tập lệnh phía máy chủ và máy khách cho hội thoại nhiều người chơi." />
   </TabItem>
   <TabItem label="Hướng dẫn nhanh">
     <Screenshot name="editor-tour" alt="Dự án Hello chứa lời thoại của Noob và các lựa chọn trả lời" />
@@ -46,6 +50,13 @@ Dự án `Hello` chứa lời thoại của Noob và các lựa chọn trả l�
     <Screenshot name="editor-linked" alt="Nhân vật đã liên kết (Workspace > Noob), Dự án (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Nếu Studio chặn tập lệnh thì sao?</summary>
+
+Trong **Plugin > Quản lý plugin**, mở phần quyền bên cạnh **Script Injection Denied** dưới **ink-luau**. Bật **Script Injection** rồi chọn **Thử lại** trong ink. Bạn cũng có thể hủy và tiếp tục chỉnh sửa. Quyền này cũng dùng để cài đặt, cập nhật và khôi phục thư viện.
+
+</details>
 
 <details>
 <summary>Gỡ mẫu</summary>
@@ -92,7 +103,7 @@ Mẫu cần một câu chuyện hoạt động bình thường. Để hủy liê
 </details>
 
 <details>
-<summary>Vì sao nút Thêm hội thoại bị vô hiệu hóa?</summary>
+<summary>Vì sao nút Cài bộ khởi đầu bị vô hiệu hóa?</summary>
 
 Nếu InkRoblox đã cũ, mở **Dự án > Thư viện**, chọn **Cập nhật** cạnh InkRoblox rồi xác nhận. Mở lại **Dự án > Mẫu hội thoại**.
 
@@ -160,7 +171,7 @@ Với [InkRoblox](../games/), mỗi người chơi có thể đi theo nhánh tru
 <details>
 <summary>Dự án cũ</summary>
 
-Hãy sao lưu địa điểm. Khi mở dự án cũ, chọn **Cập nhật và mở**. Studio có thể yêu cầu quyền xóa các tập lệnh cũ. Chọn **Hủy** để giữ nguyên dự án. Dùng Hoàn tác trong Studio để khôi phục định dạng trước đó.
+Hãy sao lưu địa điểm. Khi mở dự án cũ, chọn **Cập nhật và mở**. Chọn **Hủy** để giữ nguyên dự án. Dùng Hoàn tác trong Studio để khôi phục định dạng trước đó.
 
 Trong tập lệnh của bạn, đổi `file.Text.Value` thành `file.Value`. Truyện đã biên dịch trong `Compiled` và liên kết của mẫu vẫn được giữ nguyên. Chọn **Dự án > Mở dự án** để mở lại các tệp đã chuyển đổi.
 

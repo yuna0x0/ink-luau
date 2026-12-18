@@ -10,6 +10,8 @@ Keep the compiler and runtime in `src/` for all hosts. Keep the Roblox adapter i
 
 ## First run
 
+[0040](0040-optional-starter.md) supersedes the first-run screen and script permission guidance.
+
 Use a skippable setup screen in an empty place. Show the NPC and one action to install it. Keep versions under **Libraries**. Setup is always available from **Project**. This follows the short, illustrated tasks in [VS Code walkthroughs](https://code.visualstudio.com/api/ux-guidelines/walkthroughs) and the separate version view in [Unity Package Manager](https://docs.unity3d.com/6000.0/Documentation/Manual/upm-ui-details.html).
 
 The editor belongs to Studio. [Roblox's plugin tutorial](https://create.roblox.com/docs/studio/plugins) removes the source from the place after installing it. Only the game scripts, story, NPC and libraries go into the game. Each developer installs the plugin separately.

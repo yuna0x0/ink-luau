@@ -7,7 +7,6 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
-local History = game:GetService("ChangeHistoryService")
 local Encoding = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScripts = game:GetService("ServerScriptService")
@@ -15,6 +14,7 @@ local RunService = game:GetService("RunService")
 local ScriptEditor = game:GetService("ScriptEditorService")
 local Dependencies = require(script.Parent.core.Dependencies)
 local Language = require(script.Parent.core.Language)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 
 local Health = require(script.Parent.LibraryHealth)
 local Libraries = {}
@@ -487,16 +487,7 @@ function Libraries.needsInteraction(entry: Entry): boolean
 end
 
 local function commit(apply: () -> ()): (boolean, string?)
-	local recording = History:TryBeginRecording("InkLibraries", Language.text("manageLibraries"))
-	if not recording then
-		return false, "libraryFailed"
-	end
-	local ok = pcall(apply)
-	History:FinishRecording(
-		recording,
-		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
-	)
-	return ok, if ok then nil else "libraryFailed"
+	return PlaceHistory.record("InkLibraries", Language.text("manageLibraries"), apply)
 end
 
 -- Install only into an empty destination. A bundled runtime is a separate scope.
@@ -561,22 +552,21 @@ function Libraries.debugMode(root: Instance): string?
 end
 
 -- Recheck the copy and mode when the user confirms. Never edit a script's source here.
-function Libraries.setDebugMode(root: Instance, expected: string, mode: string): boolean
+function Libraries.setDebugMode(root: Instance, expected: string, mode: string): (boolean, string?)
 	if
 		not RunService:IsEdit()
 		or (mode ~= "Off" and mode ~= "View" and mode ~= "Edit")
 		or Libraries.debugMode(root) ~= expected
 		or inspect(root, "InkDebugger").state ~= "managed"
 	then
-		return false
+		return false, "libraryConflict"
 	end
 	if expected == mode then
-		return true
+		return true, nil
 	end
-	local ok = commit(function()
+	return commit(function()
 		root:SetAttribute("InkDebug", mode)
 	end)
-	return ok
 end
 
 -- Only verified predecessor builds are eligible. Manual copies require adoption.

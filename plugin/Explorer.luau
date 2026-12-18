@@ -18,6 +18,8 @@ local px = UDim2.fromOffset
 
 type Actions = {
 	projectActions: { Controls.Item },
+	showSetup: () -> (),
+	canOfferSetup: () -> boolean,
 	open: (string) -> (),
 	close: (string) -> (),
 	move: (string, number) -> (),
@@ -106,7 +108,7 @@ return function(
 	end
 	local welcome = Welcome(left, callbacks.projectActions, {
 		{ key = "add", action = newFile },
-	})
+	}, callbacks.showSetup)
 	local hasProject = false
 	local filesVisible, previewVisible = true, true
 	local compact: boolean? = nil
@@ -614,6 +616,9 @@ return function(
 			)
 		end)
 	end
+	local function refreshWelcome()
+		welcome(active == "", hasProject, not hasProject and callbacks.canOfferSetup())
+	end
 	local function draw(
 		files: { [string]: string },
 		open: { string },
@@ -644,12 +649,13 @@ return function(
 			end
 			filter.Text = ""
 		end
-		welcome(active == "", hasProject)
+		refreshWelcome()
 		drawList(true)
 		drawTabs(open, true)
 	end
 	return {
 		draw = draw,
+		refreshWelcome = refreshWelcome,
 		title = function(name: string, renamed: boolean)
 			projectTitle.Text = name
 			titlePadding.PaddingRight = UDim.new(0, if renamed then 18 else 4)

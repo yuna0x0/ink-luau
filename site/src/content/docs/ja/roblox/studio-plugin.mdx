@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+**新規プロジェクト** または **サンプルを開く** から始めます。**Script Injection** を拒否した状態でも、ストーリーの作成、プレビュー、保存ができます。
+
+<Screenshot name="editor-welcome" alt="新規プロジェクト, プロジェクトを開く, サンプルを開く, NPC との会話を設定…" />
+
 ## 最初の NPC と話してみよう
 
 自分のスクリプトを使う場合は、テンプレートをスキップして「**プロジェクト > ライブラリ**」を開きます。
 
-1. **会話を追加** を選びます。設定をスキップした場合は **プロジェクト > 会話テンプレート** を開きます。
+1. **NPC との会話を設定…** または **プロジェクト > 会話テンプレート** を開きます。**スターターをインストール** を選び、ゲーム用スクリプトをインストールするために **Script Injection** を許可します。
 2. Noob はすでにシーンにいます。「**プロジェクト > 会話テンプレート > エクスプローラーで選択**」で見つけて、Studio で移動できます。
 3. Studio で Play を押し、Noob に近づいて話しかけてください。
 4. テストを停止し、`main.ink` を編集して **プロジェクトをプレースに保存** を選びます。Studio でプレースを保存します。
@@ -36,8 +40,8 @@ rojo build plugin.project.json -o InkStudio.rbxm
 `Hello` プロジェクトには Noob のセリフと選択肢が入っています。ガイドをスキップしても「**プロジェクト > 会話テンプレート > クイックガイド**」からもう一度開けます。
 
 <Tabs>
-  <TabItem label="会話を追加">
-    <Screenshot name="editor-starter" alt="移動できる Noob、ストーリー「Hello」、マルチプレイヤー用の会話と UI のスクリプトを追加します。" />
+  <TabItem label="スターターをインストール">
+    <Screenshot name="editor-starter" alt="Noob、ストーリー「Hello」、マルチプレイヤー用の会話のサーバーとクライアントのスクリプトを追加します。" />
   </TabItem>
   <TabItem label="クイックガイド">
     <Screenshot name="editor-tour" alt="Hello プロジェクトには Noob のセリフと選択肢が入っています" />
@@ -46,6 +50,13 @@ rojo build plugin.project.json -o InkStudio.rbxm
     <Screenshot name="editor-linked" alt="リンクしたキャラクター (Workspace > Noob), プロジェクト (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Studio がスクリプトをブロックした場合</summary>
+
+**プラグイン > プラグインの管理** で **ink-luau** を探し、**Script Injection Denied** の横から権限を開きます。**Script Injection** を有効にし、ink で **再試行** を選びます。キャンセルして編集を続けることもできます。ライブラリのインストール、更新、復元にもこの権限が使われます。
+
+</details>
 
 <details>
 <summary>テンプレートを削除</summary>
@@ -92,7 +103,7 @@ rojo build plugin.project.json -o InkStudio.rbxm
 </details>
 
 <details>
-<summary>「会話を追加」を選べない場合</summary>
+<summary>「スターターをインストール」を選べない場合</summary>
 
 InkRoblox が古い場合は **プロジェクト > ライブラリ** を開き、InkRoblox の横の **更新** を選んで確定します。もう一度 **プロジェクト > 会話テンプレート** を開いてください。
 
@@ -160,7 +171,7 @@ Studio で変更を取り消したりやり直したりすると、開いてい�
 <details>
 <summary>以前のプロジェクト</summary>
 
-場所をバックアップしてください。古いプロジェクトを開くときに「**更新して開く**」を選びます。Studio が古いスクリプトの削除許可を求めることがあります。「**キャンセル**」を選ぶとプロジェクトは変更されません。Studio の「元に戻す」で以前の形式に戻せます。
+場所をバックアップしてください。古いプロジェクトを開くときに「**更新して開く**」を選びます。「**キャンセル**」を選ぶとプロジェクトは変更されません。Studio の「元に戻す」で以前の形式に戻せます。
 
 独自のスクリプトでは `file.Text.Value` を `file.Value` に変更してください。`Compiled` 内のコンパイル済みストーリーとスターターのリンクは維持されます。変換したファイルは **プロジェクト > プロジェクトを開く** から開けます。
 

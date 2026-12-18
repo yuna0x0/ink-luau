@@ -8,10 +8,10 @@ See LICENSE in the root of the source tree.
 ]]
 
 local Editor = game:GetService("ScriptEditorService")
-local History = game:GetService("ChangeHistoryService")
 local Reflection = game:GetService("ReflectionService")
 local RunService = game:GetService("RunService")
 local Language = require(script.Parent.core.Language)
+local PlaceHistory = require(script.Parent.PlaceHistory)
 local Setup = require(script.Parent.PlaceSetup)
 local Links = require(script.Parent.StoryLinks)
 local Server = require(script.Parent.InkRoblox.Server)
@@ -346,24 +346,12 @@ function Removal.apply(review: Review): (boolean, string?)
 			return false, "removeBlocked"
 		end
 	end
-	local recording = History:TryBeginRecording("InkRemoveStarter", Language.text("removeStarter"))
-	if not recording then
-		return false, "busy"
-	end
-	local ok = pcall(function()
+	return PlaceHistory.record("InkRemoveStarter", Language.text("removeStarter"), function()
 		for _, root in fresh.roots do
 			root.Parent = nil
 		end
 		Links.release(fresh.story, fresh.npc)
 	end)
-	History:FinishRecording(
-		recording,
-		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
-	)
-	if not ok then
-		return false, "removeBlocked"
-	end
-	return true, nil
 end
 
 return Removal

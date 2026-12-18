@@ -24,11 +24,15 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 </details>
 
+Starte mit **Neues Projekt** oder probiere **Beispiel öffnen** aus. Auch bei verweigerter Berechtigung für **Script Injection** kannst du Geschichten schreiben, testen und speichern.
+
+<Screenshot name="editor-welcome" alt="Neues Projekt, Projekt öffnen, Beispiel öffnen, NPC-Dialog einrichten…" />
+
 ## Sprich mit deinem ersten NPC
 
 Eigene Skripte? Überspringe die Vorlage und öffne **Projekt > Bibliotheken**.
 
-1. Wähle **Dialog hinzufügen**. Falls du die Einrichtung übersprungen hast, öffne **Projekt > Dialogvorlage**.
+1. Wähle **NPC-Dialog einrichten…** oder öffne **Projekt > Dialogvorlage**. Wähle **Starter installieren** und erlaube **Script Injection**, um die Spielskripte zu installieren.
 2. Noob steht schon in der Szene. Mit **Projekt > Dialogvorlage > Im Explorer auswählen** findest du die Figur und kannst sie in Studio verschieben.
 3. Klicke in Studio auf Play und gehe zu Noob, um mit ihm zu sprechen.
 4. Beende den Test, bearbeite `main.ink` und wähle **Projekt im Place speichern**. Speichere den Ort in Studio.
@@ -36,8 +40,8 @@ Eigene Skripte? Überspringe die Vorlage und öffne **Projekt > Bibliotheken**.
 Das Projekt `Hello` enthält die Dialogzeilen und Antwortmöglichkeiten für Noob. Du kannst die Anleitung überspringen und unter **Projekt > Dialogvorlage > Kurzanleitung** erneut öffnen.
 
 <Tabs>
-  <TabItem label="Dialog hinzufügen">
-    <Screenshot name="editor-starter" alt="Füge die verschiebbare Figur Noob, die Geschichte Hello und Skripte für Mehrspielerdialoge mit Benutzeroberfläche hinzu." />
+  <TabItem label="Starter installieren">
+    <Screenshot name="editor-starter" alt="Fügt Noob, die Geschichte Hello sowie Server- und Clientskripte für Mehrspielerdialoge hinzu." />
   </TabItem>
   <TabItem label="Kurzanleitung">
     <Screenshot name="editor-tour" alt="Das Projekt Hello enthält die Dialogzeilen und Antwortmöglichkeiten für Noob" />
@@ -46,6 +50,13 @@ Das Projekt `Hello` enthält die Dialogzeilen und Antwortmöglichkeiten für Noo
     <Screenshot name="editor-linked" alt="Verknüpfte Figur (Workspace > Noob), Projekt (ServerStorage > InkStories > Hello)" />
   </TabItem>
 </Tabs>
+
+<details>
+<summary>Was tun, wenn Studio die Skripte blockiert?</summary>
+
+Öffne unter **Plugins > Plugins verwalten** bei **ink-luau** die Berechtigungen neben **Script Injection Denied**. Aktiviere **Script Injection** und wähle in ink **Erneut versuchen**. Du kannst auch abbrechen und weiterschreiben. Die Berechtigung gilt auch für die Installation, Aktualisierung und Reparatur von Bibliotheken.
+
+</details>
 
 <details>
 <summary>Vorlage entfernen</summary>
@@ -92,7 +103,7 @@ Die Vorlage braucht eine funktionierende Story. Wähle „**Vorlage entfernen**�
 </details>
 
 <details>
-<summary>Warum ist Dialog hinzufügen deaktiviert?</summary>
+<summary>Warum ist Starter installieren deaktiviert?</summary>
 
 Ist InkRoblox veraltet, öffne **Projekt > Bibliotheken**, wähle neben InkRoblox **Aktualisieren** und bestätige. Öffne **Projekt > Dialogvorlage** erneut.
 
@@ -160,7 +171,7 @@ Mit [InkRoblox](../games/) kann jeder Spieler die Geschichte unabhängig durchsp
 <details>
 <summary>Ältere Projekte</summary>
 
-Sichere deinen Ort. Wähle beim Öffnen eines älteren Projekts **Aktualisieren und öffnen**. Studio kann um Erlaubnis bitten, alte Skripte zu entfernen. Mit **Abbrechen** bleibt das Projekt unverändert. Mit Rückgängig in Studio stellst du das frühere Format wieder her.
+Sichere deinen Ort. Wähle beim Öffnen eines älteren Projekts **Aktualisieren und öffnen**. Mit **Abbrechen** bleibt das Projekt unverändert. Mit Rückgängig in Studio stellst du das frühere Format wieder her.
 
 Ersetze in eigenen Skripten `file.Text.Value` durch `file.Value`. Die kompilierte Geschichte in `Compiled` und die Starter-Verknüpfungen bleiben erhalten. Öffne konvertierte Dateien über **Projekt > Projekt öffnen**.
 

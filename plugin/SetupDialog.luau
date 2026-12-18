@@ -61,7 +61,6 @@ local states: { [string]: { key: string, role: string } } = {
 return function(
 	root: Frame,
 	ink: any,
-	settings: Plugin,
 	openFolder: (Folder, string?) -> (),
 	libraryChanged: (() -> ())?
 )
@@ -79,13 +78,9 @@ return function(
 	local secondary: () -> ()
 	local back: () -> ()
 	local y = 0
-	local first, busy, offered = false, false, false
+	local busy = false
 	local page = "starter"
 	local libraryScroll = Vector2.zero
-	local setting = "InkSetupV1_"
-		.. tostring(game:GetService("StudioService"):GetUserId())
-		.. "_"
-		.. tostring(game.PlaceId)
 	-- Explorer edits have their own waypoint names. Observe only the displayed
 	-- library roots, without listening to every script or Workspace change.
 	local watching: { RBXScriptConnection } = {}
@@ -180,9 +175,6 @@ return function(
 		disconnect()
 		shield.Visible = false
 		UI.clear(content)
-		if first and game.PlaceId ~= 0 then
-			pcall(settings.SetSetting, settings, setting, true)
-		end
 		local resume = returnToPicker
 		returnToPicker = nil
 		if resume then
@@ -218,7 +210,7 @@ return function(
 		content.CanvasPosition = Vector2.zero
 		y = 0
 		accept.Visible, other.Visible, cancel.Visible, remove.Visible = false, false, true, false
-		cancel.Text = t(if first then "skipSetup" else "close")
+		cancel.Text = t("close")
 		back = hide
 	end
 	local function line(text: string, role: string?, strong: boolean?, inset: number?)
@@ -290,19 +282,16 @@ return function(
 			y = old.Position.Y.Offset - 12
 			old:Destroy()
 		end
-		local issue = UI.text(
-			content,
-			"Issue",
-			t(if key == "libraryFailed" then "tryAgain" else key),
-			px(0, 0),
-			px(0, 0),
-			"error"
-		)
+		local issue = UI.text(content, "Issue", t(key), px(0, 0), px(0, 0), "error")
 		issue.TextTruncate = Enum.TextTruncate.None
 		y = Controls.wrap(issue, 0, y + 12, CONTENT)
 		resize()
 		content.CanvasPosition = Vector2.new(0, y)
-		if key ~= "libraryFailed" and key ~= "starterChanged" and key ~= "starterBusy" then
+		if key == "scriptDenied" or key == "scriptPrompt" then
+			if accept.Visible and accept.Interactable then
+				accept.Text = t("retry")
+			end
+		elseif key ~= "placeFailed" and key ~= "starterChanged" and key ~= "starterBusy" then
 			enablePrimary(false)
 		end
 	end
@@ -314,8 +303,7 @@ return function(
 		local ok, message = pcall(callback)
 		busy = false
 		if not ok then
-			warn(message)
-			problem("libraryFailed")
+			problem(PlaceHistory.failure(message))
 		end
 	end
 	cancel.Activated:Connect(function()
@@ -401,10 +389,11 @@ return function(
 			enablePrimary(selected ~= current)
 		end
 		primary(t("saveAction"), function()
-			if Libraries.setDebugMode(handler, current, selected) then
+			local ok, reason = Libraries.setDebugMode(handler, current, selected)
+			if ok then
 				previous()
 			else
-				problem("libraryConflict")
+				problem(reason or "libraryConflict")
 			end
 		end)
 		selectMode(current)
@@ -539,7 +528,7 @@ return function(
 		if not entry or entry.state == "unmanaged" then
 			line(t("externalHint"), "muted")
 		end
-		line(t(if entry then "updateAccess" else "scriptHint"), "muted")
+		line(t("scriptHint"), "muted")
 		primary(action, function()
 			local ok, reason
 			if entry then
@@ -550,7 +539,7 @@ return function(
 			if ok then
 				libraries()
 			else
-				problem(reason or "libraryFailed")
+				problem(reason or "placeFailed")
 			end
 		end)
 		resize()
@@ -569,7 +558,7 @@ return function(
 			if ok then
 				libraries()
 			else
-				problem(reason or "libraryFailed")
+				problem(reason or "placeFailed")
 			end
 		end)
 		resize()
@@ -1018,22 +1007,30 @@ return function(
 				false,
 				160
 			)
-			y = math.max(y, 152)
 			if plan.problem then
+				y = math.max(y, 152)
 				blockedStarter(plan, plan.problem)
 				return
 			end
-			divider()
-			component("InkRoblox", plan.libraryVersion)
-			y += 40
-			line(
-				if plan.library
-					then t("paired", { version = plan.libraryVersion })
-					else t("bundled"),
-				"muted"
-			)
-			line(t(if plan.skipDebugger then "debugSkipped" else "debugIncluded"), "muted")
-			line(t("placeGuide"), "muted")
+			local additions = {}
+			if not plan.library then
+				table.insert(additions, "InkRoblox")
+			end
+			if not plan.debugger and not plan.skipDebugger then
+				table.insert(additions, "InkDebugger")
+			end
+			if #additions > 0 then
+				line(
+					t("manageLibraries") .. "  " .. table.concat(additions, ", "),
+					"text",
+					false,
+					160
+				)
+			end
+			y = math.max(y, 152)
+			if plan.skipDebugger then
+				line(t("debugSkipped"), "muted")
+			end
 		elseif plan.mode == "existing" then
 			if plan.problem == "rootFolder" then
 				problem(plan.problem)
@@ -1149,6 +1146,7 @@ return function(
 				openFolder(story)
 			end)
 		else
+			cancel.Text = t("cancel")
 			y += 4
 			line(t("scriptHint"), "muted")
 			primary(
@@ -1162,8 +1160,6 @@ return function(
 							if fresh.mode == "new" and not fresh.problem then
 								problem("starterChanged")
 							end
-						elseif reason == "busy" then
-							problem("starterBusy")
 						else
 							problem(reason or "setupConflict")
 						end
@@ -1176,12 +1172,12 @@ return function(
 		resize()
 	end
 
-	local function open(action: () -> (), automatic: boolean?)
+	local function open(action: () -> ())
 		if shield.Visible or busy then
 			return
 		end
-		page, libraryScroll = "starter", Vector2.zero
-		first = automatic == true
+		reset(t("starterSetup"))
+		libraryScroll = Vector2.zero
 		shield.Visible = true
 		run(action)
 	end
@@ -1238,23 +1234,6 @@ return function(
 		end,
 		visible = function()
 			return shield.Visible
-		end,
-		offer = function()
-			if offered then
-				return
-			end
-			offered = true
-			if game.PlaceId ~= 0 then
-				local ok, skipped = pcall(settings.GetSetting, settings, setting)
-				if ok and skipped then
-					return
-				end
-			end
-			if Setup.canOffer() then
-				open(function()
-					setup({ mode = "new", libraryVersion = Libraries.latest })
-				end, true)
-			end
 		end,
 	}
 end

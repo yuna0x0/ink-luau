@@ -1,5 +1,10 @@
 # Changelog
 
+## InkStudio 0.4.1 (2026-12-19)
+
+- The editor opens on the project screen. Choose **Set up NPC dialogue…** in an empty place or **Project > Dialogue starter** to install the optional game scripts.
+- Starter and library reviews explain when Studio needs **Script Injection**. If Studio blocks the scripts, the editor explains how to retry. Busy sessions and other failures have separate messages.
+
 ## InkStudio 0.4.0 (2026-12-19)
 
 - Saving `.ink` files writes text without creating scripts or requesting script access. Use **Project > Open project** or select a file in Explorer and open the editor. Double-clicking a file no longer opens ink.

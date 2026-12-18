@@ -17,6 +17,36 @@ export type Changes = {
 	files: boolean?,
 }
 
+-- Studio reports script access through the operation that tried to insert or edit a script.
+function PlaceHistory.failure(message: any): string
+	local detail = tostring(message)
+	warn("ink: " .. detail)
+	local lower = string.lower(detail)
+	if string.find(lower, "denied script injection permission", 1, true) then
+		return if string.find(lower, "prompted for future attempts", 1, true)
+			then "scriptPrompt"
+			else "scriptDenied"
+	end
+	return "placeFailed"
+end
+
+-- Cancel the entire change before reporting a failed install, update or removal.
+function PlaceHistory.record(action: string, label: string, change: () -> ()): (boolean, string?)
+	local recording = History:TryBeginRecording(action, label)
+	if not recording then
+		return false, "starterBusy"
+	end
+	local ok, message = pcall(change)
+	History:FinishRecording(
+		recording,
+		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+	)
+	if not ok then
+		return false, PlaceHistory.failure(message)
+	end
+	return true, nil
+end
+
 -- Listen to the place history, separate from Undo in a focused text editor.
 -- Combine relevant changes and catch up once when a hidden widget opens again.
 function PlaceHistory.watch(widget: LayerCollector, refresh: (Changes) -> ())
