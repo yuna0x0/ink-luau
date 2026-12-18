@@ -50,7 +50,7 @@ function PlaceHistory.watch(widget: LayerCollector, refresh: (Changes) -> ())
 			pending.starter = true
 		elseif name == "InkSave" or name == "InkRenameProject" or name == "InkDeleteProject" then
 			pending.projects = true
-		elseif name == "InkSaveFile" then
+		elseif name == "InkSaveFile" or name == "InkUpdateProject" then
 			pending.files = true
 		else
 			return

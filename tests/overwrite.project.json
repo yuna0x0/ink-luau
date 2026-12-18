@@ -12,6 +12,9 @@
 			"CheckSave": {
 				"$path": "roblox-save.luau"
 			},
+			"CheckConversion": {
+				"$path": "roblox-conversion.luau"
+			},
 			"CheckProjects": {
 				"$path": "roblox-projects.luau"
 			},

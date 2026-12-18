@@ -142,10 +142,10 @@ Jika proyek tertaut, buka **Proyek > Templat dialog > Cerita tertaut** dan pilih
 
 ## Simpan dan pulihkan proyek
 
-Tanpa izin skrip, pilih **Pakai folder**. Buka kembali cerita lewat **Proyek > Buka proyek**.
-
 1. Pilih **Simpan proyek ke place** untuk menyimpan semua file di `ServerStorage.InkStories`.
 2. **Simpan place di Studio** sebelum menutupnya.
+
+File `.ink` baru disimpan sebagai `StringValue` di dalam `Sources`. Menyimpan teks tidak memerlukan akses skrip.
 
 Setelah proyek disimpan pertama kali, klik kanan tab lalu pilih **Simpan file ke tempat** untuk menyimpan file itu saja.
 
@@ -156,6 +156,17 @@ Ada perubahan yang hilang? Periksa **Proyek > Draf lokal** di perangkat yang sam
 Jika namanya sama, pilih **Simpan sebagai…** untuk menyimpan kedua versi. **Timpa** menghapus file yang tidak ada di draf.
 
 Dengan [InkRoblox](../games/), setiap pemain dapat mengikuti alur ceritanya sendiri.
+
+<details>
+<summary>Proyek lama</summary>
+
+Cadangkan place Anda. Saat membuka proyek lama, pilih **Perbarui dan buka**. Studio mungkin meminta izin untuk menghapus skrip lama. Pilih **Batalkan** agar proyek tidak berubah. Gunakan Undo di Studio untuk memulihkan format sebelumnya.
+
+Di skrip sendiri, ubah `file.Text.Value` menjadi `file.Value`. Cerita terkompilasi di `Compiled` dan tautan templat tetap ada. Gunakan **Proyek > Buka proyek** untuk membuka kembali file hasil konversi.
+
+<Screenshot name="editor-convert" alt="Perbarui format proyek?" />
+
+</details>
 
 <details>
 <summary>Mengganti nama folder InkStories</summary>

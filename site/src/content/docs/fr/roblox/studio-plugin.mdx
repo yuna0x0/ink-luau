@@ -142,10 +142,10 @@ Si le projet est lié, ouvre **Projet > Modèle de dialogue > Histoires liées**
 
 ## Enregistrer et récupérer un projet
 
-Sans autorisation pour les scripts, choisissez **Utiliser des dossiers**. Rouvrez le récit avec **Projet > Ouvrir un projet**.
-
 1. Choisissez **Enregistrer le projet dans la place** pour enregistrer tous les fichiers dans `ServerStorage.InkStories`.
 2. **Enregistrez la place dans Studio** avant de la fermer.
+
+Les nouveaux fichiers `.ink` sont enregistrés sous `Sources` dans des objets `StringValue`. Enregistrer du texte ne nécessite aucun accès aux scripts.
 
 Pour enregistrer ensuite un seul fichier, faites un clic droit sur son onglet et choisissez **Enregistrer le fichier dans la place**.
 
@@ -156,6 +156,17 @@ Des modifications manquent ? Consultez **Projet > Brouillons locaux** sur le mê
 Si le nom existe déjà, choisissez **Enregistrer sous…** pour garder les deux versions. **Écraser** supprime les fichiers absents du brouillon.
 
 Avec [InkRoblox](../games/), chaque joueur progresse dans l’histoire à son rythme.
+
+<details>
+<summary>Anciens projets</summary>
+
+Sauvegardez une copie du lieu. À l’ouverture d’un ancien projet, choisissez **Mettre à jour et ouvrir**. Studio peut demander l’autorisation de supprimer les anciens scripts. Avec **Annuler**, le projet reste inchangé. La commande Annuler de Studio rétablit le format précédent.
+
+Dans vos scripts, remplacez `file.Text.Value` par `file.Value`. L’histoire compilée dans `Compiled` et les liens du modèle sont conservés. Utilisez **Projet > Ouvrir un projet** pour rouvrir les fichiers convertis.
+
+<Screenshot name="editor-convert" alt="Mettre à jour le format du projet ?" />
+
+</details>
 
 <details>
 <summary>Renommer le dossier InkStories</summary>

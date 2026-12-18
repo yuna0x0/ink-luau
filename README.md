@@ -184,7 +184,7 @@ For your own story, choose **Project > New project** for a blank `main.ink` or [
 2. **Save the place in Studio** to keep your changes.
 3. To reopen it, choose **Project > Open project** in ink and select the saved project.
 
-Prefer to skip script access? Choose **Use folders**, then reopen the story with **Project > Open project**.
+Saving `.ink` files writes text without requesting script access. For an [older project](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#save-and-recover-a-project), back up your place and choose **Update and open** when prompted. Custom scripts that read source files should use `file.Value` in place of `file.Text.Value`.
 
 In **Project > Open project**, use the pencil to rename a saved project or the trash can to delete it. Check any scripts that use the folder name.
 

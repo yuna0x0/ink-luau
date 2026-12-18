@@ -165,15 +165,7 @@ return function(settings: Plugin, scope: string)
 		list = list,
 		write = write,
 		-- Keep the verified slot in the recovery list when leaving this project.
-		archive = function(
-			files: Project.Files,
-			main: string,
-			active: string,
-			project: string?,
-			baseline: Project.Files?,
-			renamedFrom: string?
-		)
-			write(files, main, active, project, baseline, renamedFrom)
+		archive = function()
 			owned = nil
 		end,
 		clear = clear,

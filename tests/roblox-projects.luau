@@ -78,7 +78,13 @@ return function()
 					local action = row:FindFirstChild(key)
 					assert(action and action:IsA("TextButton"))
 				end
+				local icon = assert(row:FindFirstChild("delete")):FindFirstChild("Icon")
+				local part = assert(icon):GetChildren()[1]
+				local color = if part:IsA("ImageLabel") then "ImageColor3" else "BackgroundColor3"
+				t.equal(part:GetAttribute(color), "muted")
 			end
+			local remove = panel:FindFirstChild("Remove", true) :: TextButton
+			t.equal(remove:GetAttribute("TextColor3"), "text")
 			local filter = panel:FindFirstChild("filterProjects") :: TextBox
 			filter.Text = "b"
 			picker.refresh()
@@ -153,7 +159,7 @@ return function()
 		root:SetAttribute("InkExternal", nil)
 		t.equal(Storage.unchanged(saved), true)
 	end)
-	t.test("protect metadata and edited stubs added after review", function()
+	t.test("protect metadata added after review", function()
 		local reviewed = Storage.reviewProject(folder, true)
 		local function reject()
 			t.throws(Language.text("projectProtected"), function()
@@ -167,12 +173,6 @@ return function()
 		sources:AddTag("Preserve")
 		reject()
 		sources:RemoveTag("Preserve")
-		if file:IsA("ModuleScript") then
-			local stub = file.Source
-			file.Source = "-- edited"
-			reject()
-			file.Source = stub
-		end
 		t.equal(Storage.unchanged(saved), true)
 	end)
 	t.test("a stale open project must be reviewed again", function()
@@ -186,7 +186,7 @@ return function()
 		t.equal(Storage.unchanged(saved), true)
 	end)
 	t.test("changed source and replaced folder", function()
-		local text = file:FindFirstChild("Text") :: StringValue
+		local text = file :: StringValue
 		local old = text.Value
 		text.Value = "Changed"
 		t.throws(Language.text("changed"), function()
@@ -237,14 +237,7 @@ return function()
 		t.equal(Storage.unchanged(first), true)
 		t.equal(Storage.unchanged(saved), true)
 	end)
-	t.test("folder-only projects and the empty list", function()
-		local copy = kit.Storage:Clone()
-		copy.Parent = kit
-		local only: typeof(Storage) = (require :: any)(copy)
-		only.useFolders()
-		local project = only.save(files, "main.ink", nil, nil, "Folder", nil)
-		Storage.renameProject(project, "Renamed")
-		Storage.deleteProject(Storage.open(project.folder))
+	t.test("the empty list after deleting the last project", function()
 		Storage.deleteProject(first)
 		Storage.deleteProject(saved)
 		t.equal(Storage.root(), root)
@@ -263,7 +256,6 @@ return function()
 		t.equal((frame:FindFirstChild("filterProjects", true) :: TextBox).Visible, false)
 		t.equal((frame:FindFirstChild("Location", true) :: TextLabel).Visible, false)
 		frame:Destroy()
-		copy:Destroy()
 	end)
 	root:Destroy()
 	local passed, failures = t.finish()

@@ -260,7 +260,7 @@ return function(root: Frame, actions: Actions)
 		Controls.button(root, card, "rename", px(438, 14), 32).Activated:Connect(function()
 			edit(folder, name, false)
 		end)
-		Controls.button(root, card, "delete", px(478, 14), 32, "error").Activated:Connect(function()
+		Controls.button(root, card, "delete", px(478, 14), 32).Activated:Connect(function()
 			edit(folder, name, true)
 		end)
 	end

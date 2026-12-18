@@ -142,10 +142,10 @@ Ist das Projekt verknüpft, wähle unter **Projekt > Dialogvorlage > Verknüpfte
 
 ## Projekt speichern und wiederherstellen
 
-Ohne Skriptrechte wähle **Ordner nutzen**. Mit **Projekt > Projekt öffnen** öffnest du die Geschichte wieder.
-
 1. Wähle **Projekt im Place speichern**, um alle Dateien unter `ServerStorage.InkStories` zu speichern.
 2. **Speichere den Place in Studio**, bevor du ihn schließt.
+
+Neue `.ink`-Dateien werden als `StringValue` unter `Sources` gespeichert. Zum Speichern von Text sind keine Skriptrechte nötig.
 
 Später kannst du einzelne Dateien speichern. Klicke dazu mit der rechten Maustaste auf den Tab und wähle **Datei im Place speichern**.
 
@@ -156,6 +156,17 @@ Fehlen Änderungen? Prüfe **Projekt > Lokale Entwürfe** auf demselben Gerät. 
 Bei gleichem Projektnamen behältst du mit **Speichern unter…** beide Versionen. **Überschreiben** löscht Dateien, die im Entwurf fehlen.
 
 Mit [InkRoblox](../games/) kann jeder Spieler die Geschichte unabhängig durchspielen.
+
+<details>
+<summary>Ältere Projekte</summary>
+
+Sichere deinen Ort. Wähle beim Öffnen eines älteren Projekts **Aktualisieren und öffnen**. Studio kann um Erlaubnis bitten, alte Skripte zu entfernen. Mit **Abbrechen** bleibt das Projekt unverändert. Mit Rückgängig in Studio stellst du das frühere Format wieder her.
+
+Ersetze in eigenen Skripten `file.Text.Value` durch `file.Value`. Die kompilierte Geschichte in `Compiled` und die Starter-Verknüpfungen bleiben erhalten. Öffne konvertierte Dateien über **Projekt > Projekt öffnen**.
+
+<Screenshot name="editor-convert" alt="Projektformat aktualisieren?" />
+
+</details>
 
 <details>
 <summary>Den Ordner InkStories umbenennen</summary>

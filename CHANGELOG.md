@@ -1,5 +1,12 @@
 # Changelog
 
+## InkStudio 0.4.0 (2026-12-19)
+
+- Saving `.ink` files writes text without creating scripts or requesting script access. Use **Project > Open project** or select a file in Explorer and open the editor. Double-clicking a file no longer opens ink.
+- Opening an older project offers **Update and open**. Back up the place first. Custom scripts that read source files must switch from `file.Text.Value` to `file.Value`. The compiled story and starter links stay in place. Studio Undo restores the previous format.
+- The bundled libraries and dialogue starter remain at 0.2.0.
+- The project trash icons and **Remove starter…** use neutral colors. The final confirmation buttons stay red.
+
 ## InkStudio 0.3.0 (2026-12-19)
 
 - **Project > Open project** now lets you rename or delete a saved project without opening it. The list marks the current project and shows the folder path in Explorer.

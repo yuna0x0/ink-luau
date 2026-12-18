@@ -142,10 +142,10 @@ Si el proyecto está vinculado, ve a **Proyecto > Plantilla de diálogo > Histor
 
 ## Guardar y recuperar un proyecto
 
-Sin permiso para scripts, elige **Usar carpetas**. Vuelve a abrir la historia con **Proyecto > Abrir proyecto**.
-
 1. Elige **Guardar proyecto en el lugar** para guardar todos los archivos en `ServerStorage.InkStories`.
 2. **Guarda el lugar en Studio** antes de cerrarlo.
+
+Los archivos `.ink` nuevos se guardan como objetos `StringValue` en `Sources`. Guardar texto no requiere permisos de script.
 
 Para guardar un solo archivo después, haz clic derecho en su pestaña y elige **Guardar archivo en el lugar**.
 
@@ -156,6 +156,17 @@ Deshacer y rehacer en Studio actualiza el proyecto abierto. Si hay un conflicto 
 Si el nombre coincide, elige **Guardar como…** para conservar ambas versiones. **Sobrescribir** elimina los archivos que faltan en el borrador.
 
 Con [InkRoblox](../games/), cada jugador puede avanzar por la historia a su ritmo.
+
+<details>
+<summary>Proyectos anteriores</summary>
+
+Haz una copia de seguridad del lugar. Al abrir un proyecto anterior, elige **Actualizar y abrir**. Studio puede pedir permiso para quitar scripts antiguos. **Cancelar** deja el proyecto intacto. Deshacer en Studio restaura el formato anterior.
+
+Cambia `file.Text.Value` por `file.Value` en tus scripts. La historia compilada en `Compiled` y los enlaces del ejemplo se conservan. Usa **Proyecto > Abrir proyecto** para volver a abrir los archivos convertidos.
+
+<Screenshot name="editor-convert" alt="¿Actualizar el formato del proyecto?" />
+
+</details>
 
 <details>
 <summary>Cambiar el nombre de la carpeta InkStories</summary>

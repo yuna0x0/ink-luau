@@ -214,7 +214,20 @@ return function()
 	otherRoot:Destroy()
 	dialog.refresh({ projects = true })
 	assert(surface:FindFirstChild("LinkedStories", true))
+	local other = surface:FindFirstChild("Other", true) :: TextButton
+	assert(other.Visible and other:GetAttribute("TextColor3") == "text")
 	surface:Destroy()
+	for _, removing in { false, true } do
+		local frame = Instance.new("Frame")
+		local actions = SetupDialog(frame, ink, {} :: any, function() end)
+		actions.manage(handler, removing, function() end)
+		local link = frame:FindFirstChild("Other", true) :: TextButton
+		local confirm = frame:FindFirstChild("ConfirmRemoval", true) :: TextButton
+		assert(confirm.Visible == removing and link.Visible ~= removing)
+		assert(link:GetAttribute("TextColor3") == "text")
+		assert(confirm:GetAttribute("BackgroundColor3") == "danger")
+		frame:Destroy()
+	end
 	assert(Setup.inspect({}).story == folder)
 	local extra = Storage.prepare("市場", revision.files, revision.main, revision.json)
 	extra.Parent = folder.Parent

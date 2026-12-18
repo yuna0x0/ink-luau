@@ -142,10 +142,10 @@ Se il progetto è collegato, vai a **Progetto > Modello di dialogo > Storie coll
 
 ## Salva e recupera un progetto
 
-Senza permessi per gli script, scegli **Usa cartelle**. Riapri la storia con **Progetto > Apri progetto**.
-
 1. Scegli **Salva progetto nel place** per salvare tutti i file in `ServerStorage.InkStories`.
 2. **Salva il place in Studio** prima di chiuderlo.
+
+I nuovi file `.ink` sono salvati come `StringValue` in `Sources`. Per salvare il testo non serve l’accesso agli script.
 
 Dopo il primo salvataggio, fai clic destro su una scheda e scegli **Salva file nel place** per salvare solo quel file.
 
@@ -156,6 +156,17 @@ Mancano modifiche? Controlla **Progetto > Bozze locali** sullo stesso dispositiv
 Se il nome è già in uso, scegli **Salva con nome…** per tenere entrambe le versioni. **Sovrascrivi** elimina i file assenti dalla bozza.
 
 Con [InkRoblox](../games/) ogni giocatore può seguire il proprio percorso nella storia.
+
+<details>
+<summary>Progetti precedenti</summary>
+
+Fai una copia di backup del luogo. Quando apri un progetto precedente, scegli **Aggiorna e apri**. Studio potrebbe chiedere il permesso di rimuovere i vecchi script. Con **Annulla** il progetto rimane invariato. Il comando Annulla di Studio ripristina il formato precedente.
+
+Nei tuoi script sostituisci `file.Text.Value` con `file.Value`. La storia compilata in `Compiled` e i collegamenti del modello rimangono invariati. Riapri i file convertiti con **Progetto > Apri progetto**.
+
+<Screenshot name="editor-convert" alt="Aggiornare il formato del progetto?" />
+
+</details>
 
 <details>
 <summary>Rinominare la cartella InkStories</summary>

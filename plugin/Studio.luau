@@ -8,7 +8,6 @@ See LICENSE in the root of the source tree.
 ]]
 
 local RunService = game:GetService("RunService")
-local ScriptEditorService = game:GetService("ScriptEditorService")
 local Selection = game:GetService("Selection")
 local Navigation = require(script.Parent.core.Navigation)
 local Editor = require(script.Parent.core.Editor)
@@ -262,15 +261,22 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			setDirty(true)
 		end
 	end
-	local function archive(): string?
+	local function archive(beforeSwitch: (() -> ())?): string?
 		if dirty then
 			checked(function()
-				recovery.archive(files, main, active, sourceName, baseline, renamedFrom)
+				recovery.write(files, main, active, sourceName, baseline, renamedFrom)
 			end)
 			if backupFailed then
 				pendingBackup = true
 				return saved.Text
 			end
+		end
+		-- Retain the current draft slot if validation or the upgrade fails.
+		if beforeSwitch then
+			beforeSwitch()
+		end
+		if dirty then
+			recovery.archive()
 		end
 		return nil
 	end
@@ -626,31 +632,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			end,
 		})
 	end
-	local explained = false
-	local function explain(names: Project.Files, proceed: () -> ()): boolean
-		if explained or not Storage.needsScript(project, names) then
-			return false
-		end
-		dialog.show({
-			title = Language.text("explorerAccess"),
-			body = Language.text("scriptChoice"),
-			confirm = Language.text("saveAction"),
-			secondary = {
-				label = Language.text("foldersOnly"),
-				action = function()
-					explained = true
-					Storage.useFolders()
-					proceed()
-				end,
-			},
-			submit = function()
-				explained = true
-				task.defer(proceed)
-				return nil
-			end,
-		})
-		return true
-	end
 	local function saveFile(filename: string)
 		if saving or not files[filename] then
 			return
@@ -661,11 +642,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return
 		end
 		if not changed(filename) then
-			return
-		end
-		if explain({ [filename] = files[filename] }, function()
-			saveFile(filename)
-		end) then
 			return
 		end
 		saving = true
@@ -685,8 +661,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 		if stored.failed then
 			notify(Language.text(if stored.json then "oldBuild" else "noBuild"), "warning")
-		elseif Storage.hasFolders(stored.folder) then
-			notify(Language.text("folderSaved"), "warning")
 		else
 			notify(Language.text("saved", { name = filename }), "success")
 		end
@@ -742,13 +716,14 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		key: string,
 		action: (string?) -> (),
 		destination: string?,
-		validate: (() -> ())?
+		beforeSwitch: (() -> ())?
 	)
 		if saving then
 			return
 		end
 		code.sync()
-		if main == "" and key ~= "new" then
+		local updating = key == "updateProject"
+		if main == "" and key ~= "new" and not updating then
 			action(nil)
 			return
 		end
@@ -764,12 +739,18 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		local confirmKey = if key == "new"
 			then "create"
 			elseif key == "closeProject" then "close"
+			elseif updating then "updateAndOpen"
 			elseif key == "openProject" or key == "example" then "open"
 			else key
+		local warning = leaveWarning()
+		if updating then
+			warning = Language.text("updateProjectHint")
+				.. (if warning then "\n" .. warning else "")
+		end
 		dialog.show({
 			title = label,
 			body = if destination then destination .. (if body then "\n" .. body else "") else body,
-			warning = leaveWarning(),
+			warning = warning,
 			confirm = Language.text(confirmKey),
 			initial = if key == "new" then "" else nil,
 			submit = function(input)
@@ -781,10 +762,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 						return invalid
 					end
 				end
-				if validate then
-					validate()
-				end
-				local problem = archive()
+				local problem = archive(beforeSwitch)
 				if problem then
 					return problem
 				end
@@ -846,24 +824,21 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 				return
 			end
 		end
-		local ok, nextProject = pcall(Storage.open, folder)
+		local ok, nextProject, update = pcall(Storage.reviewOpen, folder)
 		if not ok then
 			notify(tostring(nextProject), "error")
 			return
 		end
-		local label = folder.Name .. " / " .. (file or nextProject.main)
-		transition(
-			"openProject",
-			function()
-				load(table.clone(nextProject.files), nextProject.main, nextProject, file)
-			end,
-			label,
-			function()
-				if not Storage.unchanged(nextProject) then
-					error(Language.text("changed"), 0)
-				end
+		local label = if update
+			then folder.Name
+			else folder.Name .. " / " .. (file or nextProject.main)
+		transition(if update then "updateProject" else "openProject", function()
+			load(table.clone(nextProject.files), nextProject.main, nextProject, file)
+		end, label, update or function()
+			if not Storage.unchanged(nextProject) then
+				error(Language.text("changed"), 0)
 			end
-		)
+		end)
 	end
 	local libraryChanged: () -> ()
 	local setup = SetupDialog(root, ink, settings, openFolder, function()
@@ -1120,9 +1095,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if not backupFailed then
 			setDirty(false)
 		end
-		if not stored.failed and Storage.hasFolders(stored.folder) then
-			notify(Language.text("folderSaved"), "warning")
-		elseif not stored.failed then
+		if not stored.failed then
 			notify(
 				Language.text("savedTo", { path = Controls.code(Controls.location(stored.folder)) }),
 				"success",
@@ -1134,9 +1107,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end
 	local function requestSave()
 		if main == "" or saving then
-			return
-		end
-		if explain(files, requestSave) then
 			return
 		end
 		local problem = if project
@@ -1280,8 +1250,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end
 	local selection = Selection.SelectionChanged:Connect(follow)
 
-	-- Folder double-click belongs to Studio. An explicit toolbar or shortcut
-	-- invocation can still open the selected folder without tracking selection.
+	-- The toolbar and shortcut open the selection. Browsing Explorer alone never switches projects.
 	local function activate()
 		widget.Enabled = true
 		if blocked() then
@@ -1294,21 +1263,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			setup.offer()
 		end
 	end
-	local opened = ScriptEditorService.TextDocumentDidOpen:Connect(function(document)
-		local found, file = pcall(document.GetScript, document)
-		if not found or not file or not Storage.isFile(file) then
-			return
-		end
-		local folder, name = Storage.locate(file)
-		if not folder or not name then
-			return
-		end
-		task.spawn(Storage.closeStub, document, file)
-		widget.Enabled = true
-		if not blocked() then
-			openFolder(folder, name)
-		end
-	end)
 	local function visibility()
 		if widget.Enabled then
 			Storage.preloadIcon()
@@ -1356,7 +1310,6 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		theme:Disconnect()
 		heartbeat:Disconnect()
 		selection:Disconnect()
-		opened:Disconnect()
 		enabled:Disconnect()
 		blur:Disconnect()
 		widget.Title = originalTitle

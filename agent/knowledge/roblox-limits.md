@@ -18,8 +18,7 @@ Tested with a local plugin in Studio 0.751:
 
 - `Folder` and `Model` have `ExplorerIconContent`, which draws an uploaded image. `StringValue` and `ModuleScript` have no such property.
 - A double-click on a `Folder` or a `StringValue` gives a plugin only the `Selection.SelectionChanged` of the first click.
-- A double-click on a `ModuleScript` fires `ScriptEditorService.TextDocumentDidOpen`, and a plugin can close that document again. So an item can have the logo or react to a double-click, but not both.
-- [ScriptDocument](https://create.roblox.com/docs/reference/engine/classes/ScriptDocument) is a replica of the open editor. The plugin cannot cancel Explorer's initial open. It can request temporary read-only access and recheck the tab before requesting closure. See [Opening from Explorer](../decisions/0015-editor-projects.md#opening-from-explorer).
+- Studio opens a native tab before `ScriptEditorService.TextDocumentDidOpen`. InkStudio 0.4.0 leaves those tabs alone. See [Opening from Explorer](../decisions/0015-editor-projects.md#opening-from-explorer).
 - Studio sessions differed in how Luau treated bytes above 127 in `%c` and `%s`. In one session, `%c` matched a byte of `中` and `%s` matched the last byte of `你`. Trim ASCII whitespace explicitly and check control characters by Unicode code point in project and source names.
 - `ChangeHistoryService:GetCanRedo()` is false in the command bar after an undo from the command bar, also for an ordinary part.
 

@@ -78,7 +78,7 @@ assert(
 	main == "ferry.ink" and saved.files[main] == fs.readFile("example/ferry.ink"),
 	"Wrong source"
 )
-assert(Storage.isFile(folder.Sources[main]), "Studio cannot open the entry file")
+assert(folder.Sources[main]:IsA("StringValue"), "Expected plain ink source")
 local info = Stories.inspect(folder)
 assert(
 	info.name == "Ferry" and info.main == main and not info.compileFailed,
@@ -86,7 +86,7 @@ assert(
 )
 info.files[1] = "changed.ink"
 assert(Stories.inspect(folder).files[1] == main, "Metadata leaked into the saved project")
-local located, file = Stories.locate(folder.Sources[main].Text)
+local located, file = Stories.locate(folder.Sources[main])
 assert(
 	located == folder and file == main and not Stories.locate(server),
 	"Selection resolved to the wrong project"
@@ -163,7 +163,7 @@ for _, class in { "Folder", "StringValue" } do
 	conflict:Destroy()
 end
 local problem, target = Storage.saveTarget(folder.Name)
-assert(not problem and target and target.folder == folder, "Expected an unmodified editor stub")
+assert(not problem and target and target.folder == folder, "Expected a writable project")
 local result = Project.compile(ink, saved.files, main)
 assert(result.json == Stories.read(folder), "Run lune run tools/lune/compile example/ferry.ink")
 

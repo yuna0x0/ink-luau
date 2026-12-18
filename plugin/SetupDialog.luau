@@ -218,7 +218,6 @@ return function(
 		content.CanvasPosition = Vector2.zero
 		y = 0
 		accept.Visible, other.Visible, cancel.Visible, remove.Visible = false, false, true, false
-		UI.paint(other, "TextColor3", "text")
 		cancel.Text = t(if first then "skipSetup" else "close")
 		back = hide
 	end
@@ -1043,7 +1042,6 @@ return function(
 			link(t("removeStarter") .. "…", function()
 				reviewRemoval(overview)
 			end)
-			UI.paint(other, "TextColor3", "error")
 			if npc then
 				character(content, 0)
 				line(t("linkedCharacter"), "text", true, 160)

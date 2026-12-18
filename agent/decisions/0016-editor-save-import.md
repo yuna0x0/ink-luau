@@ -4,6 +4,8 @@
 
 ## Saving
 
+See [0039](0039-text-sources.md) for the source layout and the update offered when opening an older project. A draft cannot overwrite older files.
+
 [Zed's active item](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/workspace/src/workspace.rs#L4614-L4628) and [Save All](https://github.com/zed-industries/zed/blob/94963a084a8d8af389f44932d9ae0f967212548b/crates/workspace/src/workspace.rs#L4011-L4023) have separate scopes. [VS Code lists separate Save and Save All commands](https://code.visualstudio.com/docs/reference/default-keybindings). Studio still owns saving the place.
 
 Keep the primary project action. After the first project save, offer **Save file to place** for a specific file or tab and an assignable active-file action. Do not bind over Studio Save. Apply the selected text to the saved source set. Compile that set with the saved entry point. Write the one source and its build in a single [ChangeHistoryService recording](https://create.roblox.com/docs/reference/engine/classes/ChangeHistoryService). Preserve the last successful JSON on compilation failure. Reject an external change before writing. Unrelated source objects retain their identity.

@@ -142,10 +142,10 @@ Jeśli projekt jest połączony, przejdź do **Projekt > Szablon dialogu > Poł�
 
 ## Zapisz i odzyskaj projekt
 
-Bez uprawnień do skryptów wybierz **Użyj folderów**. Otwórz ponownie historię przez **Projekt > Otwórz projekt**.
-
 1. Wybierz **Zapisz projekt w miejscu**, aby zapisać wszystkie pliki w `ServerStorage.InkStories`.
 2. Przed zamknięciem **zapisz miejsce w Studio**.
+
+Nowe pliki `.ink` są zapisywane jako obiekty `StringValue` w `Sources`. Zapis tekstu nie wymaga uprawnień do modyfikacji skryptów.
 
 Po pierwszym zapisie projektu kliknij kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**, aby zapisać tylko ten plik.
 
@@ -156,6 +156,17 @@ Brakuje zmian? Sprawdź **Projekt > Szkice lokalne** na tym samym urządzeniu. P
 Jeśli nazwa jest zajęta, wybierz **Zapisz jako…**, aby zachować obie wersje. Opcja **Nadpisz** usuwa pliki, których nie ma w szkicu.
 
 Dzięki [InkRoblox](../games/) każdy gracz może przejść historię własną drogą.
+
+<details>
+<summary>Starsze projekty</summary>
+
+Utwórz kopię zapasową miejsca. Przy otwieraniu starszego projektu wybierz **Zaktualizuj i otwórz**. Studio może poprosić o zgodę na usunięcie starych skryptów. Opcja **Anuluj** pozostawia projekt bez zmian. Polecenie Cofnij w Studio przywraca poprzedni format.
+
+W swoich skryptach zmień `file.Text.Value` na `file.Value`. Skompilowana historia w `Compiled` i połączenia szablonu pozostaną bez zmian. Otwórz przekonwertowane pliki za pomocą **Projekt > Otwórz projekt**.
+
+<Screenshot name="editor-convert" alt="Zaktualizować format projektu?" />
+
+</details>
 
 <details>
 <summary>Zmiana nazwy folderu InkStories</summary>

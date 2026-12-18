@@ -142,10 +142,10 @@ Proje bağlıysa **Proje > Diyalog şablonu > Bağlı hikâyeler** menüsünde p
 
 ## Projeyi kaydetme ve kurtarma
 
-Betik izniniz yoksa **Klasör kullan** seçeneğini kullanın. Hikâyeyi **Proje > Proje aç** ile tekrar açın.
-
 1. **Projeyi yere kaydet** ile tüm dosyaları `ServerStorage.InkStories` altına kaydedin.
 2. Kapatmadan önce **yeri Studio’da kaydedin**.
+
+Yeni `.ink` dosyaları `Sources` altında `StringValue` olarak kaydedilir. Metin kaydetmek için betik izni gerekmez.
 
 İlk kayıttan sonra tek bir dosyayı kaydetmek için sekmesine sağ tıklayıp **Dosyayı yere kaydet** seçeneğini seçin.
 
@@ -156,6 +156,17 @@ Değişiklikler eksik mi? Aynı cihazda **Proje > Yerel taslaklar** bölümüne 
 Aynı adlı bir proje varsa iki sürümü de saklamak için **Farklı kaydet…** seçeneğini kullan. **Üzerine yaz** seçeneği taslakta olmayan dosyaları siler.
 
 [InkRoblox](../games/) ile her oyuncu hikâyede kendi seçimlerine göre ilerler.
+
+<details>
+<summary>Eski projeler</summary>
+
+Yerinin yedeğini al. Eski bir projeyi açarken **Güncelle ve aç** seçeneğini kullan. Studio eski betikleri kaldırmak için izin isteyebilir. **İptal** seçeneği projeyi değiştirmez. Studio’da Geri Al ile önceki biçimi geri yükleyebilirsin.
+
+Kendi betiklerinde `file.Text.Value` yerine `file.Value` kullan. `Compiled` içindeki derlenmiş hikâye ve başlangıç bağlantıları korunur. Dönüştürülen dosyaları yeniden açmak için **Proje > Proje aç** seçeneğini kullan.
+
+<Screenshot name="editor-convert" alt="Proje biçimi güncellensin mi?" />
+
+</details>
 
 <details>
 <summary>InkStories klasörünü yeniden adlandırın</summary>

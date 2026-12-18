@@ -56,7 +56,11 @@ return function(
 	local name = Project.trimName(sourceName or "")
 	local invalid, target = Storage.saveTarget(name)
 	if invalid then
-		show(naming(name))
+		local request = naming(name)
+		if invalid == Language.text("updateFirst") then
+			request.body = invalid
+		end
+		show(request)
 	elseif target then
 		show(overwrite(target))
 	else

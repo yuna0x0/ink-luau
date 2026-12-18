@@ -142,10 +142,10 @@ If a starter link blocks deletion, choose **Linked stories** and then **Unlink**
 
 ## Save and recover a project
 
-Without script access, choose **Use folders**. Reopen the story with **Project > Open project**.
-
 1. **Save project to place** writes all files to `ServerStorage.InkStories`.
 2. **Save the place in Studio** before closing it.
+
+New `.ink` files are stored as `StringValue` objects under `Sources`. Saving text needs no script access.
 
 To save one file later, right-click its tab and choose **Save file to place**.
 
@@ -156,6 +156,17 @@ Missing edits? Restore a copy from **Project > Local drafts** on the same device
 If the name matches a saved project, choose **Save as…** to keep both. **Overwrite** removes files missing from the draft.
 
 Use [InkRoblox](../games/) to run the saved story for each player.
+
+<details>
+<summary>Older projects</summary>
+
+Back up your place. When you open an older project, choose **Update and open**. Studio may ask for permission to remove old scripts. **Cancel** leaves the project unchanged. Studio Undo restores the previous format.
+
+Update custom paths from `file.Text.Value` to `file.Value`. The compiled story in `Compiled` and starter links stay in place. Use **Project > Open project** to reopen converted files.
+
+<Screenshot name="editor-convert" alt="Update project format?" />
+
+</details>
 
 <details>
 <summary>Rename the InkStories folder</summary>

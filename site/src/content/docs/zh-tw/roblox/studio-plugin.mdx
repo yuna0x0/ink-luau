@@ -142,10 +142,10 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 ## 儲存與還原專案
 
-如果沒有腳本權限，請選擇「**使用資料夾**」。之後可從「**專案 > 開啟專案**」重新開啟故事。
-
 1. 選擇「**將專案儲存到地點**」，將所有檔案存到 `ServerStorage.InkStories`。
 2. 關閉前，記得**在 Studio 中儲存地點**。
+
+新的 `.ink` 檔案會以 `StringValue` 儲存在 `Sources` 下。儲存文字無須修改指令碼的權限。
 
 之後若只想儲存單一檔案，在分頁上按右鍵，選擇「**將檔案儲存到地點**」。
 
@@ -156,6 +156,17 @@ rojo build plugin.project.json -o InkStudio.rbxm
 如果已有同名專案，選擇「**另存新檔…**」可保留兩個版本。選擇「**覆寫**」會刪除草稿中沒有的檔案。
 
 使用 [InkRoblox](../games/) 讓每位玩家各自推進故事。
+
+<details>
+<summary>舊專案</summary>
+
+請先備份地點。開啟舊專案時，選擇「**更新並開啟**」。Studio 可能會要求移除舊指令碼的權限。選擇「**取消**」會保留專案原狀。使用 Studio 的復原功能即可還原舊格式。
+
+請將自訂指令碼中的 `file.Text.Value` 改為 `file.Value`。`Compiled` 中的編譯結果和範本連結都會保留。透過「**專案 > 開啟專案**」重新開啟轉換後的檔案。
+
+<Screenshot name="editor-convert" alt="更新專案格式？" />
+
+</details>
 
 <details>
 <summary>重新命名 InkStories 資料夾</summary>

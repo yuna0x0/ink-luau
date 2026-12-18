@@ -35,13 +35,7 @@
 					"Compiled": { "$path": "example/ferry.ink.json" },
 					"Sources": {
 						"$className": "Folder",
-						"ferry.ink": {
-							"$className": "ModuleScript",
-							"$properties": {
-								"Source": "-- An ink file. Its text is in the child `Text`.\n-- With the ink plugin, a double-click opens the ink editor.\nreturn nil\n"
-							},
-							"Text": { "$path": "example/ferry.ink" }
-						}
+						"ferry.ink": { "$path": "example/ferry.ink" }
 					}
 				}
 			}

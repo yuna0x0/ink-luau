@@ -142,10 +142,10 @@ Nếu dự án đang được liên kết, hãy vào **Dự án > Mẫu hội th
 
 ## Lưu và khôi phục dự án
 
-Nếu không có quyền dùng tập lệnh, hãy chọn **Dùng thư mục**. Dùng **Dự án > Mở dự án** để mở lại câu chuyện.
-
 1. Chọn **Lưu dự án vào địa điểm** để lưu tất cả các tệp vào `ServerStorage.InkStories`.
 2. **Lưu địa điểm trong Studio** trước khi đóng.
+
+Tệp `.ink` mới được lưu dưới dạng `StringValue` trong `Sources`. Lưu văn bản không cần quyền sửa tập lệnh.
 
 Sau lần lưu dự án đầu tiên, nhấp chuột phải vào một thẻ và chọn **Lưu tệp vào địa điểm** để chỉ lưu tệp đó.
 
@@ -156,6 +156,17 @@ Thiếu nội dung đã sửa? Hãy kiểm tra **Dự án > Bản nháp cục b�
 Nếu tên dự án đã tồn tại, chọn **Lưu thành…** để giữ cả hai phiên bản. **Ghi đè** sẽ xóa các tệp không có trong bản nháp.
 
 Với [InkRoblox](../games/), mỗi người chơi có thể đi theo nhánh truyện riêng.
+
+<details>
+<summary>Dự án cũ</summary>
+
+Hãy sao lưu địa điểm. Khi mở dự án cũ, chọn **Cập nhật và mở**. Studio có thể yêu cầu quyền xóa các tập lệnh cũ. Chọn **Hủy** để giữ nguyên dự án. Dùng Hoàn tác trong Studio để khôi phục định dạng trước đó.
+
+Trong tập lệnh của bạn, đổi `file.Text.Value` thành `file.Value`. Truyện đã biên dịch trong `Compiled` và liên kết của mẫu vẫn được giữ nguyên. Chọn **Dự án > Mở dự án** để mở lại các tệp đã chuyển đổi.
+
+<Screenshot name="editor-convert" alt="Cập nhật định dạng dự án?" />
+
+</details>
 
 <details>
 <summary>Đổi tên thư mục InkStories</summary>
