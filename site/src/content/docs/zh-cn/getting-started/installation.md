@@ -11,7 +11,7 @@ sidebar:
 
 - [ink 模块（ink.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
 - [InkRoblox，包含 ink 模块（InkRoblox.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
-- [Studio 插件（InkStudio.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.1/InkStudio.rbxm)
+- [Studio 插件（InkStudio.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.2/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
 ## 多人对话
