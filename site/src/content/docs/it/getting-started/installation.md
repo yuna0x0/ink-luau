@@ -11,7 +11,7 @@ Per scrivere e provare storie in Studio, [installa l’editor](../../roblox/stud
 
 - [Modulo ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
 - [InkRoblox, con il modulo ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
-- [Plugin per Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.3.0/InkStudio.rbxm)
+- [Plugin per Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.0/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl)
 
 ## Dialoghi multigiocatore
