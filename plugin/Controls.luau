@@ -116,7 +116,8 @@ function Controls.button(
 	key: string,
 	pos: UDim2,
 	size: number,
-	role: string?
+	role: string?,
+	caption: string?
 ): TextButton
 	local button = UI.button(parent, key, "", pos, px(size, size), "flat")
 	Controls.icon(button, key, role or "muted")
@@ -134,8 +135,16 @@ function Controls.button(
 		end
 	end)
 	tooltip(button, function()
-		local label =
-			UI.text(root, "Tooltip", Language.text(key), px(0, 0), px(0, 28), "text", nil, 15)
+		local label = UI.text(
+			root,
+			"Tooltip",
+			caption or Language.text(key),
+			px(0, 0),
+			px(0, 28),
+			"text",
+			nil,
+			15
+		)
 		local xy = button.AbsolutePosition - root.AbsolutePosition
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.TextTruncate = Enum.TextTruncate.None

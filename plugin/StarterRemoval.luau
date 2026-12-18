@@ -8,7 +8,7 @@ See LICENSE in the root of the source tree.
 ]]
 
 local Editor = game:GetService("ScriptEditorService")
-local Reflection = game:GetService("ReflectionService")
+local Checks = require(script.Parent.RemovalChecks)
 local RunService = game:GetService("RunService")
 local Language = require(script.Parent.core.Language)
 local PlaceHistory = require(script.Parent.PlaceHistory)
@@ -26,35 +26,6 @@ export type Review = {
 	links: { Links.Link },
 	id: string?,
 }
-
-local references: { [string]: { string } } = {}
-local properties: { [string]: { string } } = {}
-
--- Check writable properties on the scripts and their complete reference trees.
-local function fields(class: string): { string }
-	if properties[class] then
-		return properties[class]
-	end
-	local list = {}
-	local refs = {}
-	for _, property in Reflection:GetPropertiesOfClass(class) do
-		local name = property.Name
-		if
-			property.Permits.Read
-			and property.Permits.Write
-			and name ~= "Parent"
-			and name ~= "Source"
-		then
-			table.insert(list, name)
-			if property.Type.ScriptType == "Instance" then
-				table.insert(refs, name)
-			end
-		end
-	end
-	references[class] = refs
-	properties[class] = list
-	return list
-end
 
 local function clean(item: Instance, original: Instance, mapped: { [Instance]: Instance }): boolean
 	if not item.Archivable or item.ClassName ~= original.ClassName then
@@ -94,17 +65,7 @@ local function clean(item: Instance, original: Instance, mapped: { [Instance]: I
 			return false
 		end
 	end
-	for _, name in fields(item.ClassName) do
-		local now = (item :: any)[name]
-		local expected = (original :: any)[name]
-		if typeof(expected) == "Instance" then
-			expected = mapped[expected] or expected
-		end
-		if now ~= expected then
-			return false
-		end
-	end
-	return true
+	return Checks.sameProperties(item, original, mapped)
 end
 
 -- Do not remove unknown children, including duplicate names.
@@ -124,56 +85,6 @@ local function pair(item: Instance, original: Instance, mapped: { [Instance]: In
 		end
 	end
 	return true
-end
-
-local function shared(
-	items: { [Instance]: Entry },
-	story: Folder?,
-	npc: Model?,
-	id: string?
-): Instance?
-	for _, service in
-		{
-			workspace,
-			game:GetService("ServerStorage"),
-			game:GetService("ReplicatedStorage"),
-			game:GetService("ServerScriptService"),
-			game:GetService("StarterPlayer"),
-			game:GetService("StarterGui"),
-			game:GetService("StarterPack"),
-			game:GetService("ReplicatedFirst"),
-			game:GetService("Lighting"),
-			game:GetService("SoundService"),
-			game:GetService("Teams"),
-			game:GetService("TextChatService"),
-		}
-	do
-		for _, obj in service:GetDescendants() do
-			if items[obj] then
-				continue
-			end
-			-- A copy may have inherited the original installation's markers.
-			if
-				obj ~= story
-				and obj ~= npc
-				and obj:GetAttribute("InkStarter") == true
-				and obj:GetAttribute("InkStarterId") == id
-			then
-				return obj
-			end
-			local class = obj.ClassName
-			if not references[class] then
-				fields(class)
-			end
-			for _, key in references[class] do
-				local ref = (obj :: any)[key]
-				if ref and items[ref] then
-					return obj
-				end
-			end
-		end
-	end
-	return nil
 end
 
 -- Validate the generated links themselves. Their targets can be missing or unable to run.
@@ -294,7 +205,13 @@ local function inspect(): (Review?, Instance?)
 			targetName = if target then target.Name else nil,
 		}
 	end
-	local used = shared(items, story, npc, id)
+	local used = Checks.inUse(items, function(obj)
+		-- A copy may have inherited the original installation's markers.
+		return obj ~= story
+			and obj ~= npc
+			and obj:GetAttribute("InkStarter") == true
+			and obj:GetAttribute("InkStarterId") == id
+	end, nil)
 	if used then
 		return nil, used
 	end

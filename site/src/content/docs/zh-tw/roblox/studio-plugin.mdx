@@ -195,6 +195,11 @@ rojo build plugin.project.json -o InkStudio.rbxm
 - 若使用 Wally、pesde、roblox-ts 或連結的套件，請在套件管理工具中切換版本。
 - 請在 Studio 的 Manage Plugins 中更新。若在本機安裝，請重新建置並替換 InkStudio.rbxm。
 
+選取垃圾桶圖示即可查看將移除的內容。只有 InkStudio 管理、未經修改且仍在原位置的副本會顯示這個圖示。請先檢查自己的腳本。可在 Studio 中使用「復原」還原程式庫。
+
+- 請先移除對話範本，再移除 InkRoblox。隨附的 ink 副本會一併移除，單獨安裝的 ink 會保留。
+- 移除 InkDebugger 後，對話仍可正常運作。重新安裝時，如果已驗證範本的偵錯工具參照為空，InkDebugger 會重新連結。預設關閉偵錯功能。
+
 <Tabs>
   <TabItem label="程式庫">
     <Screenshot name="editor-libraries" alt="程式庫 (InkRoblox, ink, InkDebugger, InkStudio)" />

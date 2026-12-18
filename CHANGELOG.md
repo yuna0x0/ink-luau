@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## InkStudio 0.4.2 (2026-12-19)
 
+- **Project > Libraries** lets you remove an unchanged library managed by InkStudio. The editor protects InkRoblox while the dialogue starter needs it. Removing InkDebugger keeps dialogue working. Reinstalling it can reconnect the starter. Both actions support Studio Undo and Redo.
 - The Last Ferry download and story source follow `main`. The example opens in InkStudio 0.4.0 and later without a format update.
 
 ## InkStudio 0.4.1 (2026-12-19)

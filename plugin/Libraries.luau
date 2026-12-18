@@ -491,7 +491,10 @@ local function commit(apply: () -> ()): (boolean, string?)
 end
 
 -- Install only into an empty destination. A bundled runtime is a separate scope.
-function Libraries.install(kind: string): (boolean, string?)
+function Libraries.install(kind: string, debuggerLink: ObjectValue?): (boolean, string?)
+	if debuggerLink and (kind ~= "InkDebugger" or debuggerLink.Value ~= nil) then
+		return false, "libraryConflict"
+	end
 	local destination = Libraries.destination(kind)
 	if not RunService:IsEdit() or not templates[kind] or destination:FindFirstChild(kind) then
 		return false, "libraryConflict"
@@ -502,7 +505,11 @@ function Libraries.install(kind: string): (boolean, string?)
 		end
 	end
 	return commit(function()
-		Libraries.create(kind).Parent = destination
+		local copy = Libraries.create(kind)
+		copy.Parent = destination
+		if debuggerLink then
+			debuggerLink.Value = copy
+		end
 	end)
 end
 
@@ -521,6 +528,28 @@ local function unique(root: Instance): boolean
 		node = parent
 	end
 	return node == game
+end
+
+-- Ownership permits removal only at an unambiguous, original installation path.
+function Libraries.ownsLocation(entry: Entry): boolean
+	local root = entry.root
+	return entry.state == "managed"
+		and not entry.custom
+		and not entry.bundled
+		and entry.version ~= nil
+		and root.Name == entry.kind
+		and root.Parent == Libraries.destination(entry.kind)
+		and unique(root)
+end
+
+-- A scan is a snapshot. Check the exact release again before removing it.
+function Libraries.verified(entry: Entry): boolean
+	local root = entry.root
+	if not visible(root) or root:GetFullName() ~= entry.path or library(root) ~= entry.kind then
+		return false
+	end
+	local current = inspect(root, entry.kind)
+	return Libraries.ownsLocation(current) and current.version == entry.version
 end
 
 -- Panel settings belong to the debugger, independent of any starter or NPC.

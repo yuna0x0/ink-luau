@@ -11,10 +11,65 @@ See LICENSE in the root of the source tree.
 local History = game:GetService("ChangeHistoryService")
 local kit = script.Parent.Kit
 local Libraries = require(kit.Libraries)
+local Changes = require(kit.LibraryChanges)
+local PlaceHistory = require(kit.PlaceHistory)
 local Setup = require(kit.PlaceSetup)
 local Removal = require(kit.StarterRemoval)
 local Storage = require(kit.Storage)
 local ink = require(kit.InkRoblox.ink)
+
+-- Exercise the optional debugger slot without disturbing the story or character.
+local function checkLibraries(server: Script, library: Instance, debugger: Instance)
+	local function find(root: Instance): Libraries.Entry
+		for _, entry in Libraries.scan() do
+			if entry.root == root then
+				return entry
+			end
+		end
+		error("Library missing from scan")
+	end
+	local ref = assert(server:FindFirstChild("Debugger")) :: ObjectValue
+	local blocked, reason = Changes.review(find(library))
+	assert(not blocked and reason == "libraryStarter")
+	local plan = assert((Changes.review(find(debugger))))
+	assert(plan.connection and plan.connection.link == ref)
+	assert(Libraries.setDebugMode(debugger, "Off", "View"))
+	assert(not Changes.remove(plan))
+	local current = assert((Changes.review(find(debugger))))
+	local record = PlaceHistory.record
+	PlaceHistory.record = function(action, label, change)
+		return record(action, label, function()
+			change()
+			error('Plugin "ink-luau" was denied script injection permission.')
+		end)
+	end
+	local ok, issue = Changes.remove(current)
+	PlaceHistory.record = record
+	assert(not ok and issue == "scriptDenied" and ref.Value == debugger and debugger.Parent)
+	assert(Changes.remove(current))
+	assert(
+		not ref.Value and not debugger.Parent and not Setup.debugger(server) and Removal.review()
+	)
+	History:Undo()
+	task.wait()
+	assert(ref.Value == debugger and Libraries.debugMode(debugger) == "View")
+	History:Redo()
+	task.wait()
+	assert(not ref.Value and not debugger.Parent)
+	local slot = assert(Changes.connection(nil))
+	ref.Value = library
+	assert(not Changes.install("InkDebugger", slot) and ref.Value == library)
+	ref.Value = nil
+	assert(Changes.install("InkDebugger", assert(Changes.connection(nil))))
+	local replacement = assert(Setup.debugger(server))
+	assert(replacement ~= debugger and Libraries.debugMode(replacement) == "Off")
+	History:Undo()
+	task.wait()
+	assert(not ref.Value and not replacement.Parent)
+	History:Redo()
+	task.wait()
+	assert(Setup.debugger(server) == replacement and Removal.review())
+end
 
 return function()
 	assert(game.PlaceId == 0 and game:GetService("RunService"):IsEdit())
@@ -29,6 +84,7 @@ return function()
 	local files = table.clone(saved.files)
 	files[saved.main] ..= "\n// Keep this edit"
 	Storage.save(files, saved.main, saved.json, saved, nil, nil)
+	checkLibraries(server, library, assert(Setup.debugger(server)))
 	local snapshot = assert(Removal.review(), "Unable to review original starter")
 	local debugger = assert(Setup.debugger(server))
 	assert(Libraries.setDebugMode(debugger, "Off", "View"))

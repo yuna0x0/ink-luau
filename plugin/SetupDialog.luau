@@ -8,9 +8,11 @@ See LICENSE in the root of the source tree.
 ]]
 
 local Selection = game:GetService("Selection")
+local RunService = game:GetService("RunService")
 local Controls = require(script.Parent.Controls)
 local Language = require(script.Parent.core.Language)
 local Libraries = require(script.Parent.Libraries)
+local LibraryChanges = require(script.Parent.LibraryChanges)
 local Noob = require(script.Parent.Noob)
 local PlaceHistory = require(script.Parent.PlaceHistory)
 local Setup = require(script.Parent.PlaceSetup)
@@ -81,8 +83,7 @@ return function(
 	local busy = false
 	local page = "starter"
 	local libraryScroll = Vector2.zero
-	-- Explorer edits have their own waypoint names. Observe only the displayed
-	-- library roots, without listening to every script or Workspace change.
+	-- Observe displayed copies only. Explorer edits have their own waypoint names.
 	local watching: { RBXScriptConnection } = {}
 	local function disconnect()
 		for _, connection in watching do
@@ -101,74 +102,67 @@ return function(
 				libraryChanged()
 			end
 		end
+		local tagged: { [Instance]: boolean } = {}
+		local function watchItem(item: Instance)
+			tagged[item] = #item:GetTags() > 0
+			table.insert(watching, item.AttributeChanged:Connect(changed))
+			table.insert(watching, item.Changed:Connect(changed))
+		end
 		for _, entry in entries do
+			if entry.bundled then
+				continue
+			end
 			local item = entry.root
-			table.insert(
-				watching,
-				item.AttributeChanged:Connect(function(key)
-					if string.sub(key, 1, 3) == "Ink" then
-						changed()
-					end
-				end)
-			)
-			table.insert(watching, item:GetPropertyChangedSignal("Name"):Connect(changed))
+			watchItem(item)
 			table.insert(watching, item.AncestryChanged:Connect(changed))
-			if entry.kind == "InkDebugger" then
-				-- Only three scripts. Watch saved changes while this dialog is open.
-				local function watchSource(source: Instance)
-					if source:IsA("ModuleScript") or source:IsA("LocalScript") then
-						table.insert(
-							watching,
-							source:GetPropertyChangedSignal("Source"):Connect(changed)
-						)
-						if source:IsA("LocalScript") then
-							table.insert(
-								watching,
-								source:GetPropertyChangedSignal("Enabled"):Connect(changed)
-							)
-						end
-						if source ~= item then
-							table.insert(
-								watching,
-								source:GetPropertyChangedSignal("Name"):Connect(changed)
-							)
-						end
-					end
-				end
-				watchSource(item)
-				for _, key in { "Policy", "Panel" } do
-					local child = item:FindFirstChild(key)
-					if child then
-						watchSource(child)
-					end
+			table.insert(watching, item.DescendantAdded:Connect(changed))
+			table.insert(watching, item.DescendantRemoving:Connect(changed))
+			if
+				entry.state ~= "external"
+				and (item:GetAttribute("InkManaged") == true or entry.kind == "InkDebugger")
+			then
+				for _, child in item:GetDescendants() do
+					watchItem(child)
 				end
 			end
-			if not entry.bundled then
-				table.insert(watching, item.DescendantAdded:Connect(changed))
-				table.insert(watching, item.DescendantRemoving:Connect(changed))
-			end
 		end
-		local server = game:GetService("ServerScriptService")
-		local function check(item: Instance)
-			if item.Name == "InkDebugger" or item:GetAttribute("InkLibrary") == "InkDebugger" then
-				changed()
-			end
-		end
-		table.insert(watching, server.ChildAdded:Connect(check))
-		table.insert(watching, server.ChildRemoved:Connect(check))
-		local shared = game:GetService("ReplicatedStorage")
+		-- Studio does not fire Changed for tag edits. Only tag presence matters.
+		local widget = root:FindFirstAncestorWhichIsA("LayerCollector")
+		local nextCheck = 0
 		table.insert(
 			watching,
-			shared.ChildAdded:Connect(function(item)
+			RunService.Heartbeat:Connect(function()
 				if
-					item.Name == "InkRoblox"
-					or item.Name == "ink"
-					or item:GetAttribute("InkLibrary")
+					page ~= "libraries"
+					or (widget and not widget.Enabled)
+					or os.clock() < nextCheck
 				then
-					changed()
+					return
+				end
+				nextCheck = os.clock() + 0.25
+				for item, hadTags in tagged do
+					if (#item:GetTags() > 0) ~= hadTags then
+						changed()
+						break
+					end
 				end
 			end)
 		)
+		local server = game:GetService("ServerScriptService")
+		local function check(item: Instance)
+			if
+				item.Name == "InkDebugger"
+				or item.Name == "InkRoblox"
+				or item.Name == "ink"
+				or item:GetAttribute("InkLibrary")
+			then
+				changed()
+			end
+		end
+		for _, service in { server, game:GetService("ReplicatedStorage") } do
+			table.insert(watching, service.ChildAdded:Connect(check))
+			table.insert(watching, service.ChildRemoved:Connect(check))
+		end
 	end
 	local returnToPicker: (() -> ())? = nil
 	local function hide()
@@ -402,6 +396,7 @@ return function(
 	local function reviewRemoval(previous: () -> ())
 		disconnect()
 		reset(t("removeStarter"), "removal")
+		remove.Text = t("removeStarter")
 		back = previous
 		cancel.Text = t("cancel")
 		local review, blocked = Removal.review()
@@ -485,6 +480,47 @@ return function(
 		remove.Visible = true
 	end
 
+	local function removeLibrary(entry: Libraries.Entry)
+		disconnect()
+		local action = t("removeLibrary", { name = entry.kind })
+		reset(action, "libraryReview")
+		back = libraries
+		local review, reason, at = LibraryChanges.review(entry)
+		if not review then
+			line(t(reason or "libraryConflict"), "warning")
+			if at then
+				location(Controls.location(at))
+			end
+			if reason == "libraryStarter" and Setup.existing() then
+				primary(t("starterSetup") .. "…", overview)
+			end
+			resize()
+			return
+		end
+		cancel.Text = t("cancel")
+		location(Controls.location(entry.root))
+		if entry.kind == "InkRoblox" then
+			line(t("removeBundled"))
+		elseif review.connection then
+			line(t("removeDebugger"))
+		end
+		line(t("checkLibraryScripts", { name = entry.kind }), "muted")
+		remove.Text = action
+		remove.Visible = true
+		step = function()
+			local ok, issue = LibraryChanges.remove(review)
+			if ok then
+				libraries()
+			elseif issue == "scriptPrompt" or issue == "scriptDenied" or issue == "starterBusy" then
+				problem(issue)
+			else
+				remove.Visible = false
+				problem(issue or "placeFailed")
+			end
+		end
+		resize()
+	end
+
 	local function reviewLibrary(kind: string, entry: Libraries.Entry?)
 		local action = t(if entry then "update" else "install")
 		reset(kind .. " / " .. action, "libraryReview")
@@ -508,9 +544,14 @@ return function(
 				then Controls.location(entry.root)
 				else Libraries.destination(kind).Name .. " > " .. kind
 		)
+		local connection = if kind == "InkDebugger" and not entry
+			then LibraryChanges.connection(nil)
+			else nil
 		if kind == "InkDebugger" then
 			line(t("debugTool"), "muted")
-			if not entry then
+			if connection then
+				line(t("connectDebugger"))
+			elseif not entry then
 				line(t("debugConnect"), "text")
 				location("Server.new    → InkDebugger.attach(server)")
 				location("Server.group  → InkDebugger.attachGroup(group)")
@@ -534,7 +575,7 @@ return function(
 			if entry then
 				ok, reason = Libraries.update(entry, entry.state == "unmanaged")
 			else
-				ok, reason = Libraries.install(kind)
+				ok, reason = LibraryChanges.install(kind, connection)
 			end
 			if ok then
 				libraries()
@@ -586,10 +627,28 @@ return function(
 					actionKey = "settings"
 				end
 			end
+			local removable = entry and LibraryChanges.canRemove(entry)
+			if removable and entry then
+				local button = Controls.button(
+					root,
+					content,
+					"delete",
+					px(CONTENT - 34, y),
+					34,
+					nil,
+					t("removeLibrary", { name = kind })
+				)
+				button.Name = "Remove" .. kind
+				button.Activated:Connect(function()
+					run(function()
+						removeLibrary(entry)
+					end)
+				end)
+			end
 			if actionKey then
 				local action = UI.fit(content, kind, t(actionKey), 34)
 				action.AnchorPoint = Vector2.new(1, 0)
-				action.Position = px(CONTENT, y)
+				action.Position = px(if removable then CONTENT - 42 else CONTENT, y)
 				action.Activated:Connect(function()
 					run(function()
 						if entry and actionKey == "settings" then
@@ -623,6 +682,13 @@ return function(
 				status.TextTruncate = Enum.TextTruncate.None
 				y = Controls.wrap(status, 0, y, CONTENT) + 6
 				location(Controls.location(entry.root))
+				if removable and kind == "InkRoblox" then
+					if Setup.existing() then
+						line(t("libraryStarter"), "muted")
+					elseif Setup.isFerry() then
+						line(t("libraryFerry"), "muted")
+					end
+				end
 				if kind == "InkDebugger" and actionKey == "settings" then
 					local mode = entry.root:GetAttribute("InkDebug")
 					line(

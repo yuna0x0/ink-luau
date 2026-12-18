@@ -230,6 +230,7 @@ Open **Project > Libraries** to see each library’s version and location.
 - **Update** appears for verified older copies. Check the path and both versions before confirming. InkStudio installs its bundled build.
 - Updating InkRoblox also updates its bundled ink. InkDebugger updates separately.
 - Only update a manual copy if you want InkStudio to manage it.
+- Use the trash icon to [remove an unchanged library managed by InkStudio](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#libraries). The dialogue starter needs InkRoblox. Dialogue still works after you remove InkDebugger.
 - For Wally, pesde, npm or a linked Roblox package, use your package manager.
 - For a [custom build](https://ink-luau.yuna0x0.com/roblox/studio-plugin/#libraries), set `InkCustom` to `true` on the library before editing.
 

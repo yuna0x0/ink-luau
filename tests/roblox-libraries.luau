@@ -15,6 +15,7 @@ local server = game:GetService("ServerStorage")
 local harness = require(script.Parent.harness)
 local kit = script.Parent.Kit
 local Libraries = require(kit.Libraries)
+local Changes = require(kit.LibraryChanges)
 local Language = require(kit.core.Language)
 local SetupDialog = require(kit.SetupDialog)
 local PlaceHistory = require(kit.PlaceHistory)
@@ -59,13 +60,20 @@ return function()
 	)
 	local t = harness.new()
 
-	local function checkRow(kind: string, caption: string, role: string, action: string?)
+	local function checkRow(
+		kind: string,
+		caption: string,
+		role: string,
+		action: string?,
+		removable: boolean?
+	)
 		local root = Instance.new("Frame")
 		local dialog = SetupDialog(root, require(kit.InkRoblox.ink), function() end)
 		dialog.showLibraries()
 		local status = root:FindFirstChild("LibraryStatus", true)
 		assert(status and status:IsA("TextLabel"))
 		local button = status.Parent and status.Parent:FindFirstChild(kind)
+		t.equal(root:FindFirstChild("Remove" .. kind, true) ~= nil, removable == true)
 		t.equal(status.Text, caption)
 		t.equal(status.TextColor3, Theme.color(role))
 		t.equal(status.TextWrapped, true)
@@ -124,7 +132,8 @@ return function()
 				kind,
 				Language.text("managedBy", { manager = "InkStudio" }),
 				"success",
-				Language.text("settings")
+				Language.text("settings"),
+				true
 			)
 			t.equal(Libraries.setDebugMode(root, "Off", "View"), true)
 			t.equal(Libraries.setDebugMode(root, "Off", "Edit"), false)
@@ -193,6 +202,124 @@ return function()
 		checkRow("InkRoblox", Language.text("customLib"), "text", Language.text("repair"))
 		assert(root:FindFirstChild("Client")):Destroy()
 		checkRow("InkRoblox", Language.text("incompleteLib"), "warning", Language.text("repair"))
+	end)
+
+	t.test("removal belongs to the intact top-level installation", function()
+		local manual = released("ink", false)
+		manual.Parent = shared
+		t.equal(Changes.canRemove(find(manual)), false)
+		manual:Destroy()
+		local root = released("InkRoblox", true)
+		root.Parent = shared
+		local child = assert(root:FindFirstChild("ink"))
+		t.equal(Changes.canRemove(find(child)), false)
+		local review = assert((Changes.review(find(root))))
+		local clone = root:Clone()
+		clone.Parent = shared
+		t.equal(Changes.canRemove(find(root)), false)
+		t.equal(Changes.remove(review), false)
+		root.Parent = nil
+		t.equal(Changes.remove(review), false)
+		t.equal(clone.Parent, shared)
+		clone:Destroy()
+		root.Parent = shared
+		root.Name = "Moved"
+		t.equal(Changes.canRemove(find(root)), false)
+		root.Name = "InkRoblox"
+		child:AddTag("Custom")
+		t.equal(Changes.canRemove(find(root)), false)
+		child:RemoveTag("Custom")
+		child:SetAttribute("Notes", "Keep")
+		t.equal(Changes.canRemove(find(root)), false)
+		child:SetAttribute("Notes", nil)
+		local replacement = child:Clone()
+		child.Parent = nil
+		replacement.Parent = root
+		t.equal(Changes.remove(review), false)
+		t.equal(Changes.remove(assert((Changes.review(find(root))))), true)
+		t.equal(root.Parent, nil)
+		root:Destroy()
+		child:Destroy()
+	end)
+
+	t.test("removal rechecks references and leaves separate installations alone", function()
+		assert(Libraries.install("InkRoblox"))
+		assert(Libraries.install("ink"))
+		local root = assert(shared:FindFirstChild("InkRoblox"))
+		local runtime = assert(shared:FindFirstChild("ink"))
+		local review = assert((Changes.review(find(root))))
+		local ref = Instance.new("ObjectValue")
+		ref.Value, ref.Parent = assert(root:FindFirstChild("ink")), server
+		local current, reason, blocker = Changes.review(find(root))
+		t.equal(current, nil)
+		t.equal(reason, "libraryReferenced")
+		t.equal(blocker, ref)
+		t.equal(Changes.remove(review), false)
+		ref:Destroy()
+		local blocked = Instance.new("Folder")
+		blocked:SetAttribute("InkFerry", true)
+		blocked.Parent = server
+		t.equal(Changes.remove(review), false)
+		blocked:Destroy()
+		local busy = assert(History:TryBeginRecording("BusyRemoval"))
+		local ok, failure = Changes.remove(review)
+		History:FinishRecording(busy, Enum.FinishRecordingOperation.Cancel)
+		t.equal(ok, false)
+		t.equal(failure, "starterBusy")
+		assert(Changes.remove(assert((Changes.review(find(root))))))
+		t.equal(root.Parent, nil)
+		t.equal(runtime.Parent, shared)
+		History:Undo()
+		task.wait()
+		t.equal(root.Parent, shared)
+		History:Redo()
+		task.wait()
+		t.equal(root.Parent, nil)
+		t.equal(runtime.Parent, shared)
+		runtime:Destroy()
+	end)
+
+	t.test("the open list follows tags, edits and moves without offering manual copies", function()
+		local root = Libraries.create("InkRoblox")
+		root.Parent = shared
+		local module = assert(root:FindFirstChild("Server")) :: ModuleScript
+		local source = module.Source
+		local widget = Instance.new("ScreenGui")
+		local frame = Instance.new("Frame")
+		frame.Parent = widget
+		local dialog: any
+		local stop, changed = PlaceHistory.watch(widget, function(changes)
+			dialog.refresh(changes)
+		end)
+		dialog = SetupDialog(frame, require(kit.InkRoblox.ink), function() end, changed)
+		dialog.showLibraries()
+		local function expect(visible: boolean)
+			local deadline = os.clock() + 1
+			while (frame:FindFirstChild("RemoveInkRoblox", true) ~= nil) ~= visible do
+				assert(os.clock() < deadline, "Removal visibility did not follow the library")
+				task.wait()
+			end
+			t.equal(frame:FindFirstChild("Removeink", true), nil)
+		end
+		expect(true)
+		module:AddTag("Keep")
+		expect(false)
+		module:RemoveTag("Keep")
+		expect(true)
+		module.Source ..= "\n-- changed"
+		expect(false)
+		module.Source = source
+		expect(true)
+		root.Parent = server
+		expect(false)
+		root.Parent = shared
+		expect(true)
+		root:SetAttribute("InkManaged", nil)
+		assert(root:FindFirstChild("ink")):SetAttribute("InkManaged", nil)
+		expect(false)
+		stop()
+		widget:Destroy()
+		root:Destroy()
 	end)
 
 	t.test("fresh installs only use the bundled build", function()
