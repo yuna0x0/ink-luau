@@ -42,6 +42,15 @@ luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tes
 
 Die CI führt diese Prüfungen, die Tests unter Lune und Luau und die Builds aller Modelle und Places aus. Roblox Studio führt sie nicht aus. Gib deshalb in einem Pull Request an, was du dort geprüft hast.
 
+## Dateien für GitHub-Releases
+
+Prüfe bei gemeinsamen Releases nach `v0.2.0` vor der Veröffentlichung alle sechs Dateien.
+
+- `ink.rbxm`, `InkRoblox.rbxm`, `InkDebugger.rbxm`
+- `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SHA256SUMS`
+
+InkStudio erscheint separat. Die CLI ist über pesde erhältlich, das Ferry-Beispiel auf `main`.
+
 ## Konventionen
 
 - `modules/ink/src` verwendet nur die Standardbibliothek von Luau.

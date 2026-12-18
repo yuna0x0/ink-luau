@@ -42,6 +42,15 @@ luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tes
 
 CI 会运行这些检查、Lune 和 Luau 中的测试，并构建所有模型和地点。CI 不会运行 Roblox Studio，因此请在拉取请求中说明你在 Studio 中检查了哪些内容。
 
+## GitHub 发布文件
+
+对于 `v0.2.0` 之后的库联合版本，请在发布前核对以下 6 个文件。
+
+- `ink.rbxm`, `InkRoblox.rbxm`, `InkDebugger.rbxm`
+- `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SHA256SUMS`
+
+InkStudio 单独发布。通过 pesde 获取 CLI，从 `main` 分支获取 Ferry 示例。
+
 ## 约定
 
 - `modules/ink/src` 只使用 Luau 标准库。

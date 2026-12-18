@@ -1,5 +1,6 @@
 # Rojo build output
 *.rbxl
+!/example/Ferry.rbxl
 *.rbxlx
 *.rbxm
 *.rbxmx

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Last Ferry download and story source follow `main`. The example opens in InkStudio 0.4.0 and later without a format update.
+
 ## InkStudio 0.4.1 (2026-12-19)
 
 - The editor opens on the project screen. Choose **Set up NPC dialogue…** in an empty place or **Project > Dialogue starter** to install the optional game scripts.

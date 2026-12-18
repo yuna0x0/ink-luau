@@ -25,15 +25,17 @@ const version = JSON.parse(readFileSync(new URL("../../package.json", import.met
 const debuggerPackage = JSON.parse(readFileSync(new URL("../../modules/debugger/package.json", import.meta.url), "utf8")).name;
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
 if (!readme.includes(debuggerPackage)) problems.push(`README is missing ${debuggerPackage}`);
-const downloads = ["ink.rbxm", "InkRoblox.rbxm", "Ferry.rbxl"].map((file) => urls.downloads + file);
-downloads.push(urls.editorDownload);
+const downloads = ["ink.rbxm", "InkRoblox.rbxm"].map((file) => urls.downloads + file);
+downloads.push(urls.editorDownload, urls.ferryDownload);
 if (!/^https:\/\/github\.com\/yuna0x0\/ink-luau\/releases\/download\/(?:inkstudio-)?v\d+\.\d+\.\d+\/InkStudio\.rbxm$/.test(urls.editorDownload)) {
 	problems.push("Use a tagged InkStudio.rbxm download");
 }
-const destinations = [urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm, urls.release, ...downloads];
+const destinations = [
+	urls.plugin, urls.demo, urls.wally, urls.pesde, urls.npm,
+	urls.docs + "getting-started/installation/", urls.ferrySource, ...downloads,
+];
 for (const url of destinations) if (!readme.includes(url)) problems.push(`README is missing ${url}`);
 if (!urls.downloads.endsWith("/v" + version + "/")) problems.push("Update the download version");
-if (!urls.release.endsWith("/v" + version)) problems.push("Update the release tag");
 
 // Package pages link to the published domain even in local builds.
 for (const folder of ["", "modules/ink/", "modules/roblox/", "modules/debugger/", "modules/cli/"]) {
@@ -55,6 +57,9 @@ for (const folder of ["", "modules/ink/", "modules/roblox/", "modules/debugger/"
 for (const locale of Object.keys(languages)) {
 	const prefix = locale === "root" ? "" : locale + "/";
 	for (const [path, examples] of [
+		["contributing/setup", [
+			"ink.rbxm", "InkRoblox.rbxm", "InkDebugger.rbxm", "LICENSE", "THIRD-PARTY-NOTICES.md", "SHA256SUMS",
+		]],
 		["getting-started/installation", [`yuna0x0/ink-roblox@${version}`, `yuna0x0/ink-debugger@${version}`, "server-dependencies", "yuna0x0/ink_roblox", "yuna0x0/ink_debugger", "roblox_server_packages"]],
 		["roblox/roblox-ts", [
 			"npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox", "ServerScriptService",
@@ -88,7 +93,7 @@ for (const locale of Object.keys(languages)) {
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
 		["roblox/studio-plugin/", [urls.plugin, urls.editorDownload], studioShots.length],
-		["roblox/games/", [urls.demo, urls.downloads + "Ferry.rbxl", urls.downloads + "InkRoblox.rbxm"], 0],
+		["roblox/games/", [urls.demo, urls.ferryDownload, urls.ferrySource, urls.downloads + "InkRoblox.rbxm"], 0],
 	]) {
 		const file = prefix + path + "index.html";
 		const html = text.get(file) ?? "";

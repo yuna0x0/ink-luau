@@ -9,9 +9,8 @@ A community-made port of [ink](https://github.com/inkle/ink), inkle's narrative 
 
 Compile ink source directly in Luau, load story JSON from inklecate or Inky, write and play stories in the Studio plugin, or run them in a multiplayer Roblox game with saves and a dialogue UI.
 
-**[Documentation](https://ink-luau.yuna0x0.com)**&emsp;**[Playground](https://ink-luau.yuna0x0.com/playground/)**&emsp;**[Roblox Creator Store][store]**&emsp;**[Downloads][release]**
+**[Documentation](https://ink-luau.yuna0x0.com)**&emsp;**[Playground](https://ink-luau.yuna0x0.com/playground/)**&emsp;**[Roblox Creator Store][store]**&emsp;**[Downloads](https://ink-luau.yuna0x0.com/getting-started/installation/)**
 
-[release]: https://github.com/yuna0x0/ink-luau/releases/tag/v0.2.0
 [store]: https://create.roblox.com/store/asset/105686613314193
 
 ![The ink editor in Roblox Studio, with a story on the left and its preview on the right](https://github.com/yuna0x0/ink-luau/raw/main/site/src/assets/screenshots/editor.webp)
@@ -339,9 +338,9 @@ Reset stays enabled by default. To disable it during dialogue, turn on `DisableR
 
 ### Try the ferry example
 
-Play [The Last Ferry on Roblox](https://www.roblox.com/games/94600732641238) or open [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/Ferry.rbxl) in Studio and press **Play**. To build it from source, run `rojo build example.project.json -o Ferry.rbxl`. The server builds the pier when the game starts.
+Play [The Last Ferry on Roblox](https://www.roblox.com/games/94600732641238) or open [Ferry.rbxl](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl) in Studio and press **Play**. To build it from source, run `rojo build example.project.json -o Ferry.rbxl`. The server builds the pier when the game starts.
 
-To edit the story in Studio, open **Project > Open project > Ferry**. For the original v0.1.0 place, choose **Project > The Last Ferry > Convert project** first.
+To edit [`ferry.ink`](https://github.com/yuna0x0/ink-luau/blob/main/example/ferry.ink) in Studio, open **Project > Open project > Ferry**. For the original v0.1.0 place, choose **Project > The Last Ferry > Convert project** first.
 
 Talk to the captain, buy a ticket from the clerk for three coins, then talk to the captain again. The ticket in your backpack unlocks a new reply. The ticket and balance are saved with the story. Each completed trip starts the next one with five coins. Studio keeps progress for the current playtest only.
 

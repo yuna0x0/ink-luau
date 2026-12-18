@@ -17,9 +17,11 @@ Test with three different editor, library and template versions. Verify that a m
 
 ## Release boundaries
 
+- A shared tag must match the root package version. Starting with the next shared release after v0.2.0, attach exactly `ink.rbxm`, `InkRoblox.rbxm`, `InkDebugger.rbxm`, `LICENSE`, `THIRD-PARTY-NOTICES.md` and `SHA256SUMS`. Compare all six draft files with the tag build and verify the five checksums before publication. The CLI ships through pesde. [The Last Ferry](0041-ferry-download.md) follows main.
 - An editor tag must match the editor manifest. CI runs the full checks and prepares `InkStudio.rbxm`, `LICENSE`, `THIRD-PARTY-NOTICES.md` and `SHA256SUMS` for review. It publishes nothing.
 - Reserve GitHub Latest for shared releases. Mark an editor release [explicitly as non-latest](https://cli.github.com/manual/gh_release_create) and update the existing Creator Store listing. Verify all assets in the draft before [publishing an immutable release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
 - Only a matching, published, immutable `vX.Y.Z` release can stage npm packages. Stage one approved package per run. Wally and pesde publication require separate approval. Skip all registries for an editor-only change.
 - Keep published downloads working while a draft is under review. Once the editor asset is available, change `editorDownload` in `site/src/destinations.json`, the README and both installation and plugin guides in every locale. Keep library links on the shared release. Older combined tags remain valid.
+- Link the standalone debugger in the installation guide only after the first shared release containing it is public. Until then, use Project > Libraries or a package manager. Install it under `ServerScriptService`.
 
 This follows the [release group](https://nx.dev/docs/guides/nx-release/release-groups) approach with the existing manifests and CI. The contributor summary is in [CONTRIBUTING.md](../../CONTRIBUTING.md).

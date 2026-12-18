@@ -42,6 +42,15 @@ luau-lsp analyze --platform standard --ignore "tests/roblox*.luau" --ignore "tes
 
 CI menjalankan pemeriksaan ini, pengujian di Lune dan Luau, serta build semua model dan place. CI tidak menjalankan Roblox Studio, jadi sebutkan di pull request apa yang sudah Anda periksa di sana.
 
+## Berkas rilis GitHub
+
+Untuk rilis bersama setelah `v0.2.0`, periksa keenam berkas sebelum menerbitkan rilis.
+
+- `ink.rbxm`, `InkRoblox.rbxm`, `InkDebugger.rbxm`
+- `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SHA256SUMS`
+
+InkStudio dirilis secara terpisah. Dapatkan CLI melalui pesde dan contoh Ferry dari `main`.
+
 ## Konvensi
 
 - `modules/ink/src` hanya memakai pustaka standar Luau.

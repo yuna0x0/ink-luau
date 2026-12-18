@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['inkstudio-v*']
+    tags: ['inkstudio-v*', 'v[0-9]*']
   pull_request:
   workflow_call:
     inputs:
@@ -33,12 +33,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check the InkStudio tag
-        if: startsWith(github.ref, 'refs/tags/inkstudio-v')
+      - name: Check the release tag
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |
-          version=$(jq -er '.tree["$attributes"].InkVersion' plugin.project.json)
+          if [[ "$GITHUB_REF_NAME" == inkstudio-v* ]]; then
+            version=$(jq -er '.tree["$attributes"].InkVersion' plugin.project.json)
+            test "$GITHUB_REF_NAME" = "inkstudio-v$version"
+          else
+            version=$(jq -er '.version' package.json)
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$GITHUB_REF_NAME" = "inkstudio-v$version"
 
       - name: Install tools
         uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
@@ -75,6 +80,10 @@ jobs:
           lune run tools/lune/check-plugin InkStudio.rbxm InkDebugger.rbxm
           rojo build roblox.project.json --output InkRoblox.rbxm
           rojo build example.project.json --output example.rbxl
+          cmp example.rbxl example/Ferry.rbxl || {
+            echo "Rebuild the demo with rojo build example.project.json -o example/Ferry.rbxl"
+            exit 1
+          }
           lune run tools/lune/check-ferry example.rbxl
           lune run tools/lune/check-sessions
           lune run tools/lune/check-debug
@@ -104,20 +113,25 @@ jobs:
           python3 tools/test-registry.py build/registry
           lune run tools/lune/check-registry InkStudio.rbxm build/registry/InkRegistry.rbxl build/ink-roblox-ts.rbxl
 
-      - name: Prepare the checked InkStudio files
-        if: startsWith(github.ref, 'refs/tags/inkstudio-v')
-        run: sha256sum InkStudio.rbxm LICENSE THIRD-PARTY-NOTICES.md > SHA256SUMS
+      - name: Prepare the checked release files
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          if [[ "$GITHUB_REF_NAME" == inkstudio-v* ]]; then
+            models=(InkStudio.rbxm)
+          else
+            models=(ink.rbxm InkRoblox.rbxm InkDebugger.rbxm)
+          fi
+          mkdir -p build/release
+          cp "${models[@]}" LICENSE THIRD-PARTY-NOTICES.md build/release/
+          cd build/release
+          sha256sum "${models[@]}" LICENSE THIRD-PARTY-NOTICES.md > SHA256SUMS
 
-      - name: Upload the InkStudio build for review
-        if: startsWith(github.ref, 'refs/tags/inkstudio-v')
+      - name: Upload the release files for review
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ github.ref_name }}-${{ github.run_attempt }}
-          path: |
-            InkStudio.rbxm
-            LICENSE
-            THIRD-PARTY-NOTICES.md
-            SHA256SUMS
+          path: build/release/
           if-no-files-found: error
           compression-level: 0
 

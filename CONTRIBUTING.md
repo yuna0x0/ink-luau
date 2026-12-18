@@ -15,6 +15,17 @@ For example, a selection fix can ship as InkStudio 0.2.1 with the 0.2.0 librarie
 
 If a library changes, keep the exact dependencies and model versions together. Shipping that library in InkStudio also requires a new editor version. See [component versioning](agent/decisions/0036-component-versioning.md) for details.
 
+## GitHub release files
+
+CI prepares the following files for review on a tag push. Verify the draft against that build before publishing.
+
+| Tag | Models | Other files |
+| --- | --- | --- |
+| Shared `vX.Y.Z` | `ink.rbxm`, `InkRoblox.rbxm`, `InkDebugger.rbxm` | `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SHA256SUMS` |
+| Editor `inkstudio-vX.Y.Z` | `InkStudio.rbxm` | `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SHA256SUMS` |
+
+Install the CLI through pesde. The [Ferry place](example/Ferry.rbxl) follows `main`. Older combined releases retain their original files.
+
 ## Local checks
 
 Install [Rokit](https://github.com/rojo-rbx/rokit) and run these commands from the repository root.
@@ -36,6 +47,7 @@ lune run tools/lune/check-plugin InkStudio.rbxm InkDebugger.rbxm
 For other changes, run the checks that apply.
 
 - Follow the [archive and consumer checks](README.md#build-and-test) for packages.
+- When the example or its bundled libraries change, run `rojo build example.project.json -o example/Ferry.rbxl` and include the updated place with the source. CI compares it with a fresh build.
 - Document public API members in source. The site generates the reference from these comments.
 - Update translations for editor text and check the layout in Studio.
 - Keep translated pages in sync. In `site/`, run `pnpm install --frozen-lockfile`, `pnpm build` and `pnpm test`.
