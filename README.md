@@ -135,8 +135,8 @@ Open **Plugins > ink** and choose **New project** or **Open example**. You can w
 
 If you use your own scripts, go straight to **Project > Libraries**.
 
-1. Choose **Set up NPC dialogue…** or **Project > Dialogue starter**. Select **Install starter** and allow **Script Injection** to install the game scripts.
-2. Noob is already in the scene. Press **Play**, walk up to Noob and choose **Talk**.
+1. Choose **Set up NPC dialogue…** on the welcome screen. If you already have a project, use **Project > Dialogue starter**. Select **Install starter** and allow **Script Injection** to install the game scripts.
+2. The starter adds a new Noob and keeps any existing characters. Press **Play**, walk up to the new Noob and choose **Talk**.
 3. Stop the test, edit `main.ink` and choose **Save project to place**. Save the place in Studio.
 
 If Studio blocks the scripts, open **Plugins > Manage Plugins** and enable **Script Injection** for **ink-luau**. Choose **Retry** in ink, or cancel to keep editing. Installing, updating and restoring libraries also uses this permission.

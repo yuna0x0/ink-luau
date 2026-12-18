@@ -1,5 +1,9 @@
 # Changelog
 
+## InkStudio 0.4.3 (2026-12-19)
+
+- **Set up NPC dialogue…** stays on the welcome screen when you install libraries first or already have a character named Noob. The setup dialog explains any conflicts before installation.
+
 ## InkStudio 0.4.2 (2026-12-19)
 
 - **Project > Libraries** lets you remove an unchanged library managed by InkStudio. The editor protects InkRoblox while the dialogue starter needs it. Removing InkDebugger keeps dialogue working. Reinstalling it can reconnect the starter. Both actions support Studio Undo and Redo.

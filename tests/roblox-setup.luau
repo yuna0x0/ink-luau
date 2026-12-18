@@ -35,6 +35,63 @@ local function checkImage(name: string)
 	assert(buffer.len(encoding:DecompressBuffer(bytes, algorithm)) == 448 * 448 * 4, name)
 end
 
+local function checkWelcome()
+	local unrelated = Instance.new("Folder")
+	unrelated.Name, unrelated.Parent = "ink", server
+	assert(Setup.canOffer())
+	unrelated:SetAttribute("InkProject", true)
+	assert(not Setup.canOffer())
+	unrelated:Destroy()
+	local orphan = Instance.new("Model")
+	orphan.Name, orphan.Parent = "Renamed NPC", workspace
+	orphan:SetAttribute("InkStarter", true)
+	assert(not Setup.canOffer() and Setup.inspect({}).problem == "starterPartial")
+	orphan:Destroy()
+	local runtime = Libraries.create("ink")
+	runtime.Name, runtime.Parent = "Renamed runtime", shared
+	assert(Setup.canOffer())
+	runtime:Destroy()
+	local scripts = game:GetService("ServerScriptService")
+	local debuggerOnly = Libraries.create("InkDebugger")
+	debuggerOnly.Parent = scripts
+	assert(Setup.canOffer())
+	debuggerOnly:Destroy()
+
+	-- Keep pre-existing objects in a separate undo step from starter installation.
+	local fixture = assert(History:TryBeginRecording("WelcomeFixture"))
+	local legacy = Instance.new("StringValue")
+	legacy.Name, legacy.Parent = "ferry", server
+	local handler = Instance.new("Script")
+	handler.Enabled = false
+	handler.Name, handler.Parent = "Server", scripts
+	local library = Libraries.create("InkRoblox")
+	library.Parent = shared
+	assert(Setup.isFerry() and not Setup.canOffer())
+	legacy:Destroy()
+	handler:Destroy()
+	assert(not Setup.isFerry() and Setup.canOffer())
+
+	local original = Instance.new("Model")
+	original.Name, original.Parent = "Noob", workspace
+	History:FinishRecording(fixture, Enum.FinishRecordingOperation.Commit)
+	assert(Setup.canOffer())
+	local reusePlan = Setup.inspect(Libraries.scan())
+	assert(not reusePlan.problem and reusePlan.library == library)
+	local story, npc = Setup.apply(ink, reusePlan)
+	assert(story and npc and npc ~= original and npc.Name == "Noob 2")
+	assert(original.Parent == workspace and not original:GetAttribute("InkStarter"))
+	assert(not Setup.canOffer())
+	local canUndo, action = History:GetCanUndo()
+	assert(canUndo and action == "InkSetup", tostring(action))
+	History:Undo()
+	task.wait()
+	assert(not npc.Parent and original.Parent == workspace and library.Parent == shared)
+	assert(Setup.canOffer())
+	original:Destroy()
+	library:Destroy()
+	assert(Setup.canOffer())
+end
+
 return function()
 	assert(game.PlaceId == 0 and game:GetService("RunService"):IsEdit())
 	assert(not server:FindFirstChild("InkStories") and #Libraries.scan() == 0)
@@ -50,27 +107,13 @@ return function()
 	assert(libraries.latest == bundled)
 	local installed = libraries.create("InkRoblox")
 	installed.Parent = shared
+	assert(setup.canOffer())
 	local review = setup.inspect(libraries.scan())
 	assert(not review.problem and review.library == installed and review.libraryVersion == bundled)
 	assert(installed:GetAttribute("InkVersion") == bundled)
 	installed:Destroy()
 	fixture:Destroy()
-	local unrelated = Instance.new("Folder")
-	unrelated.Name, unrelated.Parent = "ink", server
-	assert(Setup.canOffer())
-	unrelated:SetAttribute("InkProject", true)
-	assert(not Setup.canOffer())
-	unrelated:Destroy()
-	local orphan = Instance.new("Model")
-	orphan.Name, orphan.Parent = "Renamed NPC", workspace
-	orphan:SetAttribute("InkStarter", true)
-	assert(not Setup.canOffer() and Setup.inspect({}).problem == "starterPartial")
-	orphan:Destroy()
-	local runtime = Libraries.create("ink")
-	runtime.Name, runtime.Parent = "Renamed runtime", shared
-	assert(not Setup.canOffer())
-	runtime:Destroy()
-	assert(Setup.canOffer())
+	checkWelcome()
 	checkImage("character")
 	local count = 0
 	for locale in Language.all do
@@ -155,6 +198,7 @@ return function()
 	failedInstall("Permission denied when opening a file", "placeFailed")
 
 	local function blocked(key: string): Setup.Plan
+		assert(Setup.canOffer())
 		local current = Setup.inspect(Libraries.scan())
 		assert(current.mode == "new" and current.problem == key, tostring(current.problem))
 		assert(not Setup.apply(ink, current))
@@ -213,7 +257,6 @@ return function()
 	collision.Name, collision.Parent = "Noob", workspace
 	assert(blocked("starterOccupied").conflictAt == collision)
 	collision.Name, collision.Parent = "InkRoblox", shared
-	assert(not Setup.canOffer())
 	assert(not Setup.apply(ink, plan) and not server:FindFirstChild("InkStories"))
 	collision:Destroy()
 	local function occupied(custom: Script | LocalScript, parent: Instance)
@@ -221,7 +264,7 @@ return function()
 		custom.Enabled = false
 		custom.Source = "-- Game-owned dialogue"
 		custom.Parent = parent
-		assert(not Setup.canOffer() and not Setup.existing())
+		assert(not Setup.existing())
 		assert(blocked("starterOccupied").conflictAt == custom)
 		assert(custom.Parent == parent and custom.Source == "-- Game-owned dialogue")
 		assert(not custom:GetAttribute("InkStarter") and not custom:GetAttribute("InkStarterId"))

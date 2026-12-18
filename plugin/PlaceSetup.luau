@@ -107,22 +107,24 @@ local function starter(parent: Instance, class: string): (Instance?, boolean)
 	return found, false
 end
 
--- Only offer setup when the place has no ink content. This check never reads source.
-function Setup.canOffer(): boolean
+local function legacyFerry(): (StringValue?, Script?)
+	local legacy = unique(StorageService, "ferry")
+	local handler = unique(Server, "Server")
 	if
-		not RunService:IsEdit()
-		or Storage.validateName("Hello")
-		or Server:FindFirstChild("InkDebugger")
-		or Server:FindFirstChild("InkDialogue")
-		or PlayerScripts:FindFirstChild("InkDialogue")
-		or workspace:FindFirstChild("Noob")
-		or Replicated:FindFirstChild("InkRoblox")
+		legacy
+		and legacy:IsA("StringValue")
+		and handler
+		and handler:IsA("Script")
+		and Replicated:FindFirstChild("InkRoblox")
 	then
-		return false
+		return legacy, handler
 	end
-	return not Libraries.present(function(item)
-		return item:GetAttribute("InkStarter") == true or item:GetAttribute("InkProject") == true
-	end)
+	return nil, nil
+end
+
+-- The installation review checks name conflicts and library compatibility.
+function Setup.canOffer(): boolean
+	return RunService:IsEdit() and not Libraries.hasProjectOrStarter() and not legacyFerry()
 end
 
 -- Choose the appropriate menu label without reading any scripts.
@@ -135,13 +137,7 @@ function Setup.isFerry(): boolean
 			return true
 		end
 	end
-	local legacy = unique(StorageService, "ferry")
-	local handler = unique(Server, "Server")
-	return legacy ~= nil
-		and legacy:IsA("StringValue")
-		and handler ~= nil
-		and handler:IsA("Script")
-		and Replicated:FindFirstChild("InkRoblox") ~= nil
+	return legacyFerry() ~= nil
 end
 
 -- Follow explicit references only. A customized server can use other NPCs or story paths.
@@ -227,15 +223,8 @@ function Setup.inspect(entries: { Libraries.Entry }): Plan
 			return plan
 		end
 	end
-	local legacy = unique(StorageService, "ferry")
-	local handler = unique(Server, "Server")
-	if
-		legacy
-		and legacy:IsA("StringValue")
-		and handler
-		and handler:IsA("Script")
-		and Replicated:FindFirstChild("InkRoblox")
-	then
+	local legacy, handler = legacyFerry()
+	if legacy and handler then
 		plan.mode = "migrate"
 		plan.legacy = legacy
 		plan.source = legacy.Value

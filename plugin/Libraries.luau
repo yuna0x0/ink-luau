@@ -403,49 +403,39 @@ local function visible(root: Instance): boolean
 	return false
 end
 
--- Discover the concrete modules behind package aliases, including renamed roots.
-local function candidates(
-	visit: (Instance, string) -> boolean,
-	marked: ((Instance) -> boolean)?
-): boolean
+local function searchPlace(visit: (Instance) -> boolean): boolean
 	for _, service in game:GetChildren() do
 		if not services[service.ClassName] then
 			continue
 		end
 		for _, root in service:GetDescendants() do
-			if
-				marked
-				and (root:IsA("Folder") or root:IsA("BaseScript") or root:IsA("Model"))
-				and marked(root)
-				and visible(root)
-			then
+			if visit(root) then
 				return true
-			end
-			if not (root:IsA("Folder") or root:IsA("ModuleScript")) then
-				continue
-			end
-			local kind = library(root)
-			if kind and visible(root) then
-				if visit(root, kind) then
-					return true
-				end
 			end
 		end
 	end
 	return false
 end
 
--- First launch checks the tree only. Opening the manager requests source details.
-function Libraries.present(marked: ((Instance) -> boolean)?): boolean
-	return candidates(function()
-		return true
-	end, marked)
+-- Check for saved projects and starter remnants without inspecting library source.
+function Libraries.hasProjectOrStarter(): boolean
+	return searchPlace(function(item)
+		return (item:IsA("Folder") or item:IsA("BaseScript") or item:IsA("Model"))
+			and (item:GetAttribute("InkProject") == true or item:GetAttribute("InkStarter") == true)
+			and visible(item)
+	end)
 end
 
+-- Discover the concrete modules behind package aliases, including renamed roots.
 function Libraries.scan(): { Entry }
 	local entries: { Entry } = {}
-	candidates(function(root, kind)
-		table.insert(entries, inspect(root, kind))
+	searchPlace(function(root)
+		if root:IsA("Folder") or root:IsA("ModuleScript") then
+			local kind = library(root)
+			if kind and visible(root) then
+				table.insert(entries, inspect(root, kind))
+			end
+		end
 		return false
 	end)
 	table.sort(entries, function(a: Entry, b: Entry)
