@@ -70,11 +70,11 @@ Eine Geschichte, die du im Editor in Studio speicherst, ändert den Place und ni
 rojo serve
 ```
 
-Verbinde das Rojo-Plugin in Studio. Eine Änderung, die du in einer Datei speicherst, erreicht den Place, und ein im Editor geöffnetes Projekt folgt ihr. Text, den du im Editor nicht gespeichert hast, bleibt erhalten. Wenn sich dieselbe Datei im Editor und auf dem Datenträger geändert hat, behält der Editor deinen Text als lokalen Entwurf.
+Verbinde das Rojo-Plugin in Studio. Wenn du eine Datei auf der Festplatte speicherst, wird die offene Geschichte aktualisiert. Bei Konflikten bleiben ungespeicherte Änderungen als lokaler Entwurf erhalten.
 
 <Screenshot name="editor-rojo" alt="In Zed und in der Vorschau von InkStudio legt die letzte Fähre um Mitternacht ab." />
 
-Solange das Projekt geöffnet ist, schreibt der Editor nach einer solchen Änderung auch einen neuen Stand in `Compiled`, als einen Schritt, den Studio rückgängig machen kann. Der Stand entsteht aus den gespeicherten Dateien. Ungespeicherter Text im Editor gehört nicht dazu. Dateien, die sich nicht kompilieren lassen, lassen den gespeicherten Stand unverändert. Um das abzuschalten, deaktiviere **Nach externen Änderungen neu bauen** in den Einstellungen des Editors.
+InkStudio baut `Compiled` nur aus gespeicherten Dateien neu. Du kannst den Vorgang in Studio rückgängig machen. Bei Fehlern bleibt die letzte funktionierende Version erhalten. Für manuelle Builds deaktiviere **Bei externen Änderungen neu bauen** in den Einstellungen.
 
 Der Status **Gespeichert. Spiel nutzt alten Stand.** bedeutet, dass `Compiled` älter ist als die ink-Dateien. Führe den Kompilierbefehl erneut aus. Wenn die Projektdatei keinen Eintrag `Compiled` hat, wähle **Projekt im Place speichern**.
 

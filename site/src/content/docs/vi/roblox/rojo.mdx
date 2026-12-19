@@ -70,11 +70,11 @@ Truyện được lưu từ trình soạn thảo trong Studio thay đổi địa
 rojo serve
 ```
 
-Kết nối plugin Rojo trong Studio. Thay đổi bạn lưu vào một tệp sẽ đến địa điểm, và dự án đang mở trong trình soạn thảo sẽ cập nhật theo. Văn bản bạn chưa lưu trong trình soạn thảo được giữ nguyên. Nếu cùng một tệp thay đổi cả trong trình soạn thảo lẫn trên đĩa, trình soạn thảo giữ văn bản của bạn dưới dạng bản nháp cục bộ.
+Kết nối plugin Rojo trong Studio. Khi bạn lưu tệp trên đĩa, truyện đang mở sẽ cập nhật. Nếu có xung đột, InkStudio giữ phần chưa lưu dưới dạng bản nháp cục bộ.
 
 <Screenshot name="editor-rojo" alt="Cả Zed và bản xem trước trong InkStudio đều cho thấy chuyến phà cuối rời bến lúc nửa đêm." />
 
-Khi dự án đang mở, trình soạn thảo cũng ghi một bản dựng mới vào `Compiled` sau thay đổi như vậy, dưới dạng một bước mà Studio có thể hoàn tác. Bản dựng được tạo từ các tệp đã lưu. Văn bản chưa lưu trong trình soạn thảo không nằm trong đó. Các tệp không biên dịch được sẽ để nguyên bản dựng đã lưu. Để tắt, hãy bỏ chọn **Dựng lại sau thay đổi từ bên ngoài** trong cài đặt của trình soạn thảo.
+InkStudio chỉ dùng các tệp đã lưu để dựng lại `Compiled`. Bạn có thể hoàn tác trong Studio. Nếu biên dịch thất bại, bản dựng hoạt động gần nhất vẫn được giữ lại. Để tắt chế độ tự động, bỏ chọn **Dựng lại khi có thay đổi từ bên ngoài** trong phần cài đặt.
 
 Trạng thái **Đã lưu. Trò chơi dùng bản trước.** có nghĩa là `Compiled` cũ hơn các tệp ink. Hãy chạy lại lệnh biên dịch. Nếu tệp dự án không có mục `Compiled`, hãy chọn **Lưu dự án vào địa điểm**.
 

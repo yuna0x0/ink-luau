@@ -16,7 +16,7 @@ Cài ink-luau từ <a href={creatorStore}>Roblox Creator Store</a>. Trong Studio
 <details>
 <summary>Cài đặt từ tệp</summary>
 
-Chép [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) vào thư mục Plugins cục bộ của Studio, rồi khởi động lại Studio.
+Chép [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) vào thư mục Plugins cục bộ của Studio, rồi khởi động lại Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Bắt đầu một dòng bằng `*` để [cho người chơi một lựa chọn
 
 <Screenshot name="editor" alt="Trình soạn thảo ink trong Roblox Studio, với truyện ở bên trái và bản xem trước ở bên phải" />
 
-Tìm kiếm dùng văn bản đã chọn hoặc từ tại con trỏ.
-
-Chọn các dòng trong `pier`, sau đó chọn **Chỉnh sửa > Tìm trong vùng chọn**. Biểu tượng cạnh nút đóng sẽ sáng lên. Khi bạn thay thế cả ba từ “vé”, từ “vé” trong `crossing` vẫn giữ nguyên. Nhấp vào biểu tượng này để chuyển giữa tìm trong vùng chọn và tìm trong toàn bộ tệp.
-
-<Screenshot name="editor-search" alt="Kết quả tìm trong vùng chọn là 1/3. Từ “vé” được tô sáng ở dòng 5, 7 và 10. Dòng 18 nằm ngoài vùng chọn." />
-
-Trong ô tìm kiếm, Enter chọn kết quả tiếp theo và Shift+Enter chọn kết quả trước đó. Trong ô thay thế, Enter thay một kết quả và chuyển đến kết quả tiếp theo. Shift+Enter chèn dấu xuống dòng.
-
-Ctrl+Enter chèn dấu xuống dòng trong cả hai ô. Nếu Studio không nhận ra phím bổ trợ, hãy nhấp vào mũi tên cạnh ô rồi chọn **Chèn dấu xuống dòng**. Trình đơn này cũng liệt kê các mục đã nhập gần đây. Escape đưa bạn về mã nguồn.
-
-Trong cả hai ô, nhấn ↑ ở dòng đầu để xem mục cũ hơn hoặc ↓ ở dòng cuối để xem mục mới hơn. Ở các dòng khác, phím mũi tên di chuyển con trỏ. Khi đi qua mục mới nhất, bạn sẽ thấy lại nội dung đang gõ.
-
-Mỗi ô giữ tối đa 20 mục trong bộ nhớ cho đến khi bạn đóng dự án. Trong **Cài đặt > Xóa lịch sử tìm kiếm và thay thế**, bạn có thể xóa lịch sử của một hoặc cả hai ô. Nội dung hiện tại trong hai ô vẫn được giữ nguyên.
-
 Trong **Dự án > Mở dự án**, chọn một dự án để mở. Dùng biểu tượng bút chì để đổi tên thư mục hoặc biểu tượng thùng rác để xóa dự án. Các thay đổi chưa lưu vẫn mở dưới dạng bản nháp.
 
 <Screenshot name="editor-open" alt="Danh sách dự án đã lưu với nút đổi tên và xóa ở mỗi dòng. Dự án Hello đang mở." />
 
 Nếu dự án đang được liên kết, hãy vào **Dự án > Mẫu hội thoại > Truyện đã liên kết** và chọn **Hủy liên kết** bên cạnh dự án. Nếu đây là câu chuyện cuối cùng, hãy liên kết một câu chuyện khác hoạt động được trước hoặc chọn **Gỡ mẫu**. Trong Studio, bạn có thể hoàn tác riêng thao tác hủy liên kết và thao tác xóa.
+
+## Tìm và thay thế
+
+Tìm kiếm dùng văn bản đã chọn hoặc từ tại con trỏ.
+
+Chọn văn bản rồi chọn **Chỉnh sửa > Tìm trong vùng chọn**. Phạm vi tìm kiếm được tô sáng. Nhấp vào biểu tượng đang bật để tìm trong toàn bộ tệp.
+
+<Screenshot name="editor-search" alt="Kết quả tìm trong vùng chọn là 1/3. Từ “vé” được tô sáng ở dòng 5, 7 và 10. Dòng 18 nằm ngoài vùng chọn." />
+
+| Phím | Tìm | Thay thế |
+| --- | --- | --- |
+| Enter | Kết quả tiếp theo | Thay thế và chuyển tiếp |
+| Shift+Enter | Kết quả trước | Xuống dòng |
+| Ctrl+Enter | Xuống dòng | Xuống dòng |
+
+Nhấn Escape để trở lại văn bản. Menu mũi tên có lệnh **Chèn dấu xuống dòng** và các mục gần đây.
+
+Nhấn ↑ ở dòng đầu để xem mục cũ hơn hoặc ↓ ở dòng cuối để tiến tới mục mới hơn. Qua mục mới nhất, bản nháp của bạn sẽ hiện lại.
+
+Mỗi ô giữ tối đa 20 mục cho đến khi đóng dự án. Vào **Cài đặt > Lịch sử tìm kiếm và thay thế > Xóa…** để xóa một hoặc cả hai danh sách.
 
 ## Lưu và khôi phục dự án
 
@@ -174,9 +180,11 @@ Tệp `.ink` mới được lưu dưới dạng `StringValue` trong `Sources`. L
 
 Sau lần lưu dự án đầu tiên, nhấp chuột phải vào một thẻ và chọn **Lưu tệp vào địa điểm** để chỉ lưu tệp đó.
 
+Nhấp chuột phải vào tệp trong thanh bên rồi chọn **Bỏ thay đổi…**. Để áp dụng cho cả dự án, nhấp chuột phải vào số bên cạnh **Lọc tệp** rồi chọn **Bỏ tất cả thay đổi…**.
+
 Khi bạn hoàn tác hoặc làm lại trong Studio, dự án đang mở sẽ cập nhật theo. Nếu có xung đột với nội dung chưa lưu, ink giữ các tệp đang mở dưới dạng bản nháp.
 
-Thay đổi mà công cụ khác thực hiện trên dự án đã lưu, chẳng hạn [đồng bộ bằng Rojo](../rojo/), cũng cập nhật dự án đang mở theo cách đó. Sau đó trình soạn thảo dựng lại câu chuyện từ các tệp đã lưu. Để tắt, hãy mở phần cài đặt và bỏ chọn **Dựng lại sau thay đổi từ bên ngoài**.
+Sau khi [đồng bộ với Rojo](../rojo/), InkStudio dựng lại truyện từ các tệp đã lưu. Để tắt, bỏ chọn **Dựng lại khi có thay đổi từ bên ngoài** trong phần cài đặt.
 
 Thiếu nội dung đã sửa? Hãy kiểm tra **Dự án > Bản nháp cục bộ** trên cùng thiết bị. Bản nháp được khôi phục sẽ mở dưới dạng một bản sao riêng.
 

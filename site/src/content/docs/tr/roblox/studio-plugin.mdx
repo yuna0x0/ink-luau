@@ -16,7 +16,7 @@ ink-luau eklentisini <a href={creatorStore}>Roblox Creator Store</a> üzerinden 
 <details>
 <summary>Dosyadan yükleme</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Bir ink projesi, bir veya daha fazla `.ink` dosyasından oluşan tek bir hikâye
 
 <Screenshot name="editor" alt="Roblox Studio'daki ink düzenleyicisi, solda bir hikâye ve sağda önizlemesi" />
 
-Arama, seçili metni veya imlecin altındaki sözcüğü kullanır.
-
-`pier` içindeki satırları seçip **Düzen > Seçimde bul** komutunu çalıştırın. Kapat düğmesinin yanındaki simge vurgulanır. Üç “bilet” eşleşmesini de değiştirdiğinizde `crossing` içindeki “bilet” aynı kalır. Arama kapsamını seçim ile tüm dosya arasında değiştirmek için simgeye tıklayın.
-
-<Screenshot name="editor-search" alt="Seçimde arama sonucu 1/3. 5, 7 ve 10. satırlarda “bilet” vurgulanır. 18. satır seçimin dışındadır." />
-
-Arama alanında Enter sonraki eşleşmeyi, Shift+Enter önceki eşleşmeyi seçer. Değiştirme alanında Enter bir eşleşmeyi değiştirir ve sonrakine geçer. Shift+Enter satır sonu ekler.
-
-Ctrl+Enter iki alana da satır sonu ekler. Studio değiştirici tuşu algılamazsa alanın yanındaki oka tıklayıp **Satır sonu ekle** seçeneğini kullanın. Bu menü son girdileri de gösterir. Escape ile kaynak metne dönersiniz.
-
-Her iki alanda da ilk satırda ↑ ile eski bir girdiye, son satırda ↓ ile daha yeni bir girdiye geçin. Diğer satırlarda ok tuşları imleci taşır. En yeni girdiyi geçince yazmakta olduğunuz metin geri gelir.
-
-Her alan, projeyi kapatana kadar bellekte en fazla 20 girdi tutar. **Ayarlar > Arama ve değiştirme geçmişini temizle** menüsünden geçmişlerden birini veya her ikisini temizleyebilirsiniz. İki alandaki metin de korunur.
-
 **Proje > Proje aç** menüsünde açmak istediğiniz projeyi seçin. Klasörü yeniden adlandırmak için kalem simgesini, projeyi silmek için çöp kutusu simgesini kullanın. Kaydedilmemiş değişiklikler taslak olarak açık kalır.
 
 <Screenshot name="editor-open" alt="Her projenin yanında yeniden adlandırma ve silme düğmeleri bulunan kayıtlı projeler listesi. Hello açık." />
 
 Proje bağlıysa **Proje > Diyalog şablonu > Bağlı hikâyeler** menüsünde projenin yanındaki **Bağlantıyı kes** seçeneğini seçin. Son hikâyeyse önce çalışan başka bir hikâye bağlayın veya **Şablonu kaldır** seçeneğini seçin. Studio’da bağlantıyı kaldırma ve silme işlemlerini ayrı ayrı geri alabilirsiniz.
+
+## Bul ve değiştir
+
+Arama, seçili metni veya imlecin altındaki sözcüğü kullanır.
+
+Metni seçip **Düzen > Seçimde bul** komutunu kullanın. Arama vurgulanan alanla sınırlıdır. Tüm dosyada aramak için etkin simgeye tıklayın.
+
+<Screenshot name="editor-search" alt="Seçimde arama sonucu 1/3. 5, 7 ve 10. satırlarda “bilet” vurgulanır. 18. satır seçimin dışındadır." />
+
+| Tuş | Bul | Değiştir |
+| --- | --- | --- |
+| Enter | Sonraki eşleşme | Değiştir ve ilerle |
+| Shift+Enter | Önceki eşleşme | Yeni satır |
+| Ctrl+Enter | Yeni satır | Yeni satır |
+
+Escape ile metne dönün. Ok menüsünde **Satır sonu ekle** komutu ve son girdiler yer alır.
+
+İlk satırda ↑ önceki girdileri getirir. Son satırda ↓ daha yeni girdilere geçer ve en yenisinden sonra taslağınızı geri getirir.
+
+Proje kapanana kadar her alanda en fazla 20 girdi tutulur. **Ayarlar > Bul ve değiştir geçmişi > Temizle…** bölümünde bir veya iki listeyi temizleyin.
 
 ## Projeyi kaydetme ve kurtarma
 
@@ -174,9 +180,11 @@ Yeni `.ink` dosyaları `Sources` altında `StringValue` olarak kaydedilir. Metin
 
 İlk kayıttan sonra tek bir dosyayı kaydetmek için sekmesine sağ tıklayıp **Dosyayı yere kaydet** seçeneğini seçin.
 
+Kenar çubuğundaki bir dosyaya sağ tıklayıp **Değişiklikleri at…** seçeneğini belirleyin. Tüm proje için **Dosyaları filtrele** yanındaki sayıya sağ tıklayıp **Tüm değişiklikleri at…** seçeneğini belirleyin.
+
 Studio’da değişiklikleri geri aldığında veya yinelediğinde açık proje güncellenir. Kaydedilmemiş değişikliklerle çakışma olursa dosyaların taslak olarak açık kalır.
 
-Başka bir aracın kayıtlı projede yaptığı değişiklik, örneğin bir [Rojo eşitlemesi](../rojo/), açık projeyi aynı şekilde günceller. Düzenleyici ardından hikâyeyi kayıtlı dosyalardan yeniden oluşturur. Bunu kapatmak için ayarları aç ve **Dış değişikliklerden sonra yeniden oluştur** seçeneğinin işaretini kaldır.
+[Rojo eşitlemesinden](../rojo/) sonra InkStudio hikâyeyi kayıtlı dosyalardan yeniden oluşturur. Kapatmak için ayarlarda **Dış değişikliklerde yeniden oluştur** seçimini kaldırın.
 
 Değişiklikler eksik mi? Aynı cihazda **Proje > Yerel taslaklar** bölümüne bakın. Geri yüklenen taslak ayrı bir kopya olarak açılır.
 

@@ -16,7 +16,7 @@ Instala ink-luau desde <a href={creatorStore}>Roblox Creator Store</a>. En Studi
 <details>
 <summary>Instalar desde un archivo</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Empieza una línea con `*` para [ofrecer una opción al jugador](../../getting-s
 
 <Screenshot name="editor" alt="El editor de ink en Roblox Studio, con una historia a la izquierda y su vista previa a la derecha" />
 
-La búsqueda toma la selección o la palabra bajo el cursor.
-
-Selecciona las líneas de `pier` y elige **Editar > Buscar en la selección**. Se resalta el icono junto al botón de cierre. Al reemplazar las tres coincidencias de «pasaje», la de `crossing` queda intacta. Pulsa el icono para alternar entre la selección y todo el archivo.
-
-<Screenshot name="editor-search" alt="La búsqueda en la selección indica 1/3. Se resalta «pasaje» en las líneas 5, 7 y 10. La línea 18 queda fuera de la selección." />
-
-En el campo de búsqueda, Enter selecciona la siguiente coincidencia y Shift+Enter la anterior. En el de reemplazo, Enter reemplaza una coincidencia y avanza. Shift+Enter inserta un salto de línea.
-
-Ctrl+Enter inserta un salto de línea en ambos campos. Si Studio no detecta la tecla modificadora, abre la flecha junto al campo y elige **Insertar salto de línea**. El mismo menú muestra las entradas recientes. Escape vuelve al código fuente.
-
-En ambos campos, pulsa ↑ en la primera línea para recuperar una entrada anterior o ↓ en la última para avanzar. En las demás líneas, las flechas mueven el cursor. Tras la entrada más reciente se recupera lo que estabas escribiendo.
-
-Cada campo conserva hasta 20 entradas en memoria hasta que cierres el proyecto. En **Ajustes > Borrar el historial de búsqueda y reemplazo** puedes borrar uno o ambos historiales. Se mantiene el texto de ambos campos.
-
 En **Proyecto > Abrir proyecto**, selecciona un proyecto para abrirlo. Usa el lápiz para cambiar el nombre de su carpeta o la papelera para eliminar el proyecto. Los cambios sin guardar quedan abiertos como borrador.
 
 <Screenshot name="editor-open" alt="Proyectos guardados con botones para cambiar el nombre o eliminar cada proyecto. Hello está abierto." />
 
 Si el proyecto está vinculado, ve a **Proyecto > Plantilla de diálogo > Historias vinculadas** y elige **Desvincular** junto al proyecto. Si es la última historia, vincula primero otra que funcione o elige **Quitar plantilla**. En Studio puedes deshacer la desvinculación y la eliminación por separado.
+
+## Buscar y reemplazar
+
+La búsqueda toma la selección o la palabra bajo el cursor.
+
+Selecciona el texto y elige **Editar > Buscar en la selección**. La búsqueda se limita al área sombreada. Haz clic en el icono activo para buscar en todo el archivo.
+
+<Screenshot name="editor-search" alt="La búsqueda en la selección indica 1/3. Se resalta «pasaje» en las líneas 5, 7 y 10. La línea 18 queda fuera de la selección." />
+
+| Tecla | Buscar | Reemplazar |
+| --- | --- | --- |
+| Enter | Siguiente coincidencia | Reemplazar y avanzar |
+| Shift+Enter | Coincidencia anterior | Salto de línea |
+| Ctrl+Enter | Salto de línea | Salto de línea |
+
+Escape vuelve al código. El menú de la flecha ofrece **Insertar salto de línea** y las entradas recientes.
+
+Usa ↑ en la primera línea para ver entradas anteriores y ↓ en la última para avanzar. Después de la más reciente vuelve tu borrador.
+
+Cada campo guarda hasta 20 entradas hasta que cierres el proyecto. En **Ajustes > Historial de búsqueda y reemplazo > Borrar…** puedes borrar una lista o ambas.
 
 ## Guardar y recuperar un proyecto
 
@@ -174,9 +180,11 @@ Los archivos `.ink` nuevos se guardan como objetos `StringValue` en `Sources`. G
 
 Para guardar un solo archivo después, haz clic derecho en su pestaña y elige **Guardar archivo en el lugar**.
 
+Haz clic derecho en un archivo de la barra lateral y elige **Descartar cambios…**. Para todo el proyecto, haz clic derecho en el contador junto a **Filtrar archivos** y elige **Descartar todos los cambios…**.
+
 Deshacer y rehacer en Studio actualiza el proyecto abierto. Si hay un conflicto con cambios sin guardar, ink mantiene tus archivos abiertos como borrador.
 
-Un cambio que otra herramienta hace en el proyecto guardado, como una [sincronización con Rojo](../rojo/), actualiza el proyecto abierto de la misma manera. Después, el editor reconstruye la historia a partir de los archivos guardados. Para desactivarlo, abre los ajustes y desmarca **Reconstruir tras cambios externos**.
+Tras una [sincronización con Rojo](../rojo/), InkStudio reconstruye la historia a partir de los archivos guardados. Para evitarlo, desmarca **Reconstruir al detectar cambios externos** en los ajustes.
 
 ¿Faltan cambios? Consulta **Proyecto > Borradores locales** en el mismo dispositivo. Al restaurar un borrador se abre una copia independiente.
 

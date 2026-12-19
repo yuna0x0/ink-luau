@@ -16,7 +16,7 @@ Installez ink-luau depuis le <a href={creatorStore}>Roblox Creator Store</a>. Da
 <details>
 <summary>Installer à partir d’un fichier</summary>
 
-Copiez [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) dans le dossier local des plugins de Studio, puis redémarrez Studio.
+Copiez [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) dans le dossier local des plugins de Studio, puis redémarrez Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Commencez une ligne par `*` pour [proposer un choix au joueur](../../getting-sta
 
 <Screenshot name="editor" alt="L’éditeur ink dans Roblox Studio, avec une histoire à gauche et son aperçu à droite" />
 
-La recherche reprend la sélection ou le mot sous le curseur.
-
-Sélectionnez les lignes de `pier`, puis choisissez **Édition > Rechercher dans la sélection**. L’icône à côté du bouton de fermeture s’allume. Si vous remplacez les trois occurrences de « billet », celle de `crossing` reste intacte. Cliquez sur cette icône pour passer de la sélection au fichier entier et inversement.
-
-<Screenshot name="editor-search" alt="La recherche dans la sélection indique 1/3. Le mot « billet » est surligné aux lignes 5, 7 et 10. La ligne 18 est hors de la sélection." />
-
-Dans le champ de recherche, Enter sélectionne l’occurrence suivante et Shift+Enter la précédente. Dans le champ de remplacement, Enter remplace une occurrence et passe à la suivante. Shift+Enter insère un saut de ligne.
-
-Ctrl+Enter insère un saut de ligne dans les deux champs. Si Studio ne détecte pas la touche de modification, cliquez sur la flèche à côté du champ et choisissez **Insérer un saut de ligne**. Ce menu contient aussi les saisies récentes. Escape revient au texte source.
-
-Dans les deux champs, appuyez sur ↑ à la première ligne pour retrouver une saisie plus ancienne ou sur ↓ à la dernière pour avancer. Ailleurs, les flèches déplacent le curseur. Après la saisie la plus récente, vous retrouvez le texte en cours de rédaction.
-
-Chaque champ garde en mémoire jusqu’à 20 saisies jusqu’à la fermeture du projet. Dans **Paramètres > Effacer les historiques de recherche et de remplacement**, vous pouvez effacer un seul historique ou les deux. Le texte des champs reste en place.
-
 Dans **Projet > Ouvrir un projet**, sélectionne un projet pour l’ouvrir. Utilise le crayon pour renommer son dossier ou la corbeille pour supprimer le projet. Les modifications non enregistrées restent ouvertes sous forme de brouillon.
 
 <Screenshot name="editor-open" alt="Projets enregistrés avec des boutons pour les renommer ou les supprimer. Hello est ouvert." />
 
 Si le projet est lié, ouvre **Projet > Modèle de dialogue > Histoires liées** et choisis **Dissocier** à côté du projet. S’il s’agit de la dernière histoire, lie d’abord une autre histoire fonctionnelle ou choisis **Retirer le modèle**. Dans Studio, tu peux annuler la dissociation et la suppression séparément.
+
+## Rechercher et remplacer
+
+La recherche reprend la sélection ou le mot sous le curseur.
+
+Sélectionnez le texte, puis choisissez **Édition > Rechercher dans la sélection**. La recherche se limite à la zone surlignée. Cliquez sur l’icône active pour parcourir tout le fichier.
+
+<Screenshot name="editor-search" alt="La recherche dans la sélection indique 1/3. Le mot « billet » est surligné aux lignes 5, 7 et 10. La ligne 18 est hors de la sélection." />
+
+| Touche | Rechercher | Remplacer |
+| --- | --- | --- |
+| Enter | Résultat suivant | Remplacer et avancer |
+| Shift+Enter | Résultat précédent | Saut de ligne |
+| Ctrl+Enter | Saut de ligne | Saut de ligne |
+
+Escape ramène au texte. Le menu de la flèche propose **Insérer un saut de ligne** et les saisies récentes.
+
+Sur la première ligne, ↑ rappelle les anciennes saisies. Sur la dernière, ↓ avance vers les plus récentes, puis rétablit votre brouillon.
+
+Chaque champ garde jusqu’à 20 saisies jusqu’à la fermeture du projet. Dans **Paramètres > Historique de recherche et de remplacement > Effacer…**, effacez une liste ou les deux.
 
 ## Enregistrer et récupérer un projet
 
@@ -174,9 +180,11 @@ Les nouveaux fichiers `.ink` sont enregistrés sous `Sources` dans des objets `S
 
 Pour enregistrer ensuite un seul fichier, faites un clic droit sur son onglet et choisissez **Enregistrer le fichier dans la place**.
 
+Faites un clic droit sur un fichier dans la barre latérale et choisissez **Abandonner les modifications…**. Pour tout le projet, faites un clic droit sur le compteur à côté de **Filtrer les fichiers** et choisissez **Abandonner toutes les modifications…**.
+
 Les commandes Annuler et Rétablir de Studio mettent à jour le projet ouvert. En cas de conflit avec des modifications non enregistrées, ink garde vos fichiers ouverts comme brouillon.
 
-Une modification qu’un autre outil apporte au projet enregistré, comme une [synchronisation avec Rojo](../rojo/), met à jour le projet ouvert de la même façon. L’éditeur reconstruit ensuite l’histoire à partir des fichiers enregistrés. Pour désactiver ce comportement, ouvrez les paramètres et décochez **Reconstruire après un changement externe**.
+Après une [synchronisation avec Rojo](../rojo/), InkStudio reconstruit le récit à partir des fichiers enregistrés. Pour désactiver cette option, décochez **Reconstruire après une modification externe** dans les paramètres.
 
 Des modifications manquent ? Consultez **Projet > Brouillons locaux** sur le même appareil. La restauration ouvre une copie distincte du brouillon.
 

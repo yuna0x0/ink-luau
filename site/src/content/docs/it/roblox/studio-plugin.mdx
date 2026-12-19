@@ -16,7 +16,7 @@ Installa ink-luau dal <a href={creatorStore}>Roblox Creator Store</a>. In Studio
 <details>
 <summary>Installa da un file</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) nella cartella locale dei plugin di Studio e riavvia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) nella cartella locale dei plugin di Studio e riavvia Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Inizia una riga con `*` per [offrire una scelta al giocatore](../../getting-star
 
 <Screenshot name="editor" alt="L'editor ink in Roblox Studio, con una storia a sinistra e la sua anteprima a destra" />
 
-La ricerca usa la selezione o la parola sotto il cursore.
-
-Seleziona le righe di `pier`, poi scegli **Modifica > Cerca nella selezione**. L’icona accanto al pulsante di chiusura si illumina. Se sostituisci tutte e tre le occorrenze di «biglietto», quella in `crossing` rimane invariata. Fai clic sull’icona per passare dalla selezione all’intero file e viceversa.
-
-<Screenshot name="editor-search" alt="La ricerca nella selezione indica 1/3. «Biglietto» è evidenziato alle righe 5, 7 e 10. La riga 18 è fuori dalla selezione." />
-
-Nel campo di ricerca, Enter seleziona l’occorrenza successiva e Shift+Enter quella precedente. Nel campo di sostituzione, Enter sostituisce un’occorrenza e passa alla successiva. Shift+Enter inserisce un’interruzione di riga.
-
-Ctrl+Enter inserisce un’interruzione di riga in entrambi i campi. Se Studio non rileva il tasto modificatore, fai clic sulla freccia accanto al campo e scegli **Inserisci interruzione di riga**. Lo stesso menu mostra le voci recenti. Escape torna al sorgente.
-
-In entrambi i campi, premi ↑ sulla prima riga per richiamare una voce precedente o ↓ sull’ultima per avanzare. Sulle altre righe le frecce spostano il cursore. Dopo la voce più recente ritrovi il testo che stavi scrivendo.
-
-Ogni campo conserva in memoria fino a 20 voci finché non chiudi il progetto. In **Impostazioni > Cancella cronologia di ricerca e sostituzione** puoi cancellare una o entrambe le cronologie. Il testo nei due campi rimane invariato.
-
 In **Progetto > Apri progetto**, seleziona un progetto per aprirlo. Usa la matita per rinominare la cartella o il cestino per eliminare il progetto. Le modifiche non salvate restano aperte come bozza.
 
 <Screenshot name="editor-open" alt="Progetti salvati con pulsanti per rinominare o eliminare ciascun progetto. Hello è aperto." />
 
 Se il progetto è collegato, vai a **Progetto > Modello di dialogo > Storie collegate** e scegli **Scollega** accanto al progetto. Se è l’ultima storia, collega prima un’altra storia funzionante o scegli **Rimuovi modello**. In Studio puoi annullare separatamente lo scollegamento e l’eliminazione.
+
+## Trova e sostituisci
+
+La ricerca usa la selezione o la parola sotto il cursore.
+
+Seleziona il testo e scegli **Modifica > Cerca nella selezione**. La ricerca resta limitata all’area evidenziata. Fai clic sull’icona attiva per cercare in tutto il file.
+
+<Screenshot name="editor-search" alt="La ricerca nella selezione indica 1/3. «Biglietto» è evidenziato alle righe 5, 7 e 10. La riga 18 è fuori dalla selezione." />
+
+| Tasto | Trova | Sostituisci |
+| --- | --- | --- |
+| Enter | Risultato successivo | Sostituisci e avanza |
+| Shift+Enter | Risultato precedente | A capo |
+| Ctrl+Enter | A capo | A capo |
+
+Escape torna al testo. Il menu della freccia contiene **Inserisci interruzione di riga** e le voci recenti.
+
+Premi ↑ sulla prima riga per le voci precedenti o ↓ sull’ultima per avanzare. Dopo la voce più recente riappare la bozza.
+
+Ogni campo conserva fino a 20 voci fino alla chiusura del progetto. Da **Impostazioni > Cronologia di ricerca e sostituzione > Svuota…** puoi svuotare uno o entrambi gli elenchi.
 
 ## Salva e recupera un progetto
 
@@ -174,9 +180,11 @@ I nuovi file `.ink` sono salvati come `StringValue` in `Sources`. Per salvare il
 
 Dopo il primo salvataggio, fai clic destro su una scheda e scegli **Salva file nel place** per salvare solo quel file.
 
+Fai clic destro su un file nella barra laterale e scegli **Scarta modifiche…**. Per l’intero progetto, fai clic destro sul numero accanto a **Filtra file** e scegli **Scarta tutte le modifiche…**.
+
 I comandi Annulla e Ripristina di Studio aggiornano il progetto aperto. In caso di conflitto con modifiche non salvate, ink mantiene i file aperti come bozza.
 
-Una modifica che un altro strumento apporta al progetto salvato, come una [sincronizzazione con Rojo](../rojo/), aggiorna il progetto aperto allo stesso modo. L'editor ricostruisce poi la storia dai file salvati. Per disattivarlo, apri le impostazioni e deseleziona **Ricostruisci dopo modifiche esterne**.
+Dopo una [sincronizzazione con Rojo](../rojo/), InkStudio ricostruisce la storia dai file salvati. Per impedirlo, disattiva **Ricostruisci dopo modifiche esterne** nelle impostazioni.
 
 Mancano modifiche? Controlla **Progetto > Bozze locali** sullo stesso dispositivo. Quando ripristini una bozza, si apre una copia separata.
 

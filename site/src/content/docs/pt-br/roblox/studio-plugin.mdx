@@ -16,7 +16,7 @@ Instale o ink-luau pela <a href={creatorStore}>Roblox Creator Store</a>. No Stud
 <details>
 <summary>Instalar a partir de um arquivo</summary>
 
-Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
+Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Comece uma linha com `*` para [oferecer uma escolha ao jogador](../../getting-st
 
 <Screenshot name="editor" alt="O editor de ink no Roblox Studio, com uma história à esquerda e a prévia à direita" />
 
-A busca usa a seleção ou a palavra sob o cursor.
-
-Selecione as linhas de `pier` e escolha **Editar > Localizar na seleção**. O ícone ao lado do botão de fechar fica destacado. Ao substituir as três ocorrências de “passagem”, a de `crossing` permanece intacta. Clique no ícone para alternar entre a seleção e o arquivo inteiro.
-
-<Screenshot name="editor-search" alt="A busca na seleção indica 1/3. A palavra “passagem” está destacada nas linhas 5, 7 e 10. A linha 18 fica fora da seleção." />
-
-No campo de busca, Enter seleciona a próxima ocorrência e Shift+Enter seleciona a anterior. No campo de substituição, Enter substitui uma ocorrência e avança para a próxima. Shift+Enter insere uma quebra de linha.
-
-Ctrl+Enter insere uma quebra de linha em ambos os campos. Se o Studio não detectar a tecla modificadora, clique na seta ao lado do campo e escolha **Inserir quebra de linha**. Esse menu também mostra as entradas recentes. Escape volta ao código-fonte.
-
-Nos dois campos, pressione ↑ na primeira linha para recuperar uma entrada anterior ou ↓ na última para avançar. Nas outras linhas, as setas movem o cursor. Depois da entrada mais recente, o texto que você estava digitando reaparece.
-
-Cada campo mantém até 20 entradas na memória até você fechar o projeto. Em **Configurações > Limpar histórico de pesquisa e substituição**, limpe um dos históricos ou os dois. O texto nos dois campos permanece intacto.
-
 Em **Projeto > Abrir projeto**, selecione um projeto para abri-lo. Use o lápis para renomear a pasta ou a lixeira para excluir o projeto. As alterações não salvas permanecem abertas como rascunho.
 
 <Screenshot name="editor-open" alt="Projetos salvos com botões para renomear ou excluir cada projeto. Hello está aberto." />
 
 Se o projeto estiver vinculado, acesse **Projeto > Modelo de diálogo > Histórias vinculadas** e escolha **Desvincular** ao lado do projeto. Se for a última história, vincule primeiro outra que funcione ou escolha **Remover modelo**. No Studio, você pode desfazer a desvinculação e a exclusão separadamente.
+
+## Localizar e substituir
+
+A busca usa a seleção ou a palavra sob o cursor.
+
+Selecione o texto e escolha **Editar > Localizar na seleção**. A busca fica restrita à área destacada. Clique no ícone ativo para pesquisar no arquivo inteiro.
+
+<Screenshot name="editor-search" alt="A busca na seleção indica 1/3. A palavra “passagem” está destacada nas linhas 5, 7 e 10. A linha 18 fica fora da seleção." />
+
+| Tecla | Localizar | Substituir |
+| --- | --- | --- |
+| Enter | Próximo resultado | Substituir e avançar |
+| Shift+Enter | Resultado anterior | Quebra de linha |
+| Ctrl+Enter | Quebra de linha | Quebra de linha |
+
+Escape volta ao texto. O menu da seta mostra **Inserir quebra de linha** e as entradas recentes.
+
+Na primeira linha, ↑ recupera entradas anteriores. Na última, ↓ avança até a mais recente e depois restaura seu rascunho.
+
+Cada campo guarda até 20 entradas até você fechar o projeto. Em **Configurações > Histórico de pesquisa e substituição > Limpar…**, limpe uma lista ou as duas.
 
 ## Salvar e recuperar um projeto
 
@@ -174,9 +180,11 @@ Novos arquivos `.ink` são salvos como objetos `StringValue` em `Sources`. Salva
 
 Depois, para salvar um único arquivo, clique com o botão direito na aba e escolha **Salvar arquivo no lugar**.
 
+Clique com o botão direito em um arquivo na barra lateral e escolha **Descartar alterações…**. Para o projeto inteiro, clique com o botão direito no contador ao lado de **Filtrar arquivos** e escolha **Descartar todas as alterações…**.
+
 Desfazer e refazer alterações no Studio atualiza o projeto aberto. Se houver conflito com alterações não salvas, o ink mantém seus arquivos abertos como rascunho.
 
-Uma alteração que outra ferramenta faz no projeto salvo, como uma [sincronização do Rojo](../rojo/), atualiza o projeto aberto da mesma forma. Depois, o editor reconstrói a história a partir dos arquivos salvos. Para desativar, abra as configurações e desmarque **Reconstruir após mudanças externas**.
+Após uma [sincronização com o Rojo](../rojo/), o InkStudio reconstrói a história a partir dos arquivos salvos. Para desativar isso, desmarque **Reconstruir após alterações externas** nas configurações.
 
 Faltam alterações? Confira **Projeto > Rascunhos locais** no mesmo dispositivo. Ao restaurar um rascunho, você abre uma cópia separada.
 

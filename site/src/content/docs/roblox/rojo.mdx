@@ -70,11 +70,11 @@ A story that you save from the editor in Studio changes the place and not the fi
 rojo serve
 ```
 
-Connect the Rojo plugin in Studio. A change that you save to a file reaches the place, and a project that is open in the editor follows it. Text that you have not saved in the editor stays. If the same file changed in the editor and on disk, the editor keeps your text as a local draft.
+Connect the Rojo plugin in Studio. Saving a file on disk updates the open story. If edits conflict, InkStudio keeps your unsaved changes as a local draft.
 
 <Screenshot name="editor-rojo" alt="Zed and the InkStudio preview both show the last ferry leaving at midnight." />
 
-While the project is open, the editor also writes a new build to `Compiled` after such a change, as one step that Studio can undo. The build is made from the stored files. Unsaved text in the editor is not part of it. Files that do not compile leave the stored build as it is. To turn this off, clear **Rebuild after outside changes** in the editor settings.
+InkStudio rebuilds `Compiled` from saved files only. You can undo the rebuild in Studio. If compilation fails, the last working build stays in place. To stop automatic builds, turn off **Rebuild on external edits** in Settings.
 
 The status **Files saved. Game uses previous build.** means that `Compiled` is older than the ink files. Run the compile command again. If the project file has no `Compiled` entry, choose **Save project to place**.
 

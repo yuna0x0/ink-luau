@@ -70,11 +70,11 @@ Cerita yang disimpan dari editor di Studio mengubah place, bukan file.
 rojo serve
 ```
 
-Hubungkan plugin Rojo di Studio. Perubahan yang kamu simpan ke file sampai ke place, dan proyek yang terbuka di editor mengikutinya. Teks yang belum kamu simpan di editor tetap ada. Jika file yang sama berubah di editor dan di disk, editor menyimpan teksmu sebagai draf lokal.
+Hubungkan plugin Rojo di Studio. Menyimpan file ke disk akan memperbarui cerita yang terbuka. Jika terjadi konflik, InkStudio menyimpan perubahan yang belum disimpan sebagai draf lokal.
 
 <Screenshot name="editor-rojo" alt="Di Zed dan pratinjau InkStudio, feri terakhir berangkat tengah malam." />
 
-Selama proyek terbuka, editor juga menulis versi baru ke `Compiled` setelah perubahan seperti itu, sebagai satu langkah yang bisa dibatalkan Studio. Versi itu dibuat dari file yang tersimpan. Teks yang belum disimpan di editor tidak termasuk. File yang tidak bisa dikompilasi membiarkan versi tersimpan apa adanya. Untuk mematikannya, hapus centang **Bangun ulang setelah perubahan dari luar** di pengaturan editor.
+InkStudio membangun ulang `Compiled` hanya dari file yang disimpan. Tindakan ini dapat diurungkan di Studio. Jika kompilasi gagal, versi terakhir yang berfungsi tetap digunakan. Untuk menonaktifkan proses otomatis ini, matikan **Bangun ulang saat ada perubahan eksternal** di pengaturan.
 
 Status **Tersimpan. Game memakai versi lama.** berarti `Compiled` lebih lama daripada file ink. Jalankan lagi perintah kompilasi. Jika file proyek tidak punya entri `Compiled`, pilih **Simpan proyek ke place**.
 

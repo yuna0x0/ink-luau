@@ -16,7 +16,7 @@ Installiere ink-luau aus dem <a href={creatorStore}>Roblox Creator Store</a>. W�
 <details>
 <summary>Aus einer Datei installieren</summary>
 
-Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
+Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Beginne eine Zeile mit `*`, um [eine Auswahl anzubieten](../../getting-started/t
 
 <Screenshot name="editor" alt="Der ink-Editor in Roblox Studio, links eine Geschichte und rechts ihre Vorschau" />
 
-Die Suche übernimmt die Auswahl oder das Wort am Cursor.
-
-Markiere die Zeilen in `pier` und wähle **Bearbeiten > In Auswahl suchen**. Das Symbol neben der Schließen-Schaltfläche wird hervorgehoben. Wenn du alle drei Treffer für „Ticket“ ersetzt, bleibt das Wort in `crossing` unverändert. Mit dem Symbol wechselst du zwischen der Auswahl und der gesamten Datei.
-
-<Screenshot name="editor-search" alt="Die Suche in der Auswahl zeigt 1/3 an. „Ticket“ ist in den Zeilen 5, 7 und 10 markiert, in Zeile 18 liegt es außerhalb der Auswahl." />
-
-Im Suchfeld wählt Enter den nächsten Treffer und Shift+Enter den vorherigen. Im Ersetzungsfeld ersetzt Enter einen Treffer und springt zum nächsten. Shift+Enter fügt einen Zeilenumbruch ein.
-
-Ctrl+Enter fügt in beiden Feldern einen Zeilenumbruch ein. Wenn Studio die Zusatztaste nicht erkennt, wähle über den Pfeil neben dem Feld **Zeilenumbruch einfügen**. Dort findest du auch die letzten Eingaben. Escape führt zurück zum Quelltext.
-
-Drücke in beiden Feldern in der ersten Zeile ↑ für einen älteren Eintrag oder in der letzten Zeile ↓ für einen neueren. Dazwischen bewegen die Pfeiltasten den Cursor. Nach dem neuesten Eintrag erscheint wieder dein Entwurf.
-
-Jedes Feld behält bis zum Schließen des Projekts bis zu 20 Einträge im Arbeitsspeicher. Unter **Einstellungen > Such- und Ersetzungsverlauf löschen** kannst du einen oder beide Verläufe löschen. Der Text in beiden Feldern bleibt erhalten.
-
 Wähle unter **Projekt > Projekt öffnen** ein Projekt aus, um es zu öffnen. Mit dem Stift benennst du den gespeicherten Ordner um, mit dem Papierkorb löschst du das Projekt. Ungespeicherte Änderungen bleiben als Entwurf geöffnet.
 
 <Screenshot name="editor-open" alt="Gespeicherte Projekte mit Schaltflächen zum Umbenennen und Löschen. Hello ist geöffnet." />
 
 Ist das Projekt verknüpft, wähle unter **Projekt > Dialogvorlage > Verknüpfte Geschichten** neben dem Projekt **Verknüpfung lösen**. Verknüpfe bei der letzten Geschichte zuerst eine weitere funktionierende Geschichte oder wähle **Vorlage entfernen**. In Studio kannst du das Trennen und das Löschen einzeln rückgängig machen.
+
+## Suchen und Ersetzen
+
+Die Suche übernimmt die Auswahl oder das Wort am Cursor.
+
+Markiere Text und wähle **Bearbeiten > In Auswahl suchen**. Die Suche bleibt auf den markierten Bereich beschränkt. Klicke auf das aktive Symbol, um die ganze Datei zu durchsuchen.
+
+<Screenshot name="editor-search" alt="Die Suche in der Auswahl zeigt 1/3 an. „Ticket“ ist in den Zeilen 5, 7 und 10 markiert, in Zeile 18 liegt es außerhalb der Auswahl." />
+
+| Taste | Suchen | Ersetzen |
+| --- | --- | --- |
+| Enter | Nächster Treffer | Ersetzen und weiter |
+| Shift+Enter | Vorheriger Treffer | Zeilenumbruch |
+| Ctrl+Enter | Zeilenumbruch | Zeilenumbruch |
+
+Mit Escape kehrst du zur Geschichte zurück. Das Pfeilmenü zeigt **Zeilenumbruch einfügen** und die letzten Eingaben.
+
+Mit ↑ in der ersten Zeile rufst du ältere Eingaben auf, mit ↓ in der letzten neuere. Nach der neuesten Eingabe erscheint wieder dein Entwurf.
+
+Jedes Feld behält bis zu 20 Eingaben, bis du das Projekt schließt. Unter **Einstellungen > Such- und Ersetzungsverlauf > Löschen…** kannst du eine oder beide Listen leeren.
 
 ## Projekt speichern und wiederherstellen
 
@@ -174,9 +180,11 @@ Neue `.ink`-Dateien werden als `StringValue` unter `Sources` gespeichert. Zum Sp
 
 Später kannst du einzelne Dateien speichern. Klicke dazu mit der rechten Maustaste auf den Tab und wähle **Datei im Place speichern**.
 
+Klicke mit der rechten Maustaste auf eine Datei in der Seitenleiste und wähle **Änderungen verwerfen…**. Für das ganze Projekt klicke mit der rechten Maustaste auf die Zahl neben **Dateien filtern** und wähle **Alle Änderungen verwerfen…**.
+
 Beim Rückgängigmachen und Wiederholen in Studio wird das geöffnete Projekt aktualisiert. Bei Konflikten mit ungespeicherten Änderungen bleiben deine Dateien als Entwurf geöffnet.
 
-Eine Änderung, die ein anderes Werkzeug am gespeicherten Projekt vornimmt, etwa eine [Synchronisierung mit Rojo](../rojo/), aktualisiert das geöffnete Projekt auf dieselbe Weise. Der Editor baut die Geschichte dann aus den gespeicherten Dateien neu. Um das abzuschalten, öffne die Einstellungen und deaktiviere **Nach externen Änderungen neu bauen**.
+Nach einer [Rojo-Synchronisierung](../rojo/) wird die Geschichte aus den gespeicherten Dateien neu gebaut. Zum Abschalten deaktiviere **Bei externen Änderungen neu bauen** in den Einstellungen.
 
 Fehlen Änderungen? Prüfe **Projekt > Lokale Entwürfe** auf demselben Gerät. Ein wiederhergestellter Entwurf öffnet sich als separate Kopie.
 

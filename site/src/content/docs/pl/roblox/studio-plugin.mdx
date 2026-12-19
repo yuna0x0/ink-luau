@@ -16,7 +16,7 @@ Zainstaluj ink-luau z <a href={creatorStore}>Roblox Creator Store</a>. W Studio 
 <details>
 <summary>Instalacja z pliku</summary>
 
-Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
+Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,25 +145,31 @@ Zacznij wiersz od `*`, aby [dać graczowi wybór](../../getting-started/tour/#ch
 
 <Screenshot name="editor" alt="Edytor ink w Roblox Studio, z historią po lewej i jej podglądem po prawej" />
 
-Wyszukiwanie używa zaznaczenia lub słowa pod kursorem.
-
-Zaznacz wiersze w `pier`, a następnie wybierz **Edycja > Znajdź w zaznaczeniu**. Ikona obok przycisku zamykania zostanie podświetlona. Po zamianie wszystkich trzech wystąpień słowa „bilet” wystąpienie w `crossing` pozostanie bez zmian. Kliknij ikonę, aby przełączyć zakres wyszukiwania między zaznaczeniem a całym plikiem.
-
-<Screenshot name="editor-search" alt="Wyszukiwanie w zaznaczeniu wskazuje 1/3. Słowo „bilet” jest wyróżnione w wierszach 5, 7 i 10. Wiersz 18 jest poza zaznaczeniem." />
-
-W polu wyszukiwania Enter zaznacza następne wystąpienie, a Shift+Enter poprzednie. W polu zamiany Enter zamienia jedno wystąpienie i przechodzi do następnego. Shift+Enter wstawia podział wiersza.
-
-Ctrl+Enter wstawia podział wiersza w obu polach. Jeśli Studio nie rozpoznaje klawisza modyfikującego, kliknij strzałkę obok pola i wybierz **Wstaw podział wiersza**. To menu zawiera również ostatnie wpisy. Escape przywraca fokus do tekstu źródłowego.
-
-W obu polach naciśnij ↑ w pierwszym wierszu, aby przywołać starszy wpis, lub ↓ w ostatnim, aby przejść do nowszego. W pozostałych wierszach strzałki przesuwają kursor. Po najnowszym wpisie wraca wpisywany tekst.
-
-Każde pole przechowuje w pamięci do 20 wpisów do czasu zamknięcia projektu. W menu **Ustawienia > Wyczyść historię wyszukiwania i zamiany** możesz wyczyścić jedną lub obie historie. Tekst w obu polach pozostanie bez zmian.
-
 W menu **Projekt > Otwórz projekt** wybierz projekt, aby go otworzyć. Użyj ikony ołówka, aby zmienić nazwę folderu, lub ikony kosza, aby usunąć projekt. Niezapisane zmiany pozostaną otwarte jako wersja robocza.
 
 <Screenshot name="editor-open" alt="Lista zapisanych projektów z przyciskami zmiany nazwy i usuwania. Otwarty jest projekt Hello." />
 
 Jeśli projekt jest połączony, przejdź do **Projekt > Szablon dialogu > Połączone historie** i wybierz **Odłącz** obok projektu. Jeśli to ostatnia historia, najpierw połącz inną działającą historię lub wybierz **Usuń szablon**. W Studio możesz osobno cofnąć odłączenie i usunięcie projektu.
+
+## Wyszukiwanie i zamiana
+
+Wyszukiwanie używa zaznaczenia lub słowa pod kursorem.
+
+Zaznacz tekst i wybierz **Edycja > Znajdź w zaznaczeniu**. Wyszukiwanie obejmuje tylko wyróżniony obszar. Kliknij aktywną ikonę, aby przeszukać cały plik.
+
+<Screenshot name="editor-search" alt="Wyszukiwanie w zaznaczeniu wskazuje 1/3. Słowo „bilet” jest wyróżnione w wierszach 5, 7 i 10. Wiersz 18 jest poza zaznaczeniem." />
+
+| Klawisz | Znajdź | Zamień |
+| --- | --- | --- |
+| Enter | Następny wynik | Zamień i przejdź dalej |
+| Shift+Enter | Poprzedni wynik | Nowy wiersz |
+| Ctrl+Enter | Nowy wiersz | Nowy wiersz |
+
+Escape wraca do tekstu. Menu ze strzałką zawiera polecenie **Wstaw podział wiersza** i ostatnie wpisy.
+
+W pierwszym wierszu ↑ przywołuje starsze wpisy, a w ostatnim ↓ przechodzi do nowszych. Po najnowszym wpisie wraca szkic.
+
+Każde pole przechowuje do 20 wpisów do zamknięcia projektu. W **Ustawienia > Historia wyszukiwania i zamiany > Wyczyść…** możesz wyczyścić jedną lub obie listy.
 
 ## Zapisz i odzyskaj projekt
 
@@ -174,9 +180,11 @@ Nowe pliki `.ink` są zapisywane jako obiekty `StringValue` w `Sources`. Zapis t
 
 Po pierwszym zapisie projektu kliknij kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**, aby zapisać tylko ten plik.
 
+Kliknij plik na pasku bocznym prawym przyciskiem myszy i wybierz **Odrzuć zmiany…**. Dla całego projektu kliknij prawym przyciskiem licznik obok pola **Filtruj pliki** i wybierz **Odrzuć wszystkie zmiany…**.
+
 Cofanie i ponawianie zmian w Studio aktualizuje otwarty projekt. W razie konfliktu z niezapisanymi zmianami pliki pozostają otwarte jako wersja robocza.
 
-Zmiana, którą inne narzędzie wprowadza w zapisanym projekcie, na przykład [synchronizacja Rojo](../rojo/), aktualizuje otwarty projekt w ten sam sposób. Edytor przebudowuje potem historię z zapisanych plików. Aby to wyłączyć, otwórz ustawienia i odznacz **Przebuduj po zmianach z zewnątrz**.
+Po [synchronizacji z Rojo](../rojo/) InkStudio przebudowuje historię z zapisanych plików. Aby to wyłączyć, odznacz **Przebuduj po zmianach zewnętrznych** w ustawieniach.
 
 Brakuje zmian? Sprawdź **Projekt > Szkice lokalne** na tym samym urządzeniu. Przywrócony szkic otworzy się jako osobna kopia.
 

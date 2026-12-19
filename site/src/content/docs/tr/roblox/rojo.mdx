@@ -70,11 +70,11 @@ Studio'daki düzenleyiciden kaydettiğiniz bir hikâye dosyaları değil, yeri d
 rojo serve
 ```
 
-Studio'da Rojo eklentisini bağlayın. Bir dosyaya kaydettiğiniz değişiklik yere ulaşır ve düzenleyicide açık olan proje onu izler. Düzenleyicide kaydetmediğiniz metin korunur. Aynı dosya hem düzenleyicide hem diskte değiştiyse düzenleyici metninizi yerel taslak olarak saklar.
+Studio’da Rojo eklentisini bağlayın. Dosyayı diske kaydettiğinizde açık hikâye güncellenir. Çakışma olursa InkStudio kaydedilmemiş değişiklikleri yerel taslak olarak saklar.
 
 <Screenshot name="editor-rojo" alt="Hem Zed’de hem de InkStudio önizlemesinde son feribot gece yarısı kalkıyor." />
 
-Proje açıkken düzenleyici, böyle bir değişiklikten sonra `Compiled` değerine yeni bir sürüm de yazar. Bu, Studio'nun geri alabileceği tek bir adımdır. Sürüm, kayıtlı dosyalardan oluşturulur. Düzenleyicideki kaydedilmemiş metin buna dahil değildir. Derlenmeyen dosyalar kayıtlı sürümü olduğu gibi bırakır. Bunu kapatmak için düzenleyici ayarlarında **Dış değişikliklerden sonra yeniden oluştur** seçeneğinin işaretini kaldırın.
+InkStudio `Compiled` öğesini yalnızca kayıtlı dosyalardan yeniden oluşturur. Bu işlemi Studio’da geri alabilirsiniz. Derleme başarısız olursa son çalışan sürüm korunur. Otomatik derlemeyi kapatmak için ayarlarda **Dış değişikliklerde yeniden oluştur** seçimini kaldırın.
 
 **Kaydedildi. Oyun önceki sürümü kullanıyor.** durumu, `Compiled` değerinin ink dosyalarından eski olduğunu gösterir. Derleme komutunu yeniden çalıştırın. Proje dosyasında `Compiled` girdisi yoksa **Projeyi yere kaydet** seçeneğini kullanın.
 

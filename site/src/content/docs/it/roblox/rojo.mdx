@@ -70,11 +70,11 @@ Una storia salvata dall'editor in Studio modifica il place e non i file.
 rojo serve
 ```
 
-Collega il plugin Rojo in Studio. Una modifica salvata in un file arriva nel place, e un progetto aperto nell'editor la segue. Il testo che non hai salvato nell'editor resta. Se lo stesso file è cambiato nell'editor e sul disco, l'editor conserva il tuo testo come bozza locale.
+Collega il plugin Rojo in Studio. Quando salvi un file su disco, la storia aperta si aggiorna. In caso di conflitto, InkStudio conserva le modifiche non salvate in una bozza locale.
 
 <Screenshot name="editor-rojo" alt="Sia in Zed che nell’anteprima di InkStudio, l’ultimo traghetto parte a mezzanotte." />
 
-Finché il progetto è aperto, l'editor scrive anche una nuova versione in `Compiled` dopo una modifica di questo tipo, come un passaggio che Studio può annullare. La versione viene creata dai file salvati. Il testo non salvato nell'editor non ne fa parte. I file che non si compilano lasciano la versione salvata così com'è. Per disattivarlo, deseleziona **Ricostruisci dopo modifiche esterne** nelle impostazioni dell'editor.
+InkStudio ricostruisce `Compiled` solo dai file salvati. Puoi annullare l’operazione in Studio. Se la compilazione fallisce, resta l’ultima versione funzionante. Per disattivare la ricostruzione automatica, disattiva **Ricostruisci dopo modifiche esterne** nelle impostazioni.
 
 Lo stato **Salvato. Il gioco usa la versione precedente.** indica che `Compiled` è più vecchio dei file ink. Esegui di nuovo il comando di compilazione. Se il file di progetto non ha la voce `Compiled`, scegli **Salva progetto nel place**.
 
