@@ -146,13 +146,7 @@ return function(
 		right.Position = UDim2.new(1, -playWidth + 1, 0, 50)
 		right.Size = UDim2.new(0, math.max(271, playWidth - 1), 1, -85)
 		for b, visible in { [toggleFiles] = filesVisible, [togglePreview] = previewVisible } do
-			for _, line in b:WaitForChild("Icon"):GetChildren() do
-				UI.paint(
-					line,
-					if line:IsA("ImageLabel") then "ImageColor3" else "BackgroundColor3",
-					if visible then "accent" else "dim"
-				)
-			end
+			Controls.tint(b, if visible then "accent" else "dim")
 		end
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)

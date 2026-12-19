@@ -21,7 +21,8 @@ return function(
 	menu: any,
 	history: () -> Editing.History,
 	apply: (boolean) -> (),
-	highlight: ({ number }, number) -> ()
+	highlight: ({ number }, number) -> (),
+	onSearch: (boolean) -> ()
 )
 	local bar = UI.frame(parent, "Search", px(0, 0), UDim2.new(1, 0, 0, 38), "panel")
 	bar.ZIndex = 9
@@ -41,6 +42,7 @@ return function(
 	local all = UI.fit(row, "ReplaceAll", Language.text("all"), 27)
 	local exact, whole = false, false
 	local hits: { number } = {}
+	local searching = false
 	local function layout(open: boolean, replace: boolean)
 		bar.Visible = open
 		row.Visible = replace
@@ -50,6 +52,10 @@ return function(
 		bar.Size = UDim2.new(1, 0, 0, top)
 		scroll.Position = px(0, top)
 		scroll.Size = UDim2.new(1, 0, 1, -top)
+		if searching ~= open then
+			searching = open
+			onSearch(open)
+		end
 	end
 	layout(false, false)
 	local function mark(button: TextButton, enabled: boolean)
@@ -262,7 +268,18 @@ return function(
 	return {
 		show = show,
 		command = command,
+		-- The toolbar button closes an open search bar. Shortcuts and menus only open it.
+		toggleSearch = function()
+			if searching then
+				leave()
+			else
+				search(false)
+			end
+		end,
 		close = dismiss,
+		searching = function(): boolean
+			return searching
+		end,
 		update = refresh,
 		syncCount = syncCount,
 		reset = function()

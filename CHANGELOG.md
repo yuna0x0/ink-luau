@@ -1,5 +1,11 @@
 # Changelog
 
+## InkStudio 0.4.5 (2026-12-19)
+
+- The search button in the top bar opens and closes the search bar. It is highlighted while the search bar is open.
+- Escape in the source closes the search bar and keeps the cursor in the source. An open menu or suggestion list closes first.
+- The bundled libraries and dialogue starter remain at 0.2.0.
+
 ## InkStudio 0.4.4 (2026-12-19)
 
 - **Set up NPC dialogue…** appears and disappears while the welcome screen is open. It follows projects and starter objects that you add, remove or restore with Studio Undo and Redo, so the editor does not need to be reopened.

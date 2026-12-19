@@ -77,6 +77,21 @@ function Controls.icon(parent: GuiObject, key: string, role: string)
 	end
 end
 
+-- Repaint the icon of a button, for a control that shows an on and off state.
+function Controls.tint(button: GuiObject, role: string)
+	local icon = button:FindFirstChild("Icon")
+	if not icon then
+		return
+	end
+	for _, part in icon:GetChildren() do
+		if part:IsA("ImageLabel") then
+			UI.paint(part, "ImageColor3", role)
+		elseif part:IsA("Frame") then
+			UI.paint(part, "BackgroundColor3", role)
+		end
+	end
+end
+
 local function tooltip(button: GuiObject, show: () -> TextLabel?)
 	local tip: TextLabel? = nil
 	local pending: thread? = nil
@@ -471,11 +486,13 @@ function Controls.menu(root: Frame)
 	local function hide()
 		panel.Visible = false
 	end
+	local escaped = 0
 	local function dismiss(input: InputObject)
 		if not panel.Visible then
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape then
+			escaped = os.clock()
 			hide()
 		end
 		if
@@ -577,7 +594,19 @@ function Controls.menu(root: Frame)
 		end
 		panel.Visible = true
 	end
-	return { show = show, hide = hide }
+	return {
+		show = show,
+		hide = hide,
+		-- Close the menu for an Escape press. True if the menu took the press,
+		-- also when its own input handler closed it just before.
+		cancel = function(): boolean
+			if panel.Visible then
+				hide()
+				return true
+			end
+			return os.clock() - escaped < 0.1
+		end,
+	}
 end
 
 return Controls

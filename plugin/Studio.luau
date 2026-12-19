@@ -375,12 +375,16 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 				compile(nil)
 			end
 		end)
+	end, function(open)
+		-- The toolbar button shows whether the search bar of the editor is open.
+		search.Selected = open
+		Controls.tint(search, if open then "accent" else "muted")
 	end)
 	edit.Activated:Connect(function()
 		code.editMenu(edit.AbsolutePosition + Vector2.new(0, 36))
 	end)
 	search.Activated:Connect(function()
-		code.command("find")
+		code.toggleSearch()
 	end)
 	local function markers()
 		local lines = {}

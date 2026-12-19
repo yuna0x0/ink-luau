@@ -28,7 +28,8 @@ return function(
 	popup: any,
 	onCursor: (number, number, number, number) -> (),
 	definition: (number) -> (() -> ())?,
-	onChange: (string, Editor.Document) -> ()
+	onChange: (string, Editor.Document) -> (),
+	onSearch: (boolean) -> ()
 )
 	local size = 17
 	local bounds = Vector2.new(1000000, 1000000)
@@ -425,7 +426,8 @@ return function(
 		function(nextHits, sizeOfMatch)
 			hits, hitSize = nextHits, sizeOfMatch
 			paintMatches()
-		end
+		end,
+		onSearch
 	)
 
 	local function sync()
@@ -519,11 +521,40 @@ return function(
 		-- Wait for the new cursor before scrolling. The old one may be off screen.
 		cursorChanged(false, false)
 	end)
-	box.FocusLost:Connect(function()
+	-- Escape closes one layer: the context menu, then the suggestions, then the
+	-- search bar. Studio releases the focus of a text box on that key, so the
+	-- source takes it back when something was closed.
+	local cancelled = 0
+	local function cancel()
+		-- One press can arrive as InputBegan and as FocusLost.
+		if os.clock() - cancelled < 0.1 then
+			return
+		end
+		cancelled = os.clock()
+		if not popup.cancel() then
+			if menu.Visible then
+				hide()
+			elseif commands.searching() then
+				commands.close()
+			else
+				return
+			end
+		end
+		local version = generation
+		task.defer(function()
+			if box.Parent and version == generation and name ~= "" then
+				apply(true)
+			end
+		end)
+	end
+	box.FocusLost:Connect(function(_, input)
 		focused, dragging, goal = false, false, nil
 		caret.Visible = false
 		backdrop.Visible = false
 		paintSelection()
+		if input and input.KeyCode == Enum.KeyCode.Escape then
+			cancel()
+		end
 		-- A click on a suggestion takes the focus before it arrives there.
 		task.delay(0.2, function()
 			if not focused and menu.Parent then
@@ -587,8 +618,7 @@ return function(
 	box.InputBegan:Connect(function(input)
 		pointer(input)
 		if input.KeyCode == Enum.KeyCode.Escape then
-			hide()
-			commands.close()
+			cancel()
 		elseif
 			input.UserInputType == Enum.UserInputType.Keyboard
 			and box:IsFocused()
@@ -633,6 +663,7 @@ return function(
 	return {
 		sync = sync,
 		command = commands.command,
+		toggleSearch = commands.toggleSearch,
 		editMenu = function(at: Vector2)
 			hide()
 			commands.show(at, true, nil)

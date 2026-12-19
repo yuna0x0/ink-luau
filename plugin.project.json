@@ -3,7 +3,7 @@
 	"tree": {
 		"$path": "plugin",
 		"$attributes": {
-			"InkVersion": "0.4.4",
+			"InkVersion": "0.4.5",
 			"InkLibrary": "InkStudio"
 		},
 		"InkRoblox": {
