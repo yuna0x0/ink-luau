@@ -16,7 +16,7 @@ Install ink-luau from the <a href={creatorStore}>Roblox Creator Store</a>. In St
 <details>
 <summary>Install from a file</summary>
 
-Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
+Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Start a line with `*` to [give the player a choice](../../getting-started/tour/#
 
 <Screenshot name="editor" alt="The ink editor in Roblox Studio, with a story on the left and its preview on the right" />
 
-Open Find to search for the selection or the word at the cursor. To limit Find and Replace to the selected text, choose **Edit > Find in selection**. Click × beside the scope to search the whole file.
+Open Find to search for the selection or the word at the cursor.
+
+Select the lines in `pier`, then choose **Edit > Find in selection**. The icon beside the close button lights up. Replacing all three matches for “ticket” leaves the one in `crossing` unchanged. Click the same icon to switch between the selection and the whole file.
+
+<Screenshot name="editor-search" alt="Find in selection shows 1/3. Lines 5, 7 and 10 match “ticket”. Line 18 is outside the selection." />
 
 In Find, Enter selects the next match and Shift+Enter selects the previous one. In Replace, Enter replaces one match and advances. Shift+Enter inserts a line break.
 

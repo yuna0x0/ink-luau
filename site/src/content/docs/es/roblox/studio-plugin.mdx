@@ -16,7 +16,7 @@ Instala ink-luau desde <a href={creatorStore}>Roblox Creator Store</a>. En Studi
 <details>
 <summary>Instalar desde un archivo</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Empieza una línea con `*` para [ofrecer una opción al jugador](../../getting-s
 
 <Screenshot name="editor" alt="El editor de ink en Roblox Studio, con una historia a la izquierda y su vista previa a la derecha" />
 
-La búsqueda toma la selección o la palabra bajo el cursor. Para buscar y reemplazar solo en el texto seleccionado, elige **Editar > Buscar en la selección**. Pulsa × junto al ámbito para buscar en todo el archivo.
+La búsqueda toma la selección o la palabra bajo el cursor.
+
+Selecciona las líneas de `pier` y elige **Editar > Buscar en la selección**. Se resalta el icono junto al botón de cierre. Al reemplazar las tres coincidencias de «pasaje», la de `crossing` queda intacta. Pulsa el icono para alternar entre la selección y todo el archivo.
+
+<Screenshot name="editor-search" alt="La búsqueda en la selección indica 1/3. Se resalta «pasaje» en las líneas 5, 7 y 10. La línea 18 queda fuera de la selección." />
 
 En el campo de búsqueda, Enter selecciona la siguiente coincidencia y Shift+Enter la anterior. En el de reemplazo, Enter reemplaza una coincidencia y avanza. Shift+Enter inserta un salto de línea.
 

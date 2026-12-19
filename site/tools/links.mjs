@@ -18,7 +18,7 @@ const headings = (html) => [...html.matchAll(/<h[1-6]\b[^>]*? id="([^"]*)"/g)].m
 
 const problems = [];
 const studioShots = [
-	"editor", "editor-welcome", "editor-open", "editor-convert", "editor-starter", "editor-blocked", "editor-tour", "editor-linked", "editor-links", "editor-debug", "editor-remove", "editor-libraries", "editor-update",
+	"editor", "editor-welcome", "editor-search", "editor-open", "editor-convert", "editor-starter", "editor-blocked", "editor-tour", "editor-linked", "editor-links", "editor-debug", "editor-remove", "editor-libraries", "editor-update",
 ];
 const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
 const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
@@ -92,6 +92,7 @@ for (const locale of Object.keys(languages)) {
 		["roblox/dialogue/", [], 2],
 		["getting-started/installation/", [urls.wally, urls.pesde, urls.npm, ...downloads], 0],
 		["roblox/roblox-ts/", [urls.npm], 0],
+		["roblox/rojo/", [], 1],
 		["roblox/studio-plugin/", [urls.plugin, urls.editorDownload], studioShots.length],
 		["roblox/games/", [urls.demo, urls.ferryDownload, urls.ferrySource, urls.downloads + "InkRoblox.rbxm"], 0],
 	]) {
@@ -104,6 +105,9 @@ for (const locale of Object.keys(languages)) {
 				(html.match(/<a\b[^>]*\bdata-trailer-link\b/g) ?? []).length !== 1) {
 				problems.push(`${file} should offer the trailer once`);
 			}
+		}
+		if (path === "roblox/rojo/" && !html.includes('data-shot="editor-rojo"')) {
+			problems.push(`${file} is missing editor-rojo`);
 		}
 		if (path === "roblox/studio-plugin/") {
 			for (const shot of studioShots) {

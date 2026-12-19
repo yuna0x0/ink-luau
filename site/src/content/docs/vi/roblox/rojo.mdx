@@ -4,6 +4,9 @@ description: Giữ các tệp ink trên đĩa, chỉnh sửa trong trình soạn
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Một dự án của trình soạn thảo là một thư mục trong `ServerStorage > InkStories`. Một dự án [Rojo](https://rojo.space) có thể dựng cùng thư mục đó từ các tệp, nhờ vậy bạn có thể viết truyện trong trình soạn thảo khác.
 
 ## Tệp
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Kết nối plugin Rojo trong Studio. Thay đổi bạn lưu vào một tệp sẽ đến địa điểm, và dự án đang mở trong trình soạn thảo sẽ cập nhật theo. Văn bản bạn chưa lưu trong trình soạn thảo được giữ nguyên. Nếu cùng một tệp thay đổi cả trong trình soạn thảo lẫn trên đĩa, trình soạn thảo giữ văn bản của bạn dưới dạng bản nháp cục bộ.
+
+<Screenshot name="editor-rojo" alt="Cả Zed và bản xem trước trong InkStudio đều cho thấy chuyến phà cuối rời bến lúc nửa đêm." />
 
 Khi dự án đang mở, trình soạn thảo cũng ghi một bản dựng mới vào `Compiled` sau thay đổi như vậy, dưới dạng một bước mà Studio có thể hoàn tác. Bản dựng được tạo từ các tệp đã lưu. Văn bản chưa lưu trong trình soạn thảo không nằm trong đó. Các tệp không biên dịch được sẽ để nguyên bản dựng đã lưu. Để tắt, hãy bỏ chọn **Dựng lại sau thay đổi từ bên ngoài** trong cài đặt của trình soạn thảo.
 

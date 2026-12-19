@@ -4,6 +4,9 @@ description: Gardez les fichiers ink sur le disque, modifiez-les dans un autre �
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Un projet de l’éditeur est un dossier dans `ServerStorage > InkStories`. Un projet [Rojo](https://rojo.space) peut construire le même dossier à partir de fichiers, ce qui permet d’écrire l’histoire dans un autre éditeur.
 
 ## Fichiers
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Connectez le plugin Rojo dans Studio. Une modification enregistrée dans un fichier arrive dans la place, et un projet ouvert dans l’éditeur la suit. Le texte non enregistré dans l’éditeur est conservé. Si le même fichier a changé dans l’éditeur et sur le disque, l’éditeur conserve votre texte comme brouillon local.
+
+<Screenshot name="editor-rojo" alt="Dans Zed comme dans l’aperçu d’InkStudio, le dernier ferry part à minuit." />
 
 Tant que le projet est ouvert, l’éditeur écrit aussi une nouvelle version dans `Compiled` après une telle modification, en une étape que Studio peut annuler. La version est créée à partir des fichiers enregistrés. Le texte non enregistré de l’éditeur n’en fait pas partie. Des fichiers qui ne compilent pas laissent la version enregistrée telle quelle. Pour désactiver ce comportement, décochez **Reconstruire après un changement externe** dans les paramètres de l’éditeur.
 

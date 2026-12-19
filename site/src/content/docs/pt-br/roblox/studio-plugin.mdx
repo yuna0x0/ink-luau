@@ -16,7 +16,7 @@ Instale o ink-luau pela <a href={creatorStore}>Roblox Creator Store</a>. No Stud
 <details>
 <summary>Instalar a partir de um arquivo</summary>
 
-Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
+Copie [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) para a pasta local de plugins do Studio e reinicie o Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Comece uma linha com `*` para [oferecer uma escolha ao jogador](../../getting-st
 
 <Screenshot name="editor" alt="O editor de ink no Roblox Studio, com uma história à esquerda e a prévia à direita" />
 
-A busca usa a seleção ou a palavra sob o cursor. Para localizar e substituir apenas no texto selecionado, escolha **Editar > Localizar na seleção**. Clique em × ao lado do escopo para pesquisar no arquivo inteiro.
+A busca usa a seleção ou a palavra sob o cursor.
+
+Selecione as linhas de `pier` e escolha **Editar > Localizar na seleção**. O ícone ao lado do botão de fechar fica destacado. Ao substituir as três ocorrências de “passagem”, a de `crossing` permanece intacta. Clique no ícone para alternar entre a seleção e o arquivo inteiro.
+
+<Screenshot name="editor-search" alt="A busca na seleção indica 1/3. A palavra “passagem” está destacada nas linhas 5, 7 e 10. A linha 18 fica fora da seleção." />
 
 No campo de busca, Enter seleciona a próxima ocorrência e Shift+Enter seleciona a anterior. No campo de substituição, Enter substitui uma ocorrência e avança para a próxima. Shift+Enter insere uma quebra de linha.
 

@@ -4,6 +4,9 @@ description: Trzymaj pliki ink na dysku, edytuj je w innym edytorze i buduj je w
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Projekt edytora to folder w `ServerStorage > InkStories`. Projekt [Rojo](https://rojo.space) może zbudować ten sam folder z plików, dzięki czemu możesz pisać historię w innym edytorze.
 
 ## Pliki
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Połącz wtyczkę Rojo w Studio. Zmiana zapisana w pliku trafia do miejsca, a projekt otwarty w edytorze podąża za nią. Tekst, którego nie zapisano w edytorze, pozostaje. Jeśli ten sam plik zmienił się w edytorze i na dysku, edytor zachowuje twój tekst jako lokalną wersję roboczą.
+
+<Screenshot name="editor-rojo" alt="W Zed i w podglądzie InkStudio ostatni prom odpływa o północy." />
 
 Gdy projekt jest otwarty, edytor zapisuje też nową wersję w `Compiled` po takiej zmianie, jako jeden krok, który Studio może cofnąć. Wersja powstaje z zapisanych plików. Niezapisany tekst w edytorze nie jest jej częścią. Pliki, które się nie kompilują, pozostawiają zapisaną wersję bez zmian. Aby to wyłączyć, odznacz **Przebuduj po zmianach z zewnątrz** w ustawieniach edytora.
 

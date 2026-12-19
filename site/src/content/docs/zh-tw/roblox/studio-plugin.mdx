@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>從檔案安裝</summary>
 
-將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
+將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 <Screenshot name="editor" alt="Roblox Studio 中的 ink 編輯器，左側是故事，右側是預覽" />
 
-開啟尋找列時，編輯器會填入選取的文字或游標所在的單字。若只想在選取的文字中尋找和取代，請選擇 **編輯 > 在選取範圍內尋找**。按一下範圍旁的 × 即可搜尋整個檔案。
+開啟尋找列時，編輯器會填入選取的文字或游標所在的單字。
+
+選取 `pier` 段落中的各行，再選擇 **編輯 > 在選取範圍內尋找**。關閉按鈕旁的圖示會亮起。取代全部 3 處「船票」後，`crossing` 中的「船票」仍維持原樣。按一下該圖示，即可在選取範圍和整個檔案之間切換尋找範圍。
+
+<Screenshot name="editor-search" alt="在選取範圍內尋找時，計數器顯示 1/3。第 5、7、10 行的「船票」已反白顯示，第 18 行在選取範圍外。" />
 
 在尋找欄中，按 Enter 選取下一筆相符項目，按 Shift+Enter 選取上一筆。在取代欄中，按 Enter 取代目前的相符項目並跳到下一筆，按 Shift+Enter 換行。
 

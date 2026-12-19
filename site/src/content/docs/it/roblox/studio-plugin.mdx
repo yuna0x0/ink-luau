@@ -16,7 +16,7 @@ Installa ink-luau dal <a href={creatorStore}>Roblox Creator Store</a>. In Studio
 <details>
 <summary>Installa da un file</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) nella cartella locale dei plugin di Studio e riavvia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) nella cartella locale dei plugin di Studio e riavvia Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Inizia una riga con `*` per [offrire una scelta al giocatore](../../getting-star
 
 <Screenshot name="editor" alt="L'editor ink in Roblox Studio, con una storia a sinistra e la sua anteprima a destra" />
 
-La ricerca usa la selezione o la parola sotto il cursore. Per limitare la ricerca e la sostituzione al testo selezionato, scegli **Modifica > Cerca nella selezione**. Fai clic su × accanto all’ambito per cercare in tutto il file.
+La ricerca usa la selezione o la parola sotto il cursore.
+
+Seleziona le righe di `pier`, poi scegli **Modifica > Cerca nella selezione**. L’icona accanto al pulsante di chiusura si illumina. Se sostituisci tutte e tre le occorrenze di «biglietto», quella in `crossing` rimane invariata. Fai clic sull’icona per passare dalla selezione all’intero file e viceversa.
+
+<Screenshot name="editor-search" alt="La ricerca nella selezione indica 1/3. «Biglietto» è evidenziato alle righe 5, 7 e 10. La riga 18 è fuori dalla selezione." />
 
 Nel campo di ricerca, Enter seleziona l’occorrenza successiva e Shift+Enter quella precedente. Nel campo di sostituzione, Enter sostituisce un’occorrenza e passa alla successiva. Shift+Enter inserisce un’interruzione di riga.
 

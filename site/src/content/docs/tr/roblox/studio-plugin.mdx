@@ -16,7 +16,7 @@ ink-luau eklentisini <a href={creatorStore}>Roblox Creator Store</a> üzerinden 
 <details>
 <summary>Dosyadan yükleme</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) dosyasını Studio’nun yerel Plugins klasörüne kopyalayıp Studio’yu yeniden başlatın.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Bir ink projesi, bir veya daha fazla `.ink` dosyasından oluşan tek bir hikâye
 
 <Screenshot name="editor" alt="Roblox Studio'daki ink düzenleyicisi, solda bir hikâye ve sağda önizlemesi" />
 
-Arama, seçili metni veya imlecin altındaki sözcüğü kullanır. Yalnızca seçili metinde bulmak ve değiştirmek için **Düzen > Seçimde bul** seçeneğini kullanın. Tüm dosyada aramak için kapsamın yanındaki × düğmesine tıklayın.
+Arama, seçili metni veya imlecin altındaki sözcüğü kullanır.
+
+`pier` içindeki satırları seçip **Düzen > Seçimde bul** komutunu çalıştırın. Kapat düğmesinin yanındaki simge vurgulanır. Üç “bilet” eşleşmesini de değiştirdiğinizde `crossing` içindeki “bilet” aynı kalır. Arama kapsamını seçim ile tüm dosya arasında değiştirmek için simgeye tıklayın.
+
+<Screenshot name="editor-search" alt="Seçimde arama sonucu 1/3. 5, 7 ve 10. satırlarda “bilet” vurgulanır. 18. satır seçimin dışındadır." />
 
 Arama alanında Enter sonraki eşleşmeyi, Shift+Enter önceki eşleşmeyi seçer. Değiştirme alanında Enter bir eşleşmeyi değiştirir ve sonrakine geçer. Shift+Enter satır sonu ekler.
 

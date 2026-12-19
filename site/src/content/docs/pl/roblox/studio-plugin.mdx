@@ -16,7 +16,7 @@ Zainstaluj ink-luau z <a href={creatorStore}>Roblox Creator Store</a>. W Studio 
 <details>
 <summary>Instalacja z pliku</summary>
 
-Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
+Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Zacznij wiersz od `*`, aby [dać graczowi wybór](../../getting-started/tour/#ch
 
 <Screenshot name="editor" alt="Edytor ink w Roblox Studio, z historią po lewej i jej podglądem po prawej" />
 
-Wyszukiwanie używa zaznaczenia lub słowa pod kursorem. Aby wyszukiwać i zamieniać tylko w zaznaczonym tekście, wybierz **Edycja > Znajdź w zaznaczeniu**. Kliknij × obok zakresu, aby przeszukać cały plik.
+Wyszukiwanie używa zaznaczenia lub słowa pod kursorem.
+
+Zaznacz wiersze w `pier`, a następnie wybierz **Edycja > Znajdź w zaznaczeniu**. Ikona obok przycisku zamykania zostanie podświetlona. Po zamianie wszystkich trzech wystąpień słowa „bilet” wystąpienie w `crossing` pozostanie bez zmian. Kliknij ikonę, aby przełączyć zakres wyszukiwania między zaznaczeniem a całym plikiem.
+
+<Screenshot name="editor-search" alt="Wyszukiwanie w zaznaczeniu wskazuje 1/3. Słowo „bilet” jest wyróżnione w wierszach 5, 7 i 10. Wiersz 18 jest poza zaznaczeniem." />
 
 W polu wyszukiwania Enter zaznacza następne wystąpienie, a Shift+Enter poprzednie. W polu zamiany Enter zamienia jedno wystąpienie i przechodzi do następnego. Shift+Enter wstawia podział wiersza.
 

@@ -4,6 +4,9 @@ description: Behalte ink-Dateien auf der Festplatte, bearbeite sie in einem ande
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Ein Projekt des Editors ist ein Ordner in `ServerStorage > InkStories`. Ein [Rojo](https://rojo.space)-Projekt kann denselben Ordner aus Dateien bauen, sodass du die Geschichte in einem anderen Editor schreiben kannst.
 
 ## Dateien
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Verbinde das Rojo-Plugin in Studio. Eine Änderung, die du in einer Datei speicherst, erreicht den Place, und ein im Editor geöffnetes Projekt folgt ihr. Text, den du im Editor nicht gespeichert hast, bleibt erhalten. Wenn sich dieselbe Datei im Editor und auf dem Datenträger geändert hat, behält der Editor deinen Text als lokalen Entwurf.
+
+<Screenshot name="editor-rojo" alt="In Zed und in der Vorschau von InkStudio legt die letzte Fähre um Mitternacht ab." />
 
 Solange das Projekt geöffnet ist, schreibt der Editor nach einer solchen Änderung auch einen neuen Stand in `Compiled`, als einen Schritt, den Studio rückgängig machen kann. Der Stand entsteht aus den gespeicherten Dateien. Ungespeicherter Text im Editor gehört nicht dazu. Dateien, die sich nicht kompilieren lassen, lassen den gespeicherten Stand unverändert. Um das abzuschalten, deaktiviere **Nach externen Änderungen neu bauen** in den Einstellungen des Editors.
 

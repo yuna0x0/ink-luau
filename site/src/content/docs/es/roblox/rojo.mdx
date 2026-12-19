@@ -4,6 +4,9 @@ description: Mantén los archivos de ink en el disco, edítalos en otro editor y
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Un proyecto del editor es una carpeta en `ServerStorage > InkStories`. Un proyecto de [Rojo](https://rojo.space) puede construir la misma carpeta a partir de archivos, de modo que puedas escribir la historia en otro editor.
 
 ## Archivos
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Conecta el plugin de Rojo en Studio. Un cambio que guardas en un archivo llega al lugar, y un proyecto abierto en el editor lo sigue. El texto que no has guardado en el editor se conserva. Si el mismo archivo cambió en el editor y en el disco, el editor conserva tu texto como borrador local.
+
+<Screenshot name="editor-rojo" alt="Tanto en Zed como en la vista previa de InkStudio, el último ferri sale a medianoche." />
 
 Mientras el proyecto está abierto, el editor también escribe una versión nueva en `Compiled` después de un cambio así, como un paso que Studio puede deshacer. La versión se crea a partir de los archivos guardados. El texto sin guardar del editor no forma parte de ella. Los archivos que no compilan dejan la versión guardada como está. Para desactivarlo, desmarca **Reconstruir tras cambios externos** en los ajustes del editor.
 

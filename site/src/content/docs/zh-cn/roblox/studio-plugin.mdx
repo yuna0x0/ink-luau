@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>从文件安装</summary>
 
-将 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) 复制到 Studio 的本地 Plugins 文件夹，然后重启 Studio。
+将 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) 复制到 Studio 的本地 Plugins 文件夹，然后重启 Studio。
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 <Screenshot name="editor" alt="Roblox Studio 中的 ink 编辑器，左侧是故事，右侧是预览" />
 
-打开查找栏时，编辑器会填入选定的文本或光标所在的单词。要只在选定的文本中查找和替换，请选择 **编辑 > 在选定内容中查找**。点击范围旁的 × 即可搜索整个文件。
+打开查找栏时，编辑器会填入选定的文本或光标所在的单词。
+
+选中 `pier` 段落中的各行，再选择 **编辑 > 在选定内容中查找**。关闭按钮旁的图标会亮起。替换全部 3 处“船票”后，`crossing` 中的“船票”仍保持原样。点击该图标可在选定内容和整个文件之间切换查找范围。
+
+<Screenshot name="editor-search" alt="在选定内容中查找时，计数器显示 1/3。第 5、7、10 行的“船票”已高亮显示，第 18 行在选区之外。" />
 
 在查找框中，按 Enter 选择下一处匹配项，按 Shift+Enter 选择上一处。在替换框中，按 Enter 替换当前匹配项并跳到下一处，按 Shift+Enter 换行。
 

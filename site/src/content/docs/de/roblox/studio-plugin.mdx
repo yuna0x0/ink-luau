@@ -16,7 +16,7 @@ Installiere ink-luau aus dem <a href={creatorStore}>Roblox Creator Store</a>. W�
 <details>
 <summary>Aus einer Datei installieren</summary>
 
-Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
+Kopiere [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) in den lokalen Plugins-Ordner von Studio und starte Studio neu.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Beginne eine Zeile mit `*`, um [eine Auswahl anzubieten](../../getting-started/t
 
 <Screenshot name="editor" alt="Der ink-Editor in Roblox Studio, links eine Geschichte und rechts ihre Vorschau" />
 
-Die Suche übernimmt die Auswahl oder das Wort am Cursor. Mit **Bearbeiten > In Auswahl suchen** beschränkst du die Suche und das Ersetzen auf die Auswahl. Klicke auf × neben dem Suchbereich, um die ganze Datei zu durchsuchen.
+Die Suche übernimmt die Auswahl oder das Wort am Cursor.
+
+Markiere die Zeilen in `pier` und wähle **Bearbeiten > In Auswahl suchen**. Das Symbol neben der Schließen-Schaltfläche wird hervorgehoben. Wenn du alle drei Treffer für „Ticket“ ersetzt, bleibt das Wort in `crossing` unverändert. Mit dem Symbol wechselst du zwischen der Auswahl und der gesamten Datei.
+
+<Screenshot name="editor-search" alt="Die Suche in der Auswahl zeigt 1/3 an. „Ticket“ ist in den Zeilen 5, 7 und 10 markiert, in Zeile 18 liegt es außerhalb der Auswahl." />
 
 Im Suchfeld wählt Enter den nächsten Treffer und Shift+Enter den vorherigen. Im Ersetzungsfeld ersetzt Enter einen Treffer und springt zum nächsten. Shift+Enter fügt einen Zeilenumbruch ein.
 

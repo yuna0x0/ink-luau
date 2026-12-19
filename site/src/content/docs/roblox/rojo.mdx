@@ -4,6 +4,9 @@ description: Keep ink files on disk, edit them in another editor and build them 
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 A project of the editor is a folder in `ServerStorage > InkStories`. A [Rojo](https://rojo.space) project can build the same folder from files, so that you can write the story in another editor.
 
 ## Files
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Connect the Rojo plugin in Studio. A change that you save to a file reaches the place, and a project that is open in the editor follows it. Text that you have not saved in the editor stays. If the same file changed in the editor and on disk, the editor keeps your text as a local draft.
+
+<Screenshot name="editor-rojo" alt="Zed and the InkStudio preview both show the last ferry leaving at midnight." />
 
 While the project is open, the editor also writes a new build to `Compiled` after such a change, as one step that Studio can undo. The build is made from the stored files. Unsaved text in the editor is not part of it. Files that do not compile leave the stored build as it is. To turn this off, clear **Rebuild after outside changes** in the editor settings.
 

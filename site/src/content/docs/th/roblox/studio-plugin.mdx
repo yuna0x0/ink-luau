@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>ติดตั้งจากไฟล์</summary>
 
-คัดลอก [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) ไปยังโฟลเดอร์ Plugins ในเครื่องของ Studio แล้วเปิด Studio ใหม่
+คัดลอก [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) ไปยังโฟลเดอร์ Plugins ในเครื่องของ Studio แล้วเปิด Studio ใหม่
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ rojo build plugin.project.json -o InkStudio.rbxm
 
 <Screenshot name="editor" alt="ตัวแก้ไข ink ใน Roblox Studio มีเรื่องอยู่ทางซ้ายและการแสดงตัวอย่างอยู่ทางขวา" />
 
-การค้นหาใช้ข้อความที่เลือกหรือคำตรงตำแหน่งเคอร์เซอร์ หากต้องการค้นหาและแทนที่เฉพาะในข้อความที่เลือก ให้เลือก **แก้ไข > ค้นหาในส่วนที่เลือก** คลิก × ข้างขอบเขตเพื่อค้นหาทั้งไฟล์
+การค้นหาใช้ข้อความที่เลือกหรือคำตรงตำแหน่งเคอร์เซอร์
+
+เลือกบรรทัดใน `pier` แล้วเลือก **แก้ไข > ค้นหาในส่วนที่เลือก** ไอคอนข้างปุ่มปิดจะสว่างขึ้น เมื่อแทนที่คำว่า “ตั๋ว” ทั้งสามจุด คำว่า “ตั๋ว” ใน `crossing` จะยังคงเดิม คลิกไอคอนเพื่อสลับระหว่างการค้นหาในส่วนที่เลือกกับทั้งไฟล์
+
+<Screenshot name="editor-search" alt="การค้นหาในส่วนที่เลือกแสดง 1/3 ระบบไฮไลต์คำว่า “ตั๋ว” ในบรรทัดที่ 5, 7 และ 10 ส่วนบรรทัดที่ 18 อยู่นอกส่วนที่เลือก" />
 
 ในช่องค้นหา Enter จะเลือกผลลัพธ์ถัดไป และ Shift+Enter จะเลือกผลลัพธ์ก่อนหน้า ในช่องแทนที่ Enter จะแทนที่หนึ่งรายการแล้วไปยังรายการถัดไป ส่วน Shift+Enter จะขึ้นบรรทัดใหม่
 

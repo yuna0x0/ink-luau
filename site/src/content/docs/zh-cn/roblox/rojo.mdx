@@ -4,6 +4,9 @@ description: 将 ink 文件保存在磁盘上，用其他编辑器编辑，再�
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 编辑器的项目是 `ServerStorage > InkStories` 中的一个文件夹。[Rojo](https://rojo.space) 项目可以用文件构建出同样的文件夹，这样就可以在其他编辑器中编写故事。
 
 ## 文件
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 在 Studio 中连接 Rojo 插件。保存到文件的更改会同步到地点，编辑器中已打开的项目也会随之更新。编辑器中尚未保存的文本会保留。如果同一个文件在编辑器和磁盘上都有更改，编辑器会将你的文本保留为本地草稿。
+
+<Screenshot name="editor-rojo" alt="Zed 中的源码和 InkStudio 预览都显示末班渡轮将在午夜出发。" />
 
 项目打开期间，编辑器还会在这类更改之后将新版本写入 `Compiled`，Studio 可以将其作为一个步骤撤销。该版本由已保存的文件生成。编辑器中未保存的文本不包含在内。无法编译的文件不会改动已保存的版本。要关闭此行为，请在编辑器设置中取消勾选“**外部更改后重新构建**”。
 

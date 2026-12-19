@@ -16,7 +16,7 @@ Installez ink-luau depuis le <a href={creatorStore}>Roblox Creator Store</a>. Da
 <details>
 <summary>Installer à partir d’un fichier</summary>
 
-Copiez [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) dans le dossier local des plugins de Studio, puis redémarrez Studio.
+Copiez [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) dans le dossier local des plugins de Studio, puis redémarrez Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Commencez une ligne par `*` pour [proposer un choix au joueur](../../getting-sta
 
 <Screenshot name="editor" alt="L’éditeur ink dans Roblox Studio, avec une histoire à gauche et son aperçu à droite" />
 
-La recherche reprend la sélection ou le mot sous le curseur. Pour limiter la recherche et le remplacement au texte sélectionné, choisissez **Édition > Rechercher dans la sélection**. Cliquez sur × à côté de la portée pour parcourir tout le fichier.
+La recherche reprend la sélection ou le mot sous le curseur.
+
+Sélectionnez les lignes de `pier`, puis choisissez **Édition > Rechercher dans la sélection**. L’icône à côté du bouton de fermeture s’allume. Si vous remplacez les trois occurrences de « billet », celle de `crossing` reste intacte. Cliquez sur cette icône pour passer de la sélection au fichier entier et inversement.
+
+<Screenshot name="editor-search" alt="La recherche dans la sélection indique 1/3. Le mot « billet » est surligné aux lignes 5, 7 et 10. La ligne 18 est hors de la sélection." />
 
 Dans le champ de recherche, Enter sélectionne l’occurrence suivante et Shift+Enter la précédente. Dans le champ de remplacement, Enter remplace une occurrence et passe à la suivante. Shift+Enter insère un saut de ligne.
 

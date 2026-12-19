@@ -16,7 +16,7 @@ Instal ink-luau dari <a href={creatorStore}>Roblox Creator Store</a>. Di Studio,
 <details>
 <summary>Instal dari file</summary>
 
-Salin [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) ke folder Plugins lokal Studio, lalu mulai ulang Studio.
+Salin [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) ke folder Plugins lokal Studio, lalu mulai ulang Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ Awali baris dengan `*` untuk [memberi pemain pilihan](../../getting-started/tour
 
 <Screenshot name="editor" alt="Editor ink di Roblox Studio, dengan cerita di kiri dan pratinjaunya di kanan" />
 
-Pencarian menggunakan teks yang dipilih atau kata di posisi kursor. Untuk membatasi pencarian dan penggantian pada teks yang dipilih, pilih **Edit > Cari dalam pilihan**. Klik × di samping cakupan untuk mencari di seluruh berkas.
+Pencarian menggunakan teks yang dipilih atau kata di posisi kursor.
+
+Pilih baris di bagian `pier`, lalu pilih **Edit > Cari dalam pilihan**. Ikon di sebelah tombol tutup akan disorot. Jika kamu mengganti ketiga kemunculan kata “tiket”, kata yang sama di `crossing` tetap utuh. Klik ikon tersebut untuk beralih antara teks yang dipilih dan seluruh berkas.
+
+<Screenshot name="editor-search" alt="Pencarian dalam pilihan menunjukkan 1/3. Kata “tiket” disorot di baris 5, 7, dan 10. Baris 18 berada di luar pilihan." />
 
 Di kolom pencarian, Enter memilih hasil berikutnya dan Shift+Enter memilih hasil sebelumnya. Di kolom penggantian, Enter mengganti satu hasil lalu beralih ke hasil berikutnya. Shift+Enter menyisipkan baris baru.
 

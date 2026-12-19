@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>파일로 설치하기</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm) 파일을 Studio의 로컬 Plugins 폴더에 복사하고 Studio를 다시 시작하세요.
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) 파일을 Studio의 로컬 Plugins 폴더에 복사하고 Studio를 다시 시작하세요.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -145,7 +145,11 @@ ink 프로젝트 하나에는 하나의 이야기가 담깁니다. 여러 `.ink`
 
 <Screenshot name="editor" alt="Roblox Studio의 ink 편집기. 왼쪽에 스토리, 오른쪽에 미리 보기가 있음" />
 
-찾기를 열면 선택한 텍스트나 커서가 있는 단어가 입력됩니다. 선택한 텍스트에서만 찾고 바꾸려면 **편집 > 선택 영역에서 찾기**를 선택합니다. 범위 옆의 ×를 누르면 파일 전체를 검색합니다.
+찾기를 열면 선택한 텍스트나 커서가 있는 단어가 입력됩니다.
+
+`pier`의 줄을 선택한 다음 **편집 > 선택 영역에서 찾기**를 선택합니다. 닫기 버튼 옆의 아이콘이 강조 표시됩니다. ‘표’를 세 곳 모두 바꿔도 `crossing`의 ‘표’는 그대로 유지됩니다. 이 아이콘을 클릭하면 검색 범위를 선택 영역과 파일 전체 사이에서 전환할 수 있습니다.
+
+<Screenshot name="editor-search" alt="선택 영역의 검색 결과는 1/3입니다. 5, 7, 10행의 ‘표’가 강조 표시됩니다. 18행은 선택 영역 밖에 있습니다." />
 
 찾기 필드에서 Enter는 다음 일치 항목을, Shift+Enter는 이전 항목을 선택합니다. 바꾸기 필드에서 Enter는 한 항목을 바꾸고 다음으로 이동합니다. Shift+Enter는 줄을 바꿉니다.
 

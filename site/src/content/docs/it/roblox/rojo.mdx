@@ -4,6 +4,9 @@ description: Tieni i file ink su disco, modificali in un altro editor e costruis
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Un progetto dell'editor è una cartella in `ServerStorage > InkStories`. Un progetto [Rojo](https://rojo.space) può costruire la stessa cartella a partire da file, così puoi scrivere la storia in un altro editor.
 
 ## File
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Collega il plugin Rojo in Studio. Una modifica salvata in un file arriva nel place, e un progetto aperto nell'editor la segue. Il testo che non hai salvato nell'editor resta. Se lo stesso file è cambiato nell'editor e sul disco, l'editor conserva il tuo testo come bozza locale.
+
+<Screenshot name="editor-rojo" alt="Sia in Zed che nell’anteprima di InkStudio, l’ultimo traghetto parte a mezzanotte." />
 
 Finché il progetto è aperto, l'editor scrive anche una nuova versione in `Compiled` dopo una modifica di questo tipo, come un passaggio che Studio può annullare. La versione viene creata dai file salvati. Il testo non salvato nell'editor non ne fa parte. I file che non si compilano lasciano la versione salvata così com'è. Per disattivarlo, deseleziona **Ricostruisci dopo modifiche esterne** nelle impostazioni dell'editor.
 

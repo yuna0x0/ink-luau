@@ -4,6 +4,9 @@ description: Simpan file ink di disk, edit di editor lain, dan bangun ke dalam p
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Proyek editor adalah sebuah folder di `ServerStorage > InkStories`. Proyek [Rojo](https://rojo.space) dapat membangun folder yang sama dari file, sehingga cerita dapat ditulis di editor lain.
 
 ## File
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Hubungkan plugin Rojo di Studio. Perubahan yang kamu simpan ke file sampai ke place, dan proyek yang terbuka di editor mengikutinya. Teks yang belum kamu simpan di editor tetap ada. Jika file yang sama berubah di editor dan di disk, editor menyimpan teksmu sebagai draf lokal.
+
+<Screenshot name="editor-rojo" alt="Di Zed dan pratinjau InkStudio, feri terakhir berangkat tengah malam." />
 
 Selama proyek terbuka, editor juga menulis versi baru ke `Compiled` setelah perubahan seperti itu, sebagai satu langkah yang bisa dibatalkan Studio. Versi itu dibuat dari file yang tersimpan. Teks yang belum disimpan di editor tidak termasuk. File yang tidak bisa dikompilasi membiarkan versi tersimpan apa adanya. Untuk mematikannya, hapus centang **Bangun ulang setelah perubahan dari luar** di pengaturan editor.
 

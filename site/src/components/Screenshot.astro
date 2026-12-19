@@ -110,8 +110,20 @@ const actions = [
 		transform-origin: top left;
 	}
 
-	:is([data-shot="editor-search"], [data-shot="editor-suggestion"]) img {
+	[data-shot="editor-suggestion"] img {
 		transform: scale(1.865);
+		transform-origin: 33.15% top;
+	}
+
+	/* Keep the scope toggle and the first line outside the selection in view. */
+	[data-shot="editor-search"] {
+		aspect-ratio: 1030 / 700;
+	}
+
+	[data-shot="editor-search"] img {
+		position: absolute;
+		top: -7.14%;
+		transform: scale(1.864);
 		transform-origin: 33.15% top;
 	}
 

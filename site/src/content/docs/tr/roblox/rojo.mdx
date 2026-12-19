@@ -4,6 +4,9 @@ description: ink dosyalarını diskte tutun, başka bir düzenleyicide düzenley
 sidebar:
   order: 6
 ---
+
+import Screenshot from '~/components/Screenshot.astro';
+
 Düzenleyicinin bir projesi, `ServerStorage > InkStories` içindeki bir klasördür. Bir [Rojo](https://rojo.space) projesi aynı klasörü dosyalardan oluşturabilir, böylece hikâyeyi başka bir düzenleyicide yazabilirsiniz.
 
 ## Dosyalar
@@ -68,6 +71,8 @@ rojo serve
 ```
 
 Studio'da Rojo eklentisini bağlayın. Bir dosyaya kaydettiğiniz değişiklik yere ulaşır ve düzenleyicide açık olan proje onu izler. Düzenleyicide kaydetmediğiniz metin korunur. Aynı dosya hem düzenleyicide hem diskte değiştiyse düzenleyici metninizi yerel taslak olarak saklar.
+
+<Screenshot name="editor-rojo" alt="Hem Zed’de hem de InkStudio önizlemesinde son feribot gece yarısı kalkıyor." />
 
 Proje açıkken düzenleyici, böyle bir değişiklikten sonra `Compiled` değerine yeni bir sürüm de yazar. Bu, Studio'nun geri alabileceği tek bir adımdır. Sürüm, kayıtlı dosyalardan oluşturulur. Düzenleyicideki kaydedilmemiş metin buna dahil değildir. Derlenmeyen dosyalar kayıtlı sürümü olduğu gibi bırakır. Bunu kapatmak için düzenleyici ayarlarında **Dış değişikliklerden sonra yeniden oluştur** seçeneğinin işaretini kaldırın.
 
