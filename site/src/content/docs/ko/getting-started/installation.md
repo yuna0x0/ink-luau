@@ -11,7 +11,7 @@ Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또
 
 - [ink 모듈 (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
 - [InkRoblox(ink 모듈 포함) (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
-- [Studio 플러그인 (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.5/InkStudio.rbxm)
+- [Studio 플러그인 (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.0/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
 ## 멀티플레이어 대화
