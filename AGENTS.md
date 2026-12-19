@@ -9,6 +9,7 @@ Start every task by reading `agent/README.md`. In the maintainer's workspace, th
 - Keep launch artwork, recordings, listing copy, post drafts, upload helpers and release planning local. Keep the buildable example, documentation images, branding and Motion Canvas source in Git.
 - Before changing versions, bundles, release workflows or downloads, read [0036](agent/decisions/0036-component-versioning.md). Version InkStudio and the starter independently. Only the four registry modules share the root version.
 - Every public member has a comment in the source. The API reference of the site is generated from them.
+- Every feature that keeps [user input history](agent/rules/user-input-history.md) must let users clear it, even when it exists only in memory. Give separate histories such as Find and Replace independent clear actions.
 - Reference source: `inkle/ink` at the commit in `agent/knowledge/upstream.md`. Port from the C# source, and check behaviour against the official compiler and runtime.
 - Licences: read `agent/rules/sources.md` before opening or copying third-party code.
 - Writing: English, no em-dashes, neutral wording, nothing that identifies a person. The README is for users only. Internals go in `agent/` or here.

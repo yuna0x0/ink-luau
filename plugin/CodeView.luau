@@ -697,6 +697,7 @@ return function(
 		sync = sync,
 		command = commands.command,
 		toggleSearch = commands.toggleSearch,
+		searchHistory = commands.searchHistory,
 		editMenu = function(at: Vector2)
 			hide()
 			commands.show(at, true, nil)

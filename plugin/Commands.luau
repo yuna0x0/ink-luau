@@ -104,7 +104,7 @@ return function(
 	local interior: { [number]: boolean } = {}
 	local function dismiss()
 		if searching then
-			queryLines.remember()
+			queryLines.remember(true)
 		end
 		scope = nil
 		mark(scopeButton, false)
@@ -422,6 +422,19 @@ return function(
 			end
 		end,
 		close = dismiss,
+		searchHistory = {
+			available = function()
+				return queryLines.hasHistory(), valueLines.hasHistory()
+			end,
+			clear = function(find: boolean, replace: boolean)
+				if find then
+					queryLines.clearHistory()
+				end
+				if replace then
+					valueLines.clearHistory()
+				end
+			end,
+		},
 		searching = function(): boolean
 			return searching
 		end,

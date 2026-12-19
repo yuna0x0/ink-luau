@@ -42,21 +42,6 @@ function Search.resize(scope: Scope, before: string, after: string): boolean
 	return true
 end
 
--- Recent entries belong to one open project. Bound both count and entry size.
-function Search.remember(recent: { string }, text: string)
-	if text == "" or #text > 4096 then
-		return
-	end
-	local i = table.find(recent, text)
-	if i then
-		table.remove(recent, i)
-	end
-	table.insert(recent, 1, text)
-	if #recent > 20 then
-		table.remove(recent)
-	end
-end
-
 -- Byte offsets for a single literal query, in source order. Luau folds ASCII
 -- without changing the offsets of non-ASCII bytes or the original source.
 function Search.matches(

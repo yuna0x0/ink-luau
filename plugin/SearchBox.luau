@@ -7,9 +7,7 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
-local Editing = require(script.Parent.core.Editing)
 local Language = require(script.Parent.core.Language)
-local Search = require(script.Parent.core.Search)
 local SearchField = require(script.Parent.core.SearchField)
 local Controls = require(script.Parent.Controls)
 
@@ -20,7 +18,9 @@ export type Lines = {
 	set: (string) -> (),
 	focus: (boolean?) -> (),
 	enter: (InputObject?) -> SearchField.Action,
-	remember: () -> (),
+	remember: (boolean?) -> (),
+	hasHistory: () -> boolean,
+	clearHistory: () -> (),
 	reset: () -> (),
 }
 
@@ -36,8 +36,7 @@ function SearchBox.new(
 	resized: () -> (),
 	changed: (() -> ())?
 ): Lines
-	local recent: { string } = {}
-	local position, draft = 0, ""
+	local native, offset = "", 0
 	local replacement = changed == nil
 	local inset = field:FindFirstChildOfClass("UIPadding") :: UIPadding
 	local single = field.Size.Y.Offset
@@ -50,7 +49,7 @@ function SearchBox.new(
 		return breaks
 	end
 	local function fit()
-		local text = field.Text
+		local text = state.value.text
 		local total = count(text) + 1
 		local shown = math.min(total, SHOWN)
 		local above = count(string.sub(text, 1, state.value.cursor - 1))
@@ -62,8 +61,12 @@ function SearchBox.new(
 		field.TextYAlignment = if scrolls
 			then Enum.TextYAlignment.Top
 			else Enum.TextYAlignment.Center
-		inset.PaddingTop =
-			UDim.new(0, if scrolls then math.floor((single - step) / 2) - first * step else 0)
+		inset.PaddingTop = UDim.new(
+			0,
+			if scrolls
+				then math.floor((single - step) / 2) - (first + (if offset > 0 then 2 else 0)) * step
+				else 0
+		)
 		local nextHeight = single + (shown - 1) * step
 		field.Size = UDim2.new(field.Size.X.Scale, field.Size.X.Offset, 0, nextHeight)
 		if nextHeight ~= height then
@@ -73,26 +76,30 @@ function SearchBox.new(
 	end
 	local function selectText()
 		local value = state.value
-		field.CursorPosition = value.cursor
-		field.SelectionStart = if value.anchor == value.cursor then -1 else value.anchor
-	end
-	local function track()
-		if not writing and field.CursorPosition > 0 and field.Text == state.value.text then
-			state.value.cursor = field.CursorPosition
-			state.value.anchor = if field.SelectionStart > 0
-				then field.SelectionStart
-				else field.CursorPosition
-			fit()
-		end
+		field.CursorPosition = value.cursor + offset
+		field.SelectionStart = if value.anchor == value.cursor then -1 else value.anchor + offset
 	end
 	local function read()
-		local cursor = if field.CursorPosition > 0 then field.CursorPosition else state.value.cursor
-		SearchField.change(state, field.Text, cursor, os.clock())
+		if field.Text == native then
+			return
+		end
+		local raw, cursor = field.Text, field.CursorPosition
+		if offset > 0 then
+			raw, cursor = SearchField.read(state.value.text, raw, cursor)
+		end
+		SearchField.change(
+			state,
+			raw,
+			if cursor > 0 then cursor else state.value.cursor,
+			os.clock()
+		)
 	end
 	local function display()
-		if field.Text ~= state.value.text then
+		native, offset =
+			SearchField.input(state.value.text, field:IsFocused() and #state.recent > 0)
+		if field.Text ~= native then
 			writing = true
-			field.Text = state.value.text
+			field.Text = native
 			if field:IsFocused() then
 				selectText()
 			end
@@ -100,15 +107,47 @@ function SearchBox.new(
 		end
 		fit()
 	end
-	field:GetPropertyChangedSignal("CursorPosition"):Connect(track)
-	field:GetPropertyChangedSignal("SelectionStart"):Connect(track)
+	local function commit()
+		display()
+		if changed then
+			changed()
+		end
+	end
+	local function track()
+		local cursor, anchor = field.CursorPosition, field.SelectionStart
+		if writing or cursor < 1 or field.Text ~= native or not field:IsFocused() then
+			return
+		end
+		local recalled, adjust = SearchField.move(state, offset, cursor, anchor)
+		if recalled then
+			commit()
+		end
+		if adjust then
+			selectText()
+		end
+		fit()
+	end
+	-- Studio can update the native anchor after the cursor on a Shift+arrow.
+	local pendingMove = false
+	local function queueMove()
+		if not writing and not pendingMove then
+			pendingMove = true
+			task.defer(function()
+				pendingMove = false
+				if field.Parent then
+					track()
+				end
+			end)
+		end
+	end
+	field:GetPropertyChangedSignal("CursorPosition"):Connect(queueMove)
+	field:GetPropertyChangedSignal("SelectionStart"):Connect(queueMove)
 	field:GetPropertyChangedSignal("TextSize"):Connect(fit)
 	field:GetPropertyChangedSignal("Text"):Connect(function()
-		if field.Text == state.value.text then
+		if field.Text == native then
 			return
 		end
 		local old = state.value
-		position = 0
 		read()
 		display()
 		if changed and state.value ~= old then
@@ -127,10 +166,18 @@ function SearchBox.new(
 			end
 		end
 	end)
+	field.Focused:Connect(function()
+		if field:IsFocused() and offset == 0 and #state.recent > 0 then
+			track()
+			display()
+		end
+	end)
 	field.FocusLost:Connect(function(enter)
 		if not enter then
+			read()
 			local pending = state.before
 			SearchField.finish(state)
+			display()
 			if pending and changed then
 				changed()
 			end
@@ -138,60 +185,19 @@ function SearchBox.new(
 	end)
 
 	local function focus(selectAll: boolean?)
-		writing = true
 		if selectAll then
 			state.value.cursor, state.value.anchor = #state.value.text + 1, 1
 		end
 		if not field:IsFocused() then
 			field:CaptureFocus()
 		end
+		display()
 		selectText()
-		writing = false
-		fit()
 	end
 	local function set(text: string)
-		SearchField.finish(state)
-		state.value = { text = text, cursor = #text + 1, anchor = #text + 1 }
-		position = 0
+		SearchField.set(state, text)
 		display()
 	end
-	local function commit()
-		display()
-		if changed then
-			changed()
-		end
-		focus()
-	end
-	local function recall(index: number)
-		if position == 0 then
-			draft = state.value.text
-		end
-		set(recent[index] or draft)
-		position = index
-		commit()
-	end
-	-- Studio can consume arrow keys in a focused TextBox. The menu remains
-	-- available there and leaves the native arrows free inside multiline text.
-	field.InputBegan:Connect(function(input)
-		if
-			not field:IsFocused()
-			or input:IsModifierKeyDown(Enum.ModifierKey.Shift)
-			or string.find(state.value.text, "\n", 1, true)
-		then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.Up then
-			local index = position + 1
-			if recent[index] == state.value.text then
-				index += 1
-			end
-			if recent[index] then
-				recall(index)
-			end
-		elseif input.KeyCode == Enum.KeyCode.Down and position > 0 then
-			recall(position - 1)
-		end
-	end)
 	options.Activated:Connect(function()
 		local items: { Controls.Item } = {
 			{
@@ -199,19 +205,22 @@ function SearchBox.new(
 				label = Language.text("insertBreak") .. "  (Ctrl+Enter)",
 				action = function()
 					SearchField.finish(state)
-					state.value = Editing.replace(state.value, "\n")
-					position = 0
+					SearchField.insertBreak(state)
 					commit()
+					focus()
 				end,
 			},
 		}
-		for i, text in recent do
+		for i, text in state.recent do
 			table.insert(items, {
 				key = "recent",
 				section = i == 1,
 				label = string.gsub(text, "\n", " ↵ "),
 				action = function()
-					recall(i)
+					if SearchField.recall(state, i) then
+						commit()
+						focus()
+					end
 				end,
 			})
 		end
@@ -226,13 +235,19 @@ function SearchBox.new(
 		end,
 		set = set,
 		focus = focus,
-		remember = function()
-			Search.remember(recent, state.value.text)
-			position = 0
+		remember = function(closing)
+			SearchField.remember(state, closing)
+			display()
+		end,
+		hasHistory = function()
+			return #state.recent > 0
+		end,
+		clearHistory = function()
+			SearchField.clearHistory(state)
+			display()
 		end,
 		reset = function()
-			table.clear(recent)
-			draft = ""
+			SearchField.clearHistory(state)
 			set("")
 		end,
 		enter = function(input: InputObject?): SearchField.Action

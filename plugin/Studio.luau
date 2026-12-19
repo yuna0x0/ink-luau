@@ -864,14 +864,21 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			else nil
 		importer.show(selection, closing, leaveWarning())
 	end
-	local settingsVisible = Preferences.mount(root, gear, settings, sizes, function()
-		UI.setSize(root, sizes.ui)
-		code.resize(sizes.code)
-		if active == "" then
-			position.Text = ""
+	local settingsVisible = Preferences.mount(
+		root,
+		gear,
+		settings,
+		sizes,
+		code.searchHistory,
+		function()
+			UI.setSize(root, sizes.ui)
+			code.resize(sizes.code)
+			if active == "" then
+				position.Text = ""
+			end
+			draw()
 		end
-		draw()
-	end)
+	)
 	code.resize(sizes.code)
 
 	local function openFolder(folder: Folder, file: string?)

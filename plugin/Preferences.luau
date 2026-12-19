@@ -38,6 +38,10 @@ function Preferences.mount(
 	gear: TextButton,
 	settings: Plugin,
 	sizes: Sizes,
+	history: {
+		available: () -> (boolean, boolean),
+		clear: (boolean, boolean) -> (),
+	},
 	apply: () -> ()
 )
 	local shield, panel = Controls.dialog(root, "Settings", Language.text("settings"), 490, true)
@@ -61,10 +65,25 @@ function Preferences.mount(
 	local mark =
 		UI.make("Frame", switch, { Name = "Check", Position = px(6, 4), Size = px(20, 24) })
 	Controls.icon(mark, "check", "accent")
+	local menu = Controls.menu(shield)
+	local clear = UI.button(panel, "clearHistory", "", px(16, 0), px(458, 40), "flat")
+	local label = UI.text(clear, "Label", Language.text("clearHistory"), px(10, 0), px(410, 40))
+	local arrow = UI.make(
+		"Frame",
+		clear,
+		{ Name = "Arrow", Position = px(419, 4), Size = px(32, 32), Rotation = 90 }
+	)
+	Controls.icon(arrow, "expand", "muted")
 	local function layout()
 		local below = Controls.wrap(hint, 10, 30, 405) + 8
 		build.Size = px(458, below)
 		local bottom = 151 + below + 4
+		clear.Position = px(16, bottom)
+		local height = math.max(40, Controls.wrap(label, 10, 0, 405) + 8)
+		label.Position = px(10, math.floor((height - label.Size.Y.Offset) / 2))
+		clear.Size = px(458, height)
+		arrow.Position = px(419, math.floor((height - 32) / 2))
+		bottom += height
 		if msg.Text ~= "" then
 			bottom = Controls.wrap(msg, 18, bottom + 6, 454)
 		end
@@ -132,7 +151,25 @@ function Preferences.mount(
 		ui()
 		code()
 		mark.Visible = sizes.build
+		local find, replace = history.available()
+		clear.Interactable = find or replace
+		label.TextTransparency = if clear.Interactable then 0 else 0.5
 	end
+	clear.Activated:Connect(function()
+		local find, replace = history.available()
+		local function action(query: boolean, value: boolean)
+			return function()
+				history.clear(query, value)
+				refresh()
+			end
+		end
+		menu.show(clear.AbsolutePosition + Vector2.new(0, clear.AbsoluteSize.Y), {
+			{ key = "clearFind", disabled = not find, action = action(true, false) },
+			{ key = "clearReplace", disabled = not replace, action = action(false, true) },
+			{ key = "clearBoth", action = action(true, true) },
+		}, 349)
+	end)
+	shield:GetPropertyChangedSignal("Visible"):Connect(menu.hide)
 	switch.Activated:Connect(function()
 		sizes.build = not sizes.build
 		update()

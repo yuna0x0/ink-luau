@@ -250,18 +250,137 @@ return function(ink: any, t: harness.Harness)
 		t.equal(#Search.matches("a  a", "a", true, false, nil, scope), 0)
 	end)
 	t.test("search: recent entries are distinct, bounded and retain line breaks", function()
-		local entries = {}
+		local field = SearchField.new()
+		local entries = field.recent
 		for i = 1, 30 do
-			Search.remember(entries, tostring(i))
+			SearchField.set(field, tostring(i))
+			SearchField.remember(field)
 		end
-		Search.remember(entries, "x\ny")
-		Search.remember(entries, "20")
-		Search.remember(entries, "")
-		Search.remember(entries, string.rep("x", 4097))
+		for _, text in { "x\ny", "20", "", string.rep("x", 4097) } do
+			SearchField.set(field, text)
+			SearchField.remember(field)
+		end
 		t.equal(#entries, 20)
 		t.equal(entries[1], "20")
 		t.equal(entries[2], "x\ny")
 		t.equal(entries[20], "12")
+	end)
+	local function recalledField()
+		local field = SearchField.new()
+		for _, text in { "old", "水\nline" } do
+			SearchField.set(field, text)
+			SearchField.remember(field)
+		end
+		SearchField.set(field, "a\nb\nc")
+		return field
+	end
+	t.test("search: only the first and last lines can cross into history", function()
+		for i = 1, 6 do
+			local field = recalledField()
+			field.value.cursor = i
+			t.equal(SearchField.navigate(field, true), i <= 2)
+			t.equal(field.position, if i <= 2 then 1 else 0)
+		end
+		for _, i in { 1, 4, 5, 7, 9 } do
+			local field = recalledField()
+			t.equal(SearchField.recall(field, 1), true)
+			field.value.cursor = i
+			t.equal(SearchField.navigate(field, false), i >= 5)
+			t.equal(field.position, if i >= 5 then 0 else 1)
+		end
+	end)
+	t.test("search: empty edge lines and UTF-8 drafts keep their caret", function()
+		local field = recalledField()
+		SearchField.set(field, "\n水\n")
+		field.value.cursor, field.value.anchor = 1, 1
+		t.equal(SearchField.navigate(field, true), true)
+		t.equal(field.value.text, "水\nline")
+		t.equal(SearchField.navigate(field, true), false)
+		field.value.cursor = 1
+		t.equal(SearchField.navigate(field, true), true)
+		t.equal(field.value.text, "old")
+		t.equal(SearchField.navigate(field, true), false)
+		t.equal(SearchField.navigate(field, false), true)
+		t.equal(SearchField.navigate(field, false), true)
+		t.equal(field.value.text, "\n水\n")
+		t.equal(field.value.cursor, 1)
+		t.equal(field.value.anchor, 1)
+		t.equal(SearchField.navigate(field, false), false)
+	end)
+	t.test("search: skip a duplicate latest entry and leave recall on edit", function()
+		local field = recalledField()
+		SearchField.set(field, "水\nline")
+		field.value.cursor = 1
+		t.equal(SearchField.navigate(field, true), true)
+		t.equal(field.value.text, "old")
+		t.equal(SearchField.navigate(field, false), true)
+		t.equal(field.position, 0)
+		t.equal(field.value.cursor, 1)
+		SearchField.recall(field, 2)
+		SearchField.change(field, "new", 4, 0)
+		t.equal(SearchField.navigate(field, false), false)
+		t.equal(field.value.text, "new")
+		t.equal(field.draft, nil)
+		SearchField.recall(field, 1)
+		SearchField.insertBreak(field)
+		t.equal(field.position, 0)
+		t.equal(field.draft, nil)
+	end)
+	t.test("search: clearing each list removes its draft and survives closing", function()
+		local find, replace = recalledField(), recalledField()
+		for _, field in { find, replace } do
+			SearchField.recall(field, 1)
+			SearchField.clearHistory(field)
+			SearchField.remember(field, true)
+			t.equal(#field.recent, 0)
+			t.equal(field.draft, nil)
+			t.equal(SearchField.recall(field, 1), false)
+			t.equal(SearchField.navigate(field, false), false)
+			t.equal(field.value.text, "水\nline")
+			if field == find then
+				t.equal(#replace.recent, 2)
+				t.equal(replace.value.text, "a\nb\nc")
+			end
+		end
+		SearchField.remember(find)
+		t.equal(#find.recent, 1)
+		t.equal(#replace.recent, 0)
+	end)
+	t.test("search: horizontal moves, Home, End and selection cannot recall", function()
+		local field = recalledField()
+		SearchField.set(field, "x")
+		local native, offset = SearchField.input("x", true)
+		for _, pos in { 1, 3, #native - 1, #native + 1 } do
+			t.equal(SearchField.move(field, offset, pos, -1), false)
+		end
+		t.equal(SearchField.move(field, offset, 2, offset + 2), false)
+		t.equal(field.value.cursor, 1)
+		t.equal(field.value.anchor, 2)
+		t.equal(SearchField.move(field, offset, #native + 1, 1), false)
+		t.equal(Editing.selected(field.value), "x")
+		t.equal(SearchField.move(field, offset, 2, -1), true)
+		local recalled = SearchField.input(field.value.text, true)
+		t.equal(SearchField.move(field, offset, #recalled, -1), true)
+		t.equal(field.value.text, "x")
+	end)
+	t.test("search: native rows stay outside text, deletion and paste", function()
+		for _, text in { "", "one", "\n", "\n\n", "船\n水", "a\u{200b}b" } do
+			local native, offset = SearchField.input(text, true)
+			local result, cursor = SearchField.read("", native, offset + #text + 1)
+			t.equal(result, text)
+			t.equal(cursor, #text + 1)
+			t.equal(SearchField.input(text, false), text)
+			t.equal(SearchField.read(text, "\n\n" .. string.sub(native, offset + 1), 3), text)
+			t.equal(
+				SearchField.read(
+					text,
+					string.sub(native, 1, offset + #text) .. "\n\n",
+					offset + #text + 1
+				),
+				text
+			)
+			t.equal(SearchField.read(text, "paste\r\n船", 11), "paste\r\n船")
+		end
 	end)
 	t.test(
 		"search: Enter navigates or replaces even with a native break in either order",

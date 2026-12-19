@@ -1,5 +1,10 @@
 # Changelog
 
+## InkStudio 0.5.2 (2026-12-20)
+
+- **Settings > Clear Search & Replace History** clears either history or both while keeping the text in the fields.
+- In Find and Replace, ↑ recalls an older entry from the first line and ↓ moves forward from the last line. Going past the newest entry restores the draft. The arrows move the cursor between lines within the field.
+
 ## InkStudio 0.5.1 (2026-12-20)
 
 - **Find in selection** is now a toggle between the match arrows and the close button. Select text in the story and turn it on to restrict Find and Replace. The icon stays highlighted until you turn it off or close the search. Toggling the scope keeps the query, replacement and editor height.

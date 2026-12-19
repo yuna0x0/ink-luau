@@ -472,7 +472,7 @@ export type Item = {
 	label: string?,
 }
 -- A shared pop-up for file and text commands. Outside clicks dismiss the menu.
-function Controls.menu(root: Frame)
+function Controls.menu(root: GuiObject)
 	local panel = UI.frame(root, "Context", px(0, 0), px(0, 0), "panel")
 	panel.Visible = false
 	panel.ZIndex = 16
@@ -485,6 +485,8 @@ function Controls.menu(root: Frame)
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	local function hide()
 		panel.Visible = false
+		-- Release labels and callbacks that can contain a previous search.
+		UI.clear(scroll)
 	end
 	local escaped = 0
 	local function dismiss(input: InputObject)
