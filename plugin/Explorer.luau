@@ -25,6 +25,8 @@ type Actions = {
 	move: (string, number) -> (),
 	linked: () -> boolean,
 	saveFile: (string) -> (),
+	canDiscard: (string?) -> boolean,
+	discard: (string?) -> (),
 	renameProject: () -> (),
 	closeProject: () -> (),
 	changed: (string) -> boolean,
@@ -79,11 +81,27 @@ return function(
 		{ Name = "Folder", Position = px(9, 7), Size = px(22, 26), ZIndex = 2 }
 	)
 	Controls.icon(folder, "openProject", "muted")
+	local function discardAll(): Controls.Item
+		return {
+			key = "discardAll",
+			disabled = not callbacks.canDiscard(nil),
+			action = function()
+				callbacks.discard(nil)
+			end,
+		}
+	end
 	local function projectMenu()
-		popup.show(projectTitle.AbsolutePosition + Vector2.new(0, 34), {
+		local items: { Controls.Item } = {
 			{ key = "renameProject", action = callbacks.renameProject },
 			{ key = "closeProject", action = callbacks.closeProject },
-		}, 238)
+		}
+		-- A deletion or a different main file can leave the file count at zero.
+		local item = discardAll()
+		if not item.disabled then
+			item.section = true
+			table.insert(items, item)
+		end
+		popup.show(projectTitle.AbsolutePosition + Vector2.new(0, 34), items, 284)
 	end
 	projectTitle.Activated:Connect(projectMenu)
 	projectTitle.MouseButton2Click:Connect(projectMenu)
@@ -91,6 +109,12 @@ return function(
 	local modified = UI.button(side, "Modified", "", UDim2.new(), px(0, 27), "flat")
 	UI.paint(modified, "TextColor3", "warning")
 	modified.Visible = false
+	Controls.hint(root, modified, Language.text("filterChanges"))
+	modified.MouseButton2Click:Connect(function()
+		popup.show(modified.AbsolutePosition + Vector2.new(0, modified.AbsoluteSize.Y + 3), {
+			discardAll(),
+		}, 284)
+	end)
 	Controls.truncated(root, projectTitle, projectTitle)
 	local filter = Controls.field(side, "filter", px(9, 41), UDim2.new(1, -18, 0, 27))
 	local list = UI.scroll(side, "List", px(0, 76), UDim2.new(1, 0, 1, -76))
@@ -222,6 +246,14 @@ return function(
 						key = "setMain",
 						action = function()
 							callbacks.main(file)
+						end,
+					})
+				end
+				if callbacks.canDiscard(file) then
+					table.insert(items, 2, {
+						key = "discardFile",
+						action = function()
+							callbacks.discard(file)
 						end,
 					})
 				end
@@ -688,6 +720,11 @@ return function(
 		end,
 		resetFilter = function()
 			filter.Text = ""
+		end,
+		finishDiscard = function()
+			if filter.Text == "*" and #matches == 0 then
+				filter.Text = ""
+			end
 		end,
 	}
 end

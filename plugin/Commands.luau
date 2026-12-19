@@ -22,12 +22,27 @@ return function(
 	menu: any,
 	history: () -> Editing.History,
 	apply: (boolean) -> (),
-	highlight: ({ number }, number) -> (),
+	highlight: ({ number }, number, Search.Scope?) -> (),
 	onSearch: (boolean) -> ()
 )
 	local bar = UI.frame(parent, "Search", px(0, 0), UDim2.new(1, 0, 0, 38), "panel")
 	bar.ZIndex = 9
 	local expand = Controls.button(root, bar, "expand", px(5, 5), 26)
+	local queryLines: SearchBox.Lines, valueLines: SearchBox.Lines
+	-- Studio blurs Find before the arrow gets InputBegan. Keep the border
+	-- and the invisible history rows intact across this one focus transfer.
+	local function keepFind(input: InputObject?): boolean
+		if not input or not bar.Visible or queryLines.text() ~= "" then
+			return false
+		end
+		local kind = input.UserInputType
+		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
+			return false
+		end
+		local point, origin, size = input.Position, expand.AbsolutePosition, expand.AbsoluteSize
+		local x, y = point.X - origin.X, point.Y - origin.Y
+		return x >= 0 and x < size.X and y >= 0 and y < size.Y
+	end
 	local function options(parentFrame: Frame, pos: UDim2): TextButton
 		local button = Controls.button(
 			root,
@@ -43,7 +58,7 @@ return function(
 		icon.Rotation = 90
 		return button
 	end
-	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -310, 0, 27))
+	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -310, 0, 27), keepFind)
 	local queryOptions = options(bar, UDim2.new(1, -268, 0, 6))
 	local case = Controls.button(root, bar, "matchCase", UDim2.new(1, -240, 0, 5), 26)
 	local word = Controls.button(root, bar, "wholeWord", UDim2.new(1, -212, 0, 5), 26)
@@ -64,7 +79,6 @@ return function(
 	local exact, whole = false, false
 	local hits: { number } = {}
 	local searching = false
-	local queryLines: SearchBox.Lines, valueLines: SearchBox.Lines
 	local scope: Search.Scope? = nil
 	local function layout(open: boolean, replace: boolean)
 		bar.Visible = open
@@ -111,7 +125,7 @@ return function(
 		layout(false, false)
 		hits = {}
 		indexed, interior = nil, {}
-		highlight({}, 0)
+		highlight({}, 0, nil)
 		menu.hide()
 	end
 	local function refresh()
@@ -143,7 +157,7 @@ return function(
 			button.Interactable = #hits > 0
 			button.TextTransparency = if #hits == 0 then 0.45 else 0
 		end
-		highlight(hits, #sought)
+		highlight(hits, #sought, scope)
 	end
 
 	local function current(): number
@@ -185,7 +199,7 @@ return function(
 			move(0)
 		end
 	end
-	queryLines = SearchBox.new(query, queryOptions, menu, resized, updateQuery)
+	queryLines = SearchBox.new(query, queryOptions, menu, resized, updateQuery, keepFind)
 	valueLines = SearchBox.new(value, valueOptions, menu, resized, nil)
 	layout(false, false)
 
@@ -268,11 +282,21 @@ return function(
 		apply(false)
 		syncCount()
 	end)
+	-- Restore native focus on press. Only a completed click toggles the row.
+	expand.InputBegan:Connect(function(input)
+		local kind = input.UserInputType
+		if
+			(kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch)
+			and queryLines.text() == ""
+		then
+			queryLines.focus()
+		end
+	end)
 	expand.Activated:Connect(function()
 		layout(true, not row.Visible)
 		if row.Visible and queryLines.text() ~= "" then
 			valueLines.focus(true)
-		else
+		elseif not query:IsFocused() then
 			queryLines.focus(true)
 		end
 	end)
@@ -423,8 +447,8 @@ return function(
 		end,
 		close = dismiss,
 		searchHistory = {
-			available = function()
-				return queryLines.hasHistory(), valueLines.hasHistory()
+			counts = function()
+				return queryLines.historyCount(), valueLines.historyCount()
 			end,
 			clear = function(find: boolean, replace: boolean)
 				if find then

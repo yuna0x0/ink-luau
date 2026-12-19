@@ -10,6 +10,12 @@ In both fields, Up recalls an older entry only from the first line. Down goes fo
 
 A focused Studio TextBox moved its cursor without sending the tested arrow events to the widget. Reuse the [source editor's approach](0014-editor-commands.md#selecting-from-blank-space) while a field has focus and history. Blank lines just outside the text expose vertical moves as cursor changes. Zero-width spaces distinguish Left and Right, and the outer lines distinguish Home and End. Translate selection endpoints and edits to the original text before matching, remembering, copying a selection or replacing story content.
 
+## Selecting from blank space
+
+InkStudio 0.5.3 follows the [source editor](0014-editor-commands.md#selecting-from-blank-space). Studio cancels the drag if the plugin rewrites the field or moves the caret as the press starts. Wait until release to add history rows to a newly focused field or trim hidden characters from the native selection. Never recall history from a mouse press.
+
+When a press lands on a hidden row in the top or bottom padding, map it to the nearest visible line. Use the same grapheme boundaries as the source editor. Studio handles ordinary drags.
+
 ## Checks
 
 The shared tests cover edge lines, UTF-8, the draft, clearing, native cursor positions and outside characters. In an isolated Studio widget, moving up from the middle of three lines stayed within the draft. The next Up recalled a previous entry. Moving forward restored the draft. Checked both fields, clearing one history at a time and clearing both. Closing the bar kept the cleared history empty.

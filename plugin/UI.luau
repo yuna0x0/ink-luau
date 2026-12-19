@@ -12,6 +12,32 @@ local Theme = require(script.Parent.Theme)
 local UI = {}
 local interfaceSize = 16
 
+-- Return the byte offset of the nearest grapheme boundary, including joined emoji.
+function UI.nearest(line: string, x: number, width: (string) -> number): number
+	if x <= 0 or line == "" then
+		return 0
+	end
+	if x >= width(line) then
+		return #line
+	end
+	local stops = { 0 }
+	for _, last in utf8.graphemes(line) do
+		table.insert(stops, last)
+	end
+	local lo, hi = 1, #stops
+	while lo < hi do
+		local mid = math.ceil((lo + hi) / 2)
+		local left = width(string.sub(line, 1, stops[mid - 1]))
+		local right = width(string.sub(line, 1, stops[mid]))
+		if x >= (left + right) / 2 then
+			lo = mid
+		else
+			hi = mid - 1
+		end
+	end
+	return stops[lo]
+end
+
 function UI.fontSize(base: number): number
 	return base + interfaceSize - 16
 end

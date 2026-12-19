@@ -32,6 +32,24 @@ function Tabs.forget(recent: { string }, name: string)
 	end
 end
 
+-- Follow reverted renames in one pass, even if two files traded names.
+-- Drop tabs for new files that no longer exist.
+function Tabs.restore(list: { string }, names: { [string]: string }, files: { [string]: string })
+	local seen: { [string]: boolean } = {}
+	local write = 1
+	for _, current in list do
+		local name = names[current] or current
+		if files[name] and not seen[name] then
+			list[write] = name
+			seen[name] = true
+			write += 1
+		end
+	end
+	for i = #list, write, -1 do
+		table.remove(list, i)
+	end
+end
+
 function Tabs.visit(open: { string }, recent: { string }, active: string, name: string)
 	if name == "" then
 		return

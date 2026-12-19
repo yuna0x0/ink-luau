@@ -149,17 +149,14 @@ function Controls.button(
 			end
 		end
 	end)
+	Controls.hint(root, button, caption or Language.text(key))
+	return button
+end
+
+-- Share tooltip placement between icon buttons and compact text controls.
+function Controls.hint(root: Frame, button: GuiObject, caption: string)
 	tooltip(button, function()
-		local label = UI.text(
-			root,
-			"Tooltip",
-			caption or Language.text(key),
-			px(0, 0),
-			px(0, 28),
-			"text",
-			nil,
-			15
-		)
+		local label = UI.text(root, "Tooltip", caption, px(0, 0), px(0, 28), "text", nil, 15)
 		local xy = button.AbsolutePosition - root.AbsolutePosition
 		label.AutomaticSize = Enum.AutomaticSize.X
 		label.TextTruncate = Enum.TextTruncate.None
@@ -170,13 +167,14 @@ function Controls.button(
 		local right = xy.X > root.AbsoluteSize.X / 2
 		label.AnchorPoint = Vector2.new(if right then 1 else 0, 0)
 		label.Position = px(
-			xy.X + (if right then size else 0),
-			if xy.Y + size + 36 > root.AbsoluteSize.Y then xy.Y - 32 else xy.Y + size + 4
+			xy.X + (if right then button.AbsoluteSize.X else 0),
+			if xy.Y + button.AbsoluteSize.Y + 36 > root.AbsoluteSize.Y
+				then xy.Y - 32
+				else xy.Y + button.AbsoluteSize.Y + 4
 		)
 		label.ZIndex = 24
 		return label
 	end)
-	return button
 end
 
 -- Reveal a clipped name without changing the width or position of a tab.
@@ -226,7 +224,13 @@ function Controls.truncated(root: Frame, button: GuiObject, label: TextLabel | T
 end
 
 -- A single-line field that retains its contents on focus.
-function Controls.field(parent: Instance, key: string, pos: UDim2, size: UDim2): TextBox
+function Controls.field(
+	parent: Instance,
+	key: string,
+	pos: UDim2,
+	size: UDim2,
+	keepFocus: ((InputObject?) -> boolean)?
+): TextBox
 	local field: TextBox = UI.make("TextBox", parent, {
 		Name = key,
 		Position = pos,
@@ -250,8 +254,10 @@ function Controls.field(parent: Instance, key: string, pos: UDim2, size: UDim2):
 	field.Focused:Connect(function()
 		UI.paint(stroke, "Color", "accent")
 	end)
-	field.FocusLost:Connect(function()
-		UI.paint(stroke, "Color", "line")
+	field.FocusLost:Connect(function(_, input)
+		if not keepFocus or not keepFocus(input) then
+			UI.paint(stroke, "Color", "line")
+		end
 	end)
 	return field
 end
@@ -523,7 +529,7 @@ function Controls.menu(root: GuiObject)
 		watch(obj)
 	end
 	root.DescendantAdded:Connect(watch)
-	local function show(at: Vector2, items: { Item }, preferredWidth: number?)
+	local function show(at: Vector2, items: { Item }, preferredWidth: number?, anchor: GuiObject?)
 		UI.clear(scroll)
 		local bounds = root.AbsoluteSize
 		local width =
@@ -538,8 +544,19 @@ function Controls.menu(root: GuiObject)
 			end
 		end
 		local height = math.min(total + 8, bounds.Y - 10)
-		panel.Size = px(width, height)
 		local point = at - root.AbsolutePosition
+		if anchor then
+			-- Keep the active field visible while scrolling through its history.
+			local edge = anchor.AbsolutePosition - root.AbsolutePosition
+			point = Vector2.new(edge.X + anchor.AbsoluteSize.X - width, point.Y)
+			local above = edge.Y - 7
+			local below = bounds.Y - point.Y - 4
+			height = math.min(height, 8 * 34 + 8 + 9, math.max(above, below))
+			if height > below then
+				point = Vector2.new(point.X, above + 4 - height)
+			end
+		end
+		panel.Size = px(width, height)
 		panel.Position = px(
 			math.clamp(point.X, 4, math.max(4, bounds.X - width - 4)),
 			math.clamp(point.Y, 4, math.max(4, bounds.Y - height - 4))
@@ -548,9 +565,10 @@ function Controls.menu(root: GuiObject)
 		scroll.CanvasPosition = Vector2.zero
 		local y = 0
 		local inset = 12
+		local gap = if anchor and total + 8 > height then 4 else 0
 		for _, item in items do
 			if item.section then
-				UI.frame(scroll, "Divider", px(6, y + 4), UDim2.new(1, -12, 0, 1), "line")
+				UI.frame(scroll, "Divider", px(6, y + 4), UDim2.new(1, -12 - gap, 0, 1), "line")
 				y += 9
 				if item.heading then
 					UI.text(
@@ -567,7 +585,7 @@ function Controls.menu(root: GuiObject)
 				end
 			end
 			local button =
-				UI.button(scroll, item.key, "", px(0, y + 1), UDim2.new(1, 0, 0, 32), "flat")
+				UI.button(scroll, item.key, "", px(0, y + 1), UDim2.new(1, -gap, 0, 32), "flat")
 			local color = if item.disabled
 				then "dim"
 				elseif item.key == "delete" then "error"

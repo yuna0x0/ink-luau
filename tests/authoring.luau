@@ -265,6 +265,23 @@ return function(ink: any, t: harness.Harness)
 		t.equal(entries[2], "x\ny")
 		t.equal(entries[20], "12")
 	end)
+	t.test("search: single-line previews preserve literal escapes and blank lines", function()
+		t.equal(SearchField.preview("水\n\nline\t<&>"), "水 \\n  \\n line \\t <&>")
+		t.equal(SearchField.preview("\\n"), "\\\\n")
+		t.equal(SearchField.preview("\r\n"), " \\r  \\n ")
+	end)
+	t.test("search: all 20 menu positions recall the original multiline text", function()
+		local field = SearchField.new()
+		for i = 20, 1, -1 do
+			SearchField.set(field, "船\n" .. i)
+			SearchField.remember(field)
+		end
+		for i = 1, 20 do
+			t.equal(SearchField.preview(field.recent[i]), "船 \\n " .. i)
+			t.equal(SearchField.recall(field, i), true)
+			t.equal(field.value.text, "船\n" .. i)
+		end
+	end)
 	local function recalledField()
 		local field = SearchField.new()
 		for _, text in { "old", "水\nline" } do
@@ -362,6 +379,48 @@ return function(ink: any, t: harness.Harness)
 		local recalled = SearchField.input(field.value.text, true)
 		t.equal(SearchField.move(field, offset, #recalled, -1), true)
 		t.equal(field.value.text, "x")
+	end)
+	t.test("search: dragging from blank space selects only the visible text", function()
+		for _, text in { "ticket", "船\n水", "a\n\n", "" } do
+			local field = recalledField()
+			SearchField.set(field, text)
+			local native, offset = SearchField.input(text, true)
+			local edge = #native - 1
+			for _, pos in { edge, offset + 1 } do
+				local recalled, adjust = SearchField.move(field, offset, pos, edge, true)
+				t.equal(recalled, false)
+				t.equal(adjust, true)
+				t.equal(field.value.anchor, #text + 1)
+			end
+			t.equal(Editing.selected(field.value), text)
+			SearchField.move(field, offset, edge, offset + 1, true)
+			t.equal(Editing.selected(field.value), text)
+		end
+	end)
+	t.test("search: vertical padding maps to the first or last visible line", function()
+		local function nearest(line: string, x: number): number
+			return if x < 10 then 0 else #line
+		end
+		local text = "a👩🏽‍💻b\n\n船票"
+		t.equal(SearchField.point(text, 0, 30, nearest), #"a👩🏽‍💻b" + 1)
+		t.equal(SearchField.point(text, 1, 48, nearest), #"a👩🏽‍💻b\n" + 1)
+		t.equal(SearchField.point(text, 2, 90, nearest), #text + 1)
+		t.equal(SearchField.point(text, 3, 0, nearest), #text - #"船票" + 1)
+		t.equal(SearchField.point("", 0, 7, nearest), 1)
+	end)
+	t.test("search: mouse presses on history rows never recall a query or draft", function()
+		local field = recalledField()
+		SearchField.set(field, "ticket")
+		local _, offset = SearchField.input("ticket", true)
+		t.equal(SearchField.move(field, offset, 2, -1, true), false)
+		t.equal(field.value.cursor, 1)
+		t.equal(SearchField.move(field, offset, 2, -1), true)
+		local native = SearchField.input(field.value.text, true)
+		t.equal(SearchField.move(field, offset, #native, -1, true), false)
+		t.equal(field.position, 1)
+		t.equal(field.value.cursor, #field.value.text + 1)
+		t.equal(SearchField.move(field, offset, #native, -1), true)
+		t.equal(field.value.text, "ticket")
 	end)
 	t.test("search: native rows stay outside text, deletion and paste", function()
 		for _, text in { "", "one", "\n", "\n\n", "船\n水", "a\u{200b}b" } do
@@ -794,6 +853,59 @@ return function(ink: any, t: harness.Harness)
 		t.equal(Project.fileSnapshot(saved, files, names, "b.ink"), nil)
 		t.equal(Project.fileSnapshot(saved, files, names, "c.ink"), nil)
 		t.equal(Project.fileSnapshot(saved, files, { ["a.ink"] = "" }, "a.ink"), nil)
+	end)
+	t.test("discard keeps open tabs in order across renames and removes new files", function()
+		local open = { "a", "new", "c", "b", "old" }
+		Tabs.restore(open, { a = "b", b = "a", old = "c" }, { a = "", b = "", c = "" })
+		t.equal(table.concat(open, ","), "b,c,a")
+	end)
+	t.test("discard restores only the selected file from the latest save", function()
+		local saved: Project.Snapshot =
+			{ files = { a = "saved", b = "" }, main = "a", name = "Story" }
+		local working = { a = "other edit", b = "text" }
+		local names = { a = "a", b = "b" }
+		local copy, main = Project.discardFile(saved, working, names, "b", "b")
+		assert(copy, "Expected a safe discard")
+		t.equal(main, "b")
+		t.equal(copy.a, "other edit")
+		t.equal(copy.b, "")
+		t.equal(working.b, "text")
+		t.equal(saved.files.a, "saved")
+		t.equal(Project.discardTarget(saved, copy, names, main, "b"), nil)
+		t.equal(Project.discardTarget(saved, copy, names, main, "missing"), nil)
+	end)
+	t.test("discarding a rename restores the name, text and INCLUDE paths", function()
+		local saved: Project.Snapshot = { files = { a = "old", b = "INCLUDE a" }, main = "b" }
+		local working = { renamed = "edit", b = "INCLUDE folder/renamed // keep\nother edit" }
+		local copy, main =
+			Project.discardFile(saved, working, { a = "renamed", b = "b" }, "renamed", "renamed")
+		assert(copy, "Expected a safe discard")
+		t.equal(main, "a")
+		t.equal(copy.renamed, nil)
+		t.equal(copy.a, "old")
+		t.equal(copy.b, "INCLUDE folder/a // keep\nother edit")
+		t.equal(working.renamed, "edit")
+	end)
+	t.test("discarding a new file removes references and keeps a renamed main", function()
+		local saved: Project.Snapshot = { files = { a = "old" }, main = "a" }
+		local working = Project.add({ b = "keep" }, "b", "new")
+		local copy, main = Project.discardFile(saved, working, { a = "b" }, "new", "new")
+		assert(copy, "Expected a safe discard")
+		t.equal(main, "b")
+		t.equal(copy.b, "keep")
+		t.equal(copy.new, nil)
+		t.equal(working.new, "")
+	end)
+	t.test("discard cannot overwrite a reused name or remove the only main", function()
+		local saved: Project.Snapshot = { files = { a = "old" }, main = "a" }
+		local working = { b = "edited", a = "unrelated" }
+		local names = { a = "b" }
+		t.equal(Project.discardFile(saved, working, names, "a", "a"), nil)
+		t.equal(Project.discardFile(saved, working, names, "a", "b"), nil)
+		t.equal(Project.discardFile(saved, { b = "only" }, { a = "" }, "b", "b"), nil)
+		local restored = assert(Project.discardFile(saved, working, { a = "" }, "b", "a"))
+		t.equal(restored.a, "old")
+		t.equal(restored.b, "edited")
 	end)
 	t.test("authoring: preview checks the chosen main file and its nested includes", function()
 		local files = {

@@ -55,6 +55,13 @@ function SearchField.set(field: Field, text: string)
 	field.value = { text = text, cursor = #text + 1, anchor = #text + 1 }
 end
 
+-- Keep menu previews on one line. Escape literal backslashes so typed
+-- escape sequences remain distinct from line breaks and tabs.
+local escapes = { ["\\"] = "\\\\", ["\n"] = " \\n ", ["\r"] = " \\r ", ["\t"] = " \\t " }
+function SearchField.preview(text: string): string
+	return (string.gsub(text, "[\\\n\r\t]", escapes))
+end
+
 -- Closing Find after clearing history must not put the visible query back.
 function SearchField.remember(field: Field, closing: boolean?)
 	field.position, field.draft = 0, nil
@@ -136,17 +143,42 @@ function SearchField.input(text: string, wrapped: boolean): (string, number)
 	return text, 0
 end
 
--- Only an unextended move into the adjacent blank row can recall history.
+-- Map a press in vertical padding to the nearest character on a visible line.
+function SearchField.point(
+	text: string,
+	row: number,
+	x: number,
+	nearest: (string, number) -> number
+): number
+	local start = 1
+	for _ = 1, row do
+		local stop = string.find(text, "\n", start, true)
+		if not stop then
+			break
+		end
+		start = stop + 1
+	end
+	local stop = string.find(text, "\n", start, true) or #text + 1
+	return start + nearest(string.sub(text, start, stop - 1), x)
+end
+
+-- Only an unextended keyboard move into the adjacent blank row can recall history.
 -- Horizontal movement, Home, End and Select All stay in the current text.
 function SearchField.move(
 	field: Field,
 	offset: number,
 	cursor: number,
-	anchor: number
+	anchor: number,
+	pointer: boolean?
 ): (boolean, boolean)
 	local value = field.value
 	local limit = #value.text + 1
-	if offset > 0 and anchor < 1 and (cursor == 2 or cursor == #value.text + offset + #suffix) then
+	if
+		not pointer
+		and offset > 0
+		and anchor < 1
+		and (cursor == 2 or cursor == #value.text + offset + #suffix)
+	then
 		return SearchField.navigate(field, cursor == 2), true
 	end
 	local at = math.clamp(cursor - offset, 1, limit)

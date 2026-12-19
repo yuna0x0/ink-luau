@@ -14,6 +14,7 @@ local Language = require("./Language")
 local Project = {}
 
 export type Files = { [string]: string }
+export type Snapshot = { files: Files, main: string, read name: string? }
 export type Diagnostic = { file: string, line: number, message: string, severity: string }
 export type Result = { story: any, diagnostics: { Diagnostic }, json: string? }
 
@@ -264,6 +265,59 @@ function Project.matches(saved: Files, working: Files): boolean
 		end
 	end
 	return true
+end
+
+-- An empty target removes a new file. A missing target means there is
+-- nothing to restore, or restoring one file would overwrite another.
+function Project.discardTarget(
+	saved: Snapshot,
+	working: Files,
+	names: { [string]: string },
+	main: string,
+	file: string
+): string?
+	if not working[file] then
+		return nil
+	end
+	for original, current in names do
+		if current == file then
+			if original == file then
+				return if saved.files[file] ~= working[file] then file else nil
+			end
+			return if saved.files[original] and not working[original] then original else nil
+		end
+	end
+	if saved.files[file] then
+		-- A deleted file was recreated, or its old name is in use after a rename.
+		return if names[file] == "" and working[file] ~= saved.files[file] then file else nil
+	end
+	local entry = names[saved.main]
+	if file == main and (not entry or not working[entry] or entry == file) then
+		return nil
+	end
+	return ""
+end
+
+-- Restore a reviewed file and its INCLUDE references. Removing a new main
+-- file requires the previous entry point to still be available.
+function Project.discardFile(
+	saved: Snapshot,
+	working: Files,
+	names: { [string]: string },
+	main: string,
+	file: string
+): (Files?, string)
+	local target = Project.discardTarget(saved, working, names, main, file)
+	if not target then
+		return nil, main
+	elseif target == "" then
+		return Project.remove(working, file, main, names[saved.main])
+	end
+	local restored = if target == file
+		then table.clone(working)
+		else Project.rename(working, file, target)
+	restored[target] = saved.files[target]
+	return restored, if file == main then target else main
 end
 
 -- Follow place history for unchanged files. A concurrent edit of the same

@@ -143,6 +143,14 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	local main, active = "", ""
 	local project: Storage.Revision? = nil
 	local detached: Storage.Revision? = nil
+	local opened: Project.Snapshot? = nil
+	local openedRename: string? = nil
+	local keepDraft = false
+	-- A detached project can still return to its last known saved copy.
+	-- Never resolve a discard by looking up a folder with the same name.
+	local function checkpoint(): Project.Snapshot?
+		return project or detached or opened
+	end
 	local localNames: { [string]: string } = {}
 	local dirty = false
 	local saving = false
@@ -259,11 +267,12 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		)
 	end
 	local function refreshDirty(knownChange: boolean)
+		local cleanCopy = project or (if not keepDraft and not detached then opened else nil)
 		local clean = not knownChange
-			and project
-			and project.name == sourceName
-			and project.main == main
-			and Project.matches(baseline, files)
+			and cleanCopy
+			and cleanCopy.name == sourceName
+			and cleanCopy.main == main
+			and Project.matches(cleanCopy.files, files)
 		if clean then
 			pendingBackup = false
 			checked(function()
@@ -548,7 +557,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			explorer.drawTabs(tabs, false)
 		end
 	end
-	local function change(sources: Project.Files, name: string)
+	local function change(sources: Project.Files, name: string, keepEditor: boolean?)
 		for file in docs do
 			if not sources[file] then
 				docs[file] = nil
@@ -560,10 +569,15 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 				docs[file] = Editor.scan(text)
 			end
 		end
+		local sameEditor = keepEditor and active == name and files[active] == sources[active]
 		files = sources
 		code.symbols(Editor.symbols(docs))
 		result = nil
-		switch(name)
+		if sameEditor then
+			draw()
+		else
+			switch(name)
+		end
 		refreshDirty(false)
 		compile(nil)
 	end
@@ -733,11 +747,110 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	end
 	local function trackSavedNames()
 		localNames = {}
-		if project then
-			for filename in project.files do
+		local original = checkpoint()
+		if original then
+			for filename in original.files do
 				localNames[filename] = filename
 			end
 		end
+	end
+	local function canDiscard(file: string?): boolean
+		local original = checkpoint()
+		if saving or not original or main == "" then
+			return false
+		end
+		if file then
+			return Project.discardTarget(original, files, localNames, main, file) ~= nil
+		end
+		return sourceName ~= original.name
+			or main ~= original.main
+			or not Project.matches(original.files, files)
+	end
+	local function discard(file: string?)
+		code.sync()
+		local original = checkpoint()
+		if not original or not canDiscard(file) then
+			return
+		end
+		local target = if file
+			then Project.discardTarget(original, files, localNames, main, file)
+			else nil
+		local reverted: { [string]: string } = {}
+		local body: string? = nil
+		if target == "" then
+			body = Language.text("discardNew")
+		elseif target and target ~= file then
+			body = Language.text("discardRename", { name = target })
+		elseif not file then
+			for name, current in localNames do
+				if current ~= "" then
+					reverted[current] = name
+				end
+			end
+			for name in files do
+				if not reverted[name] then
+					body = Language.text("discardAdded")
+					break
+				end
+			end
+		end
+		-- A delayed compile can advance revision without changing any source.
+		local reviewed = table.clone(files)
+		local reviewedMain, reviewedName = main, sourceName
+		dialog.show({
+			title = Language.text(
+				if file then "discardFileTitle" else "discardAllTitle",
+				{ name = file or projectTitle() }
+			),
+			body = body,
+			confirm = Language.text(if file then "discard" else "discardAllConfirm"),
+			danger = true,
+			submit = function()
+				code.sync()
+				if
+					original ~= checkpoint()
+					or main ~= reviewedMain
+					or sourceName ~= reviewedName
+					or not Project.matches(reviewed, files)
+					or not canDiscard(file)
+					or (project and not Storage.unchanged(project))
+				then
+					return Language.text("discardChanged")
+				end
+				local updated: Project.Files
+				if file then
+					local restored, entry =
+						Project.discardFile(original, files, localNames, main, file)
+					if not restored then
+						return Language.text("discardChanged")
+					end
+					updated, main = restored, entry
+					if target and target ~= "" then
+						localNames[target] = target
+						reverted[file] = target
+					end
+				else
+					updated, main = table.clone(original.files), original.main
+					setProjectName(original.name, openedRename)
+					trackSavedNames()
+				end
+				Tabs.restore(tabs, reverted, updated)
+				Tabs.restore(recent, reverted, updated)
+				local nextFile = reverted[active] or active
+				for name, text in files do
+					if updated[name] ~= text then
+						code.forget(name)
+					end
+				end
+				if nextFile ~= "" and not updated[nextFile] then
+					nextFile = main
+				end
+				change(updated, nextFile, true)
+				explorer.finishDiscard()
+				flush()
+				return nil
+			end,
+		})
 	end
 	local function load(
 		sources: Project.Files,
@@ -754,6 +867,10 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		files, main, project = sources, filename, folder
 		pendingBuild = nil
 		detached = nil
+		opened = if not folder and main ~= ""
+			then { files = table.clone(sources), main = main, name = projectName }
+			else nil
+		openedRename, keepDraft = originalName, false
 		trackSavedNames()
 		setProjectName(if folder then folder.name else projectName, originalName)
 		save.Visible, footer.Visible = main ~= "", main ~= ""
@@ -851,6 +968,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return problem
 		end
 		load(sources, entry, nil)
+		keepDraft = true
 		setDirty(true)
 		return nil
 	end)
@@ -1121,6 +1239,8 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return project ~= nil
 		end,
 		saveFile = saveFile,
+		canDiscard = canDiscard,
+		discard = discard,
 		renameProject = renameProject,
 		closeProject = requestCloseProject,
 		changed = changed,
@@ -1191,6 +1311,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return tostring(stored)
 		end
 		project, detached = stored, nil
+		opened, openedRename, keepDraft = nil, nil, false
 		baseline = stored.files
 		draw()
 		trackSavedNames()
@@ -1267,6 +1388,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			for _, file in draft.modified or {} do
 				baseline[file] = nil
 			end
+			keepDraft = true
 			draw()
 			setDirty(true)
 		end, Project.title(snapshot.draft.project))

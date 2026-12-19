@@ -1,5 +1,14 @@
 # Changelog
 
+## InkStudio 0.5.3 (2026-12-20)
+
+- Right-click a file in the sidebar to discard its changes. Right-click the count beside **Filter files** to discard all changes. Both actions ask for confirmation.
+- An empty Find field keeps its focus highlight when you expand or collapse Replace.
+- In Find and Replace, you can start a drag in the blank space after the text to select it.
+- **Find in selection** keeps the search range shaded as you move between matches.
+- History menus scroll beside the field and show line breaks as `\n`. Selecting an entry restores the original text.
+- In **Settings**, choose **Clear…** beside **Find and replace history** to see entry counts and clear either list or both.
+
 ## InkStudio 0.5.2 (2026-12-20)
 
 - **Settings > Clear Search & Replace History** clears either history or both while keeping the text in the fields.

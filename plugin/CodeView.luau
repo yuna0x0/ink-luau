@@ -39,37 +39,15 @@ return function(
 	local function width(text: string): number
 		return measure(text).X
 	end
-	-- Share grapheme stops with pointer placement, including ZWJ sequences and tabs.
 	local function nearest(line: string, x: number): number
-		if x <= 0 or line == "" then
-			return 0
-		end
-		if x >= width(line) then
-			return #line
-		end
-		local stops = { 0 }
-		for _, last in utf8.graphemes(line) do
-			table.insert(stops, last)
-		end
-		local lo, hi = 1, #stops
-		while lo < hi do
-			local mid = math.ceil((lo + hi) / 2)
-			local left = width(string.sub(line, 1, stops[mid - 1]))
-			local right = width(string.sub(line, 1, stops[mid]))
-			if x >= (left + right) / 2 then
-				lo = mid
-			else
-				hi = mid - 1
-			end
-		end
-		return stops[lo]
+		return UI.nearest(line, x, width)
 	end
 	local charWidth = measure(string.rep("X", 100)).X / 100
 	local lineHeight = measure("X\nX").Y - measure("X").Y
 	local gutter = 49
 	local scroll = UI.scroll(parent, "Editor", px(0, 0), UDim2.fromScale(1, 1))
-	local selection = UI.make("Frame", scroll, { Name = "Selection", Size = UDim2.fromScale(1, 1) })
 	local backdrop = UI.frame(scroll, "CurrentLine", px(0, 0), px(0, lineHeight), "currentLine")
+	local selection = UI.make("Frame", scroll, { Name = "Selection", Size = UDim2.fromScale(1, 1) })
 	local searchLayer = UI.make("Frame", scroll, { Name = "Matches", Size = UDim2.fromScale(1, 1) })
 	local overlay = UI.make("Frame", scroll, { Name = "Highlight", Size = UDim2.fromScale(1, 1) })
 	local box: TextBox = UI.make("TextBox", scroll, {
@@ -190,26 +168,38 @@ return function(
 			bands[i].Visible = false
 		end
 	end
+	-- Moving to a match changes the native selection. Keep the search range
+	-- underneath it until Find closes or returns to the whole file.
+	local scope: Search.Scope? = nil
+	local function paintRange(band: Frame, index: number, a: number, b: number)
+		local start = doc.offsets[index]
+		local line = doc.rows[index]
+		if not start or not line or a >= b or b <= start or a > start + #line.text then
+			band.Visible = false
+			return
+		end
+		local left = measure(string.sub(line.text, 1, math.max(0, a - start))).X
+		local right = measure(string.sub(line.text, 1, b - start)).X
+		if b > start + #line.text then
+			right += charWidth
+		end
+		band.Position = px(gutter + left, pad + (index - 1) * lineHeight)
+		band.Size = px(math.max(2, right - left), lineHeight)
+		band.Visible = true
+	end
 	local function paintSelection()
+		local region = scope
 		local a, b = Editing.range(history.now)
 		local first = math.max(1, math.floor((scroll.CanvasPosition.Y - pad) / lineHeight) + 1)
 		for i, view in rows do
 			local index = first + i - 1
-			local start = doc.offsets[index]
-			local line = doc.rows[index]
-			local band = view.band
-			band.Visible = false
-			if a < b and start and line and b > start and a <= start + #line.text then
-				local left = measure(string.sub(line.text, 1, math.max(0, a - start))).X
-				local right = measure(string.sub(line.text, 1, b - start)).X
-				if b > start + #line.text then
-					right += charWidth
-				end
-				band.Position = px(gutter + left, pad + (index - 1) * lineHeight)
-				band.Size = px(math.max(2, right - left), lineHeight)
-				band.BackgroundTransparency = if focused or #hits > 0 then 0.51 else 0.79
-				band.Visible = true
+			if region then
+				paintRange(view.scope, index, region.first, region.limit)
+			else
+				view.scope.Visible = false
 			end
+			paintRange(view.band, index, a, b)
+			view.band.BackgroundTransparency = if focused or #hits > 0 then 0.51 else 0.79
 		end
 	end
 
@@ -249,12 +239,15 @@ return function(
 					text.TextTruncate = Enum.TextTruncate.None
 					local mark =
 						UI.frame(overlay, "Diagnostic", px(0, 0), px(3, lineHeight), "error")
+					local region = UI.frame(selection, "Scope", px(0, 0), px(0, 0), "accent")
+					region.BackgroundTransparency = 0.82
 					local band = UI.frame(selection, "Range", px(0, 0), px(0, 0), "accent")
 					view = {
 						number = number,
 						text = text,
 						mark = mark,
 						band = band,
+						scope = region,
 						draw = SourceFont(text, charWidth, lineHeight),
 					}
 					rows[i] = view
@@ -444,8 +437,9 @@ return function(
 			return history
 		end,
 		apply,
-		function(nextHits, sizeOfMatch)
-			hits, hitSize = nextHits, sizeOfMatch
+		function(nextHits, sizeOfMatch, range)
+			hits, hitSize, scope = nextHits, sizeOfMatch, range
+			paintSelection()
 			paintMatches()
 		end,
 		onSearch
