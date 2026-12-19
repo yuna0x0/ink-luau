@@ -107,24 +107,28 @@ local function starter(parent: Instance, class: string): (Instance?, boolean)
 	return found, false
 end
 
-local function legacyFerry(): (StringValue?, Script?)
+local function legacyFerry(): (StringValue?, Script?, Instance?)
 	local legacy = unique(StorageService, "ferry")
 	local handler = unique(Server, "Server")
-	if
-		legacy
-		and legacy:IsA("StringValue")
-		and handler
-		and handler:IsA("Script")
-		and Replicated:FindFirstChild("InkRoblox")
-	then
-		return legacy, handler
+	local library = Replicated:FindFirstChild("InkRoblox")
+	if legacy and legacy:IsA("StringValue") and handler and handler:IsA("Script") and library then
+		return legacy, handler, library
 	end
-	return nil, nil
+	return nil, nil, nil
+end
+
+-- The three objects of the v0.1.0 example, which has no starter markers.
+function Setup.legacyExample(): { Instance }?
+	local legacy, handler, library = legacyFerry()
+	return if legacy and handler and library then { legacy, handler, library } else nil
 end
 
 -- The installation review checks name conflicts and library compatibility.
+-- SetupOffer follows this rule while the welcome screen is open.
 function Setup.canOffer(): boolean
-	return RunService:IsEdit() and not Libraries.hasProjectOrStarter() and not legacyFerry()
+	return RunService:IsEdit()
+		and not Libraries.hasProjectOrStarter()
+		and Setup.legacyExample() == nil
 end
 
 -- Choose the appropriate menu label without reading any scripts.

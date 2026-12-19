@@ -92,6 +92,167 @@ local function checkWelcome()
 	assert(Setup.canOffer())
 end
 
+-- Follow the welcome shortcut through place changes without a search per change.
+local function checkOffer()
+	local SetupOffer = require(kit.SetupOffer)
+	local Selection = game:GetService("Selection")
+	local scripts = game:GetService("ServerScriptService")
+	local find, marks = Libraries.findProjectOrStarter, Libraries.isProjectOrStarter
+	local searches, inspected = 0, 0
+	Libraries.findProjectOrStarter = function()
+		searches += 1
+		return find()
+	end
+	Libraries.isProjectOrStarter = function(item)
+		inspected += 1
+		return marks(item)
+	end
+	local reports: { boolean } = {}
+	local watch = SetupOffer.watch(function(offer)
+		table.insert(reports, offer)
+	end)
+	local created: { Instance } = {}
+	local function make(class: string, parent: Instance?, marker: string?): Instance
+		local item = Instance.new(class)
+		item.Name = "OfferTest"
+		if marker then
+			item:SetAttribute(marker, true)
+		end
+		item.Parent = parent
+		table.insert(created, item)
+		return item
+	end
+	-- One report and the given number of searches since the previous step.
+	local function expect(label: string, offer: boolean?, searched: number)
+		task.wait(0.3)
+		assert(#reports == (if offer == nil then 0 else 1), label .. ": reports " .. #reports)
+		assert(offer == nil or reports[1] == offer, label .. ": answer")
+		assert(searches == searched, label .. ": searches " .. searches)
+		assert(watch.start() == Setup.canOffer(), label .. ": rule")
+		table.clear(reports)
+		searches, inspected = 0, 0
+	end
+
+	assert(watch.start() and searches == 1)
+	searches = 0
+	expect("idle", nil, 0)
+	local bulk = Instance.new("Folder")
+	for _ = 1, 500 do
+		Instance.new("Folder").Parent = bulk
+	end
+	bulk.Name, bulk.Parent = "OfferBulk", server
+	table.insert(created, bulk)
+	task.wait(0.3)
+	assert(inspected == 501, "one check per added object: " .. inspected)
+	expect("unrelated objects", nil, 0)
+
+	local first = make("Folder", server, "InkProject")
+	expect("first project", false, 0)
+	local second = make("Model", workspace, "InkStarter")
+	bulk:Clone().Parent = bulk
+	task.wait(0.3)
+	assert(inspected == 0, "nothing else is followed while one object answers: " .. inspected)
+	expect("more objects", nil, 0)
+	first.Parent = nil
+	expect("another marker remains", nil, 1)
+	second:SetAttribute("InkStarter", nil)
+	expect("last marker removed", true, 1)
+	second:SetAttribute("InkStarter", true)
+	expect("earlier object marked again", false, 0)
+	second:SetAttribute("InkStarter", nil)
+	expect("unmarked again", true, 1)
+
+	local chosen = make("Folder", server)
+	Selection:Set({ chosen })
+	task.wait()
+	chosen:SetAttribute("InkProject", true)
+	expect("selected object marked", false, 0)
+	Selection:Set({})
+	local parent = make("Folder", server)
+	chosen.Parent = parent
+	expect("moved marker", nil, 0)
+	parent:SetAttribute("InkBackup", true)
+	expect("backup hides its contents", true, 1)
+	Selection:Set({ parent })
+	task.wait()
+	parent:SetAttribute("InkBackup", nil)
+	expect("selected backup changed", false, 1)
+	Selection:Set({})
+	chosen.Parent = nil
+	expect("marker removed", true, 1)
+
+	-- A script can mark an existing object that is not selected. The next search finds it.
+	local quiet = make("Folder", server)
+	task.wait(0.3)
+	quiet:SetAttribute("InkProject", true)
+	task.wait(0.3)
+	assert(#reports == 0 and watch.start() and not watch.check() and searches == 1)
+	searches = 0
+	quiet:SetAttribute("InkProject", nil)
+	expect("checked object", true, 1)
+	-- Keep the earlier steps out of the recording that Undo reverts.
+	local fixture = assert(History:TryBeginRecording("OfferFixture"))
+	local recorded = make("Folder", server)
+	History:FinishRecording(fixture, Enum.FinishRecordingOperation.Commit)
+	local recording = assert(History:TryBeginRecording("InkOfferTest"))
+	recorded:SetAttribute("InkProject", true)
+	History:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)
+	expect("InkStudio recording", false, 1)
+	History:Undo()
+	expect("undo", true, 1)
+	History:Redo()
+	expect("redo", false, 0)
+	recorded:SetAttribute("InkProject", nil)
+	expect("unmarked", true, 1)
+
+	local legacy = make("StringValue", server)
+	local handler = make("Script", nil) :: Script
+	handler.Enabled = false
+	local library = make("Folder", shared)
+	legacy.Name, handler.Name, library.Name = "ferry", "Server", "InkRoblox"
+	handler.Parent = scripts
+	expect("example", false, 0)
+	legacy.Name = "ferry 2"
+	expect("example renamed", true, 1)
+	-- A rename that completes the example is found by the next search.
+	legacy.Name = "ferry"
+	task.wait(0.3)
+	assert(#reports == 0 and watch.start() and not watch.check() and searches == 1)
+	searches = 0
+	handler.Parent = nil
+	expect("example script removed", true, 0)
+	legacy.Parent, library.Parent = nil, nil
+
+	-- A pending update ends with the watch, and repeated use leaves one listener.
+	make("Folder", server, "InkProject")
+	watch.stop()
+	task.wait(0.3)
+	assert(#reports == 0 and searches == 0)
+	for _, item in created do
+		item.Parent = nil
+	end
+	inspected = 0
+	make("Folder", server)
+	task.wait(0.3)
+	assert(inspected == 0, "stopped: " .. inspected)
+	for _ = 1, 50 do
+		assert(watch.start())
+		watch.stop()
+	end
+	assert(watch.start() and searches == 51)
+	inspected = 0
+	make("Folder", server)
+	task.wait(0.3)
+	assert(inspected == 1, "listeners after 51 starts: " .. inspected)
+	watch.stop()
+
+	Libraries.findProjectOrStarter, Libraries.isProjectOrStarter = find, marks
+	for _, item in created do
+		item:Destroy()
+	end
+	assert(Setup.canOffer())
+end
+
 return function()
 	assert(game.PlaceId == 0 and game:GetService("RunService"):IsEdit())
 	assert(not server:FindFirstChild("InkStories") and #Libraries.scan() == 0)
@@ -114,6 +275,7 @@ return function()
 	installed:Destroy()
 	fixture:Destroy()
 	checkWelcome()
+	checkOffer()
 	checkImage("character")
 	local count = 0
 	for locale in Language.all do

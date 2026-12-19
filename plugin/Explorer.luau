@@ -19,7 +19,7 @@ local px = UDim2.fromOffset
 type Actions = {
 	projectActions: { Controls.Item },
 	showSetup: () -> (),
-	canOfferSetup: () -> boolean,
+	watchSetup: (boolean) -> boolean,
 	open: (string) -> (),
 	close: (string) -> (),
 	move: (string, number) -> (),
@@ -616,8 +616,14 @@ return function(
 			)
 		end)
 	end
+	local offerSetup = false
+	local function showWelcome()
+		welcome(active == "", hasProject, not hasProject and offerSetup)
+	end
+	-- The place is followed only while the screen without a project is shown.
 	local function refreshWelcome()
-		welcome(active == "", hasProject, not hasProject and callbacks.canOfferSetup())
+		offerSetup = callbacks.watchSetup(not hasProject)
+		showWelcome()
 	end
 	local function draw(
 		files: { [string]: string },
@@ -656,6 +662,10 @@ return function(
 	return {
 		draw = draw,
 		refreshWelcome = refreshWelcome,
+		offerSetup = function(offer: boolean)
+			offerSetup = offer
+			showWelcome()
+		end,
 		title = function(name: string, renamed: boolean)
 			projectTitle.Text = name
 			titlePadding.PaddingRight = UDim.new(0, if renamed then 18 else 4)

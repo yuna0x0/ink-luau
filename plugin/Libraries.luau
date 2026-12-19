@@ -417,13 +417,46 @@ local function searchPlace(visit: (Instance) -> boolean): boolean
 	return false
 end
 
+-- The services that searchPlace reads, for code that follows changes to them.
+function Libraries.contentRoots(): { Instance }
+	local roots = {}
+	for _, service in game:GetChildren() do
+		if services[service.ClassName] then
+			table.insert(roots, service)
+		end
+	end
+	return roots
+end
+
+-- A saved project or starter remnant that counts for this place. Reads classes,
+-- attributes and ancestors only.
+function Libraries.isProjectOrStarter(item: Instance): boolean
+	return (item:IsA("Folder") or item:IsA("BaseScript") or item:IsA("Model"))
+		and (item:GetAttribute("InkProject") == true or item:GetAttribute("InkStarter") == true)
+		and visible(item)
+end
+
+local marked = "[$InkProject = true], [$InkStarter = true]"
+
+-- Return one saved project or starter remnant without inspecting library source.
+-- The engine query narrows the candidates. Every result passes the same check.
+function Libraries.findProjectOrStarter(): Instance?
+	for _, service in Libraries.contentRoots() do
+		local ok, candidates = pcall(function(): { Instance }
+			return (service :: any):QueryDescendants(marked)
+		end)
+		for _, item in if ok then candidates else service:GetDescendants() do
+			if Libraries.isProjectOrStarter(item) then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
 -- Check for saved projects and starter remnants without inspecting library source.
 function Libraries.hasProjectOrStarter(): boolean
-	return searchPlace(function(item)
-		return (item:IsA("Folder") or item:IsA("BaseScript") or item:IsA("Model"))
-			and (item:GetAttribute("InkProject") == true or item:GetAttribute("InkStarter") == true)
-			and visible(item)
-	end)
+	return Libraries.findProjectOrStarter() ~= nil
 end
 
 -- Discover the concrete modules behind package aliases, including renamed roots.

@@ -22,6 +22,18 @@ Tested with a local plugin in Studio 0.751:
 - Studio sessions differed in how Luau treated bytes above 127 in `%c` and `%s`. In one session, `%c` matched a byte of `中` and `%s` matched the last byte of `你`. Trim ASCII whitespace explicitly and check control characters by Unicode code point in project and source names.
 - `ChangeHistoryService:GetCanRedo()` is false in the command bar after an undo from the command bar, also for an ordinary part.
 
+## Change signals
+
+Tested from a script in Studio 0.751 on 19 December 2026:
+
+- `DescendantAdded` on a service fires for every object of an inserted tree. A move between two parents inside the same service fires neither `DescendantAdded` nor `DescendantRemoving` on that service.
+- `DataModel.ItemChanged` reported `Parent` and `Name` changes. It did not fire for `SetAttribute`. Follow attributes with `AttributeChanged` on the object itself.
+- `ChangeHistoryService.OnRecordingStarted` and `OnRecordingFinished` fire for recordings started by other plugins, with the recording name.
+- Changes made outside a recording become part of the next waypoint. Undo of that recording reverts them as well. Commit a fixture recording first when a test must undo one step only.
+- An object restored by Undo is the same instance. Listeners connected before the deletion still fire.
+- A tool that wraps a script in its own recording makes `TryBeginRecording` return nil for as long as that script runs, including while it waits. Start the work from `task.delay` and read the result in a later call.
+- `PluginManager():CreatePlugin()` returns a plugin object that can create a dock widget. The editor modules can be mounted in it from a test place without installing a plugin.
+
 ## Language of Studio
 
 - `StudioService.StudioLocaleId` has the form `en_US` and is [documented for plugins](https://create.roblox.com/docs/reference/engine/classes/StudioService). The documentation does not list the languages, or say whether the value changes while Studio runs.

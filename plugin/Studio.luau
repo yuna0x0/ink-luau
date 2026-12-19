@@ -22,8 +22,8 @@ local Controls = require(script.Parent.Controls)
 local Explorer = require(script.Parent.Explorer)
 local Recovery = require(script.Parent.Recovery)
 local ProjectDialog = require(script.Parent.ProjectDialog)
-local Setup = require(script.Parent.PlaceSetup)
 local SetupDialog = require(script.Parent.SetupDialog)
+local SetupOffer = require(script.Parent.SetupOffer)
 local PlaceHistory = require(script.Parent.PlaceHistory)
 local SaveDialog = require(script.Parent.SaveDialog)
 local ImportDialog = require(script.Parent.ImportDialog)
@@ -959,10 +959,14 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			end
 		end,
 	})
+	local offer = SetupOffer.watch(function(available)
+		explorer.offerSetup(available)
+	end)
 	local stopHistory: () -> ()
 	stopHistory, libraryChanged = PlaceHistory.watch(widget, function(changes)
 		setup.refresh(changes)
 		if main == "" then
+			offer.check()
 			explorer.refreshWelcome()
 		end
 		if changes.files or changes.projects or changes.starter then
@@ -1003,8 +1007,12 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 	explorer = Explorer(root, left, right, toggleFiles, togglePreview, popup, {
 		projectActions = projectActions,
 		showSetup = setup.show,
-		canOfferSetup = function()
-			return widget.Enabled and Setup.canOffer()
+		watchSetup = function(shown)
+			if shown and alive and widget.Enabled then
+				return offer.start()
+			end
+			offer.stop()
+			return false
 		end,
 		linked = function()
 			return project ~= nil
@@ -1269,6 +1277,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			end
 			refreshDrafts()
 		else
+			offer.stop()
 			code.sync()
 			flush()
 			popup.hide()
@@ -1294,6 +1303,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		code.sync()
 		flush()
 		alive = false
+		offer.stop()
 		stopHistory()
 		theme:Disconnect()
 		heartbeat:Disconnect()

@@ -1,5 +1,11 @@
 # Changelog
 
+## InkStudio 0.4.4 (2026-12-19)
+
+- **Set up NPC dialogue…** appears and disappears while the welcome screen is open. It follows projects and starter objects that you add, remove or restore with Studio Undo and Redo, so the editor does not need to be reopened.
+- The welcome screen checks a large place faster when it opens.
+- The bundled libraries and dialogue starter remain at 0.2.0.
+
 ## InkStudio 0.4.3 (2026-12-19)
 
 - **Set up NPC dialogue…** stays on the welcome screen when you install libraries first or already have a character named Noob. The setup dialog explains any conflicts before installation.
