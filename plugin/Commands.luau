@@ -43,15 +43,16 @@ return function(
 		icon.Rotation = 90
 		return button
 	end
-	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -300, 0, 27))
-	local queryOptions = options(bar, UDim2.new(1, -258, 0, 6))
-	local case = Controls.button(root, bar, "matchCase", UDim2.new(1, -228, 0, 5), 26)
-	local word = Controls.button(root, bar, "wholeWord", UDim2.new(1, -196, 0, 5), 26)
-	local count = UI.text(bar, "Count", "", UDim2.new(1, -167, 0, 5), px(66, 27), "muted", nil, 15)
+	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -310, 0, 27))
+	local queryOptions = options(bar, UDim2.new(1, -268, 0, 6))
+	local case = Controls.button(root, bar, "matchCase", UDim2.new(1, -240, 0, 5), 26)
+	local word = Controls.button(root, bar, "wholeWord", UDim2.new(1, -212, 0, 5), 26)
+	local count = UI.text(bar, "Count", "", UDim2.new(1, -184, 0, 5), px(66, 27), "muted", nil, 15)
 	count.TextXAlignment = Enum.TextXAlignment.Center
-	local previous = Controls.button(root, bar, "previousMatch", UDim2.new(1, -97, 0, 5), 26)
-	local nextButton = Controls.button(root, bar, "nextMatch", UDim2.new(1, -65, 0, 5), 26)
-	local close = Controls.button(root, bar, "close", UDim2.new(1, -33, 0, 5), 26)
+	local previous = Controls.button(root, bar, "previousMatch", UDim2.new(1, -116, 0, 5), 26)
+	local nextButton = Controls.button(root, bar, "nextMatch", UDim2.new(1, -88, 0, 5), 26)
+	local scopeButton = Controls.button(root, bar, "findSelection", UDim2.new(1, -60, 0, 5), 26)
+	local close = Controls.button(root, bar, "close", UDim2.new(1, -32, 0, 5), 26)
 	local row = UI.row(bar, "Replacement", px(37, 37), UDim2.new(1, -46, 0, 31))
 	local value = Controls.field(row, "replace", px(0, 0), px(0, 27))
 	UI.fill(value)
@@ -65,15 +66,6 @@ return function(
 	local searching = false
 	local queryLines: SearchBox.Lines, valueLines: SearchBox.Lines
 	local scope: Search.Scope? = nil
-	local scopeButton = UI.button(
-		bar,
-		"Scope",
-		Language.text("findSelection") .. "   ×",
-		px(37, 0),
-		UDim2.new(1, -46, 0, 25),
-		"flat"
-	)
-	UI.paint(scopeButton, "TextColor3", "accent")
 	local function layout(open: boolean, replace: boolean)
 		bar.Visible = open
 		row.Visible = replace
@@ -84,11 +76,6 @@ return function(
 		row.Position = px(37, first + 12)
 		row.Size = UDim2.new(1, -46, 0, second)
 		local top = if not open then 0 elseif replace then first + second + 19 else first + 11
-		scopeButton.Visible = open and scope ~= nil
-		if scopeButton.Visible then
-			scopeButton.Position = px(37, top)
-			top += 29
-		end
 		bar.Size = UDim2.new(1, 0, 0, top)
 		scroll.Position = px(0, top)
 		scroll.Size = UDim2.new(1, 0, 1, -top)
@@ -102,6 +89,8 @@ return function(
 	end
 
 	local function mark(button: TextButton, enabled: boolean)
+		button.Selected = enabled
+		Controls.tint(button, if enabled then "accent" else "muted")
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if not stroke then
 			stroke = UI.make("UIStroke", button, { ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
@@ -118,6 +107,7 @@ return function(
 			queryLines.remember()
 		end
 		scope = nil
+		mark(scopeButton, false)
 		layout(false, false)
 		hits = {}
 		indexed, interior = nil, {}
@@ -167,6 +157,9 @@ return function(
 		if not bar.Visible then
 			return
 		end
+		-- The scope can still be cleared after replacing the last match.
+		local s = history().now
+		scopeButton.Interactable = scope ~= nil or s.cursor ~= s.anchor
 		local sought = queryLines.text()
 		local n = current()
 		count.Text = if sought == "" then "" else tostring(n) .. "/" .. #hits
@@ -206,6 +199,7 @@ return function(
 			end
 			-- Capture the source range before the first match takes its place.
 			scope = { first = first, limit = limit }
+			mark(scopeButton, true)
 			start = first
 		elseif not searching or (not scope and first ~= limit and current() == 0) then
 			local seed, at = Search.seed(s)
@@ -223,13 +217,17 @@ return function(
 			queryLines.focus(true)
 		end
 	end
-	local function clearScope()
-		scope = nil
-		resized()
-		updateQuery()
-		queryLines.focus()
+	local function toggleScope()
+		if scope then
+			scope = nil
+			mark(scopeButton, false)
+			updateQuery()
+			queryLines.focus()
+		else
+			search(false, true)
+		end
 	end
-	scopeButton.Activated:Connect(clearScope)
+	scopeButton.Activated:Connect(toggleScope)
 	local function leave()
 		dismiss()
 		apply(true)
@@ -319,8 +317,11 @@ return function(
 	end
 	local function command(key: string)
 		local h = history()
-		if key == "find" or key == "replace" or key == "findSelection" then
-			search(key == "replace", key == "findSelection")
+		if key == "findSelection" then
+			toggleScope()
+			return
+		elseif key == "find" or key == "replace" then
+			search(key == "replace")
 			return
 		elseif key == "nextMatch" or key == "previousMatch" then
 			navigate(if key == "nextMatch" then 1 else -1)
@@ -359,11 +360,7 @@ return function(
 		elseif (ctrl or meta) and key == Enum.KeyCode.H then
 			search(true)
 		elseif (ctrl or (meta and alt)) and key == Enum.KeyCode.L then
-			if scope then
-				clearScope()
-			else
-				search(false, true)
-			end
+			toggleScope()
 		else
 			return false
 		end
@@ -399,7 +396,7 @@ return function(
 			add("outdent")
 			add("find", nil, true)
 			add("replace")
-			add("findSelection", h.now.cursor == h.now.anchor)
+			add("findSelection", not scope and h.now.cursor == h.now.anchor)
 			add("nextMatch")
 			add("previousMatch")
 		else
@@ -407,7 +404,7 @@ return function(
 				table.insert(items, { key = "definition", action = jump })
 			end
 			add("find")
-			add("findSelection", h.now.cursor == h.now.anchor)
+			add("findSelection", not scope and h.now.cursor == h.now.anchor)
 			add("selectAll")
 		end
 		menu.show(at, items, if edit then 288 else 250)

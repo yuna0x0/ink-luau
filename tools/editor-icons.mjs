@@ -11,7 +11,7 @@ const names = {
 	settings: "settings", smaller: "minus", larger: "plus", resetSizes: "rotate-ccw",
 	add: "plus", book: "book-open", braces: "braces", check: "check", close: "x",
 	delete: "trash-2", expand: "chevron-right",
-	files: "panel-left", find: "search", link: "link", matchCase: "case-sensitive",
+	files: "panel-left", find: "search", findSelection: "text-quote", link: "link", matchCase: "case-sensitive",
 	nextMatch: "chevron-right", preview: "panel-right", previousMatch: "chevron-left",
 	rename: "pencil", wholeWord: "whole-word",
 };

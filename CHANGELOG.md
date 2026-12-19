@@ -1,5 +1,9 @@
 # Changelog
 
+## InkStudio 0.5.1 (2026-12-20)
+
+- **Find in selection** is now a toggle between the match arrows and the close button. Select text in the story and turn it on to restrict Find and Replace. The icon stays highlighted until you turn it off or close the search. Toggling the scope keeps the query, replacement and editor height.
+
 ## 0.2.1 (2026-12-19)
 
 - `compile` reads UTF-16 and UTF-32 files that start with a byte order mark, for the main file and for includes. A file in another encoding that is not UTF-8 stops with an error that names it.

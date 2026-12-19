@@ -463,8 +463,8 @@ return function(ink: any, t: harness.Harness)
 		t.equal(buffer.readu8(mask, 3), 0)
 		t.equal(buffer.readu8(mask, (w * 50 + w / 2) * 4 + 3), 255)
 	end)
-	t.test("editor: welcome icons decode to complete masks with visible strokes", function()
-		for _, key in { "new", "openProject", "import", "book", "newFile" } do
+	t.test("editor: icons decode to complete masks with visible strokes", function()
+		for key in IconData.icons do
 			local pixels, strokes = 0, 0
 			for count, alpha in string.gmatch(IconData.icons[key], "(%x%x)(%x%x)") do
 				local length = tonumber(count, 16) :: number
