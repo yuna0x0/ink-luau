@@ -16,7 +16,7 @@ Instala ink-luau desde <a href={creatorStore}>Roblox Creator Store</a>. En Studi
 <details>
 <summary>Instalar desde un archivo</summary>
 
-Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
+Copia [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) en la carpeta local de plugins de Studio y reinicia Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ Selecciona las líneas de `pier` y elige **Editar > Buscar en la selección**. S
 En el campo de búsqueda, Enter selecciona la siguiente coincidencia y Shift+Enter la anterior. En el de reemplazo, Enter reemplaza una coincidencia y avanza. Shift+Enter inserta un salto de línea.
 
 Ctrl+Enter inserta un salto de línea en ambos campos. Si Studio no detecta la tecla modificadora, abre la flecha junto al campo y elige **Insertar salto de línea**. El mismo menú muestra las entradas recientes. Escape vuelve al código fuente.
+
+En ambos campos, pulsa ↑ en la primera línea para recuperar una entrada anterior o ↓ en la última para avanzar. En las demás líneas, las flechas mueven el cursor. Tras la entrada más reciente se recupera lo que estabas escribiendo.
+
+Cada campo conserva hasta 20 entradas en memoria hasta que cierres el proyecto. En **Ajustes > Borrar el historial de búsqueda y reemplazo** puedes borrar uno o ambos historiales. Se mantiene el texto de ambos campos.
 
 En **Proyecto > Abrir proyecto**, selecciona un proyecto para abrirlo. Usa el lápiz para cambiar el nombre de su carpeta o la papelera para eliminar el proyecto. Los cambios sin guardar quedan abiertos como borrador.
 

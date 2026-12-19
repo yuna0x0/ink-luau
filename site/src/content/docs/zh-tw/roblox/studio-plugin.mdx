@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>從檔案安裝</summary>
 
-將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
+將 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) 複製到 Studio 的本機 Plugins 資料夾，然後重新啟動 Studio。
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ rojo build plugin.project.json -o InkStudio.rbxm
 在尋找欄中，按 Enter 選取下一筆相符項目，按 Shift+Enter 選取上一筆。在取代欄中，按 Enter 取代目前的相符項目並跳到下一筆，按 Shift+Enter 換行。
 
 兩個欄位都可以按 Ctrl+Enter 換行。如果 Studio 沒有辨識出修飾鍵，請按一下欄位旁的箭頭，選擇 **插入換行符號**。同一個選單也會列出最近輸入的內容。按 Escape 回到原始檔。
+
+在尋找和取代欄位中，於第一行按 ↑ 可叫出較早的記錄，於最後一行按 ↓ 可叫出較新的記錄。在其他行，方向鍵會移動游標。移過最新一筆記錄後，就會回到原本正在輸入的內容。
+
+每個欄位最多在記憶體中保留 20 筆記錄，關閉專案時會清空。選擇 **設定 > 清除尋找與取代歷程記錄** 可分別清除尋找或取代的歷程記錄，也可以同時清除兩者。兩個欄位中的文字都會保留。
 
 在「**專案 > 開啟專案**」中選取專案即可開啟。按一下鉛筆圖示可重新命名專案資料夾，按一下垃圾桶圖示可刪除專案。未儲存的變更會以草稿形式保留在編輯器中。
 

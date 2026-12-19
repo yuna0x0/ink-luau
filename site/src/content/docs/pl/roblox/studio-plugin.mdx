@@ -16,7 +16,7 @@ Zainstaluj ink-luau z <a href={creatorStore}>Roblox Creator Store</a>. W Studio 
 <details>
 <summary>Instalacja z pliku</summary>
 
-Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
+Skopiuj [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) do lokalnego folderu wtyczek Studio i uruchom Studio ponownie.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ Zaznacz wiersze w `pier`, a następnie wybierz **Edycja > Znajdź w zaznaczeniu*
 W polu wyszukiwania Enter zaznacza następne wystąpienie, a Shift+Enter poprzednie. W polu zamiany Enter zamienia jedno wystąpienie i przechodzi do następnego. Shift+Enter wstawia podział wiersza.
 
 Ctrl+Enter wstawia podział wiersza w obu polach. Jeśli Studio nie rozpoznaje klawisza modyfikującego, kliknij strzałkę obok pola i wybierz **Wstaw podział wiersza**. To menu zawiera również ostatnie wpisy. Escape przywraca fokus do tekstu źródłowego.
+
+W obu polach naciśnij ↑ w pierwszym wierszu, aby przywołać starszy wpis, lub ↓ w ostatnim, aby przejść do nowszego. W pozostałych wierszach strzałki przesuwają kursor. Po najnowszym wpisie wraca wpisywany tekst.
+
+Każde pole przechowuje w pamięci do 20 wpisów do czasu zamknięcia projektu. W menu **Ustawienia > Wyczyść historię wyszukiwania i zamiany** możesz wyczyścić jedną lub obie historie. Tekst w obu polach pozostanie bez zmian.
 
 W menu **Projekt > Otwórz projekt** wybierz projekt, aby go otworzyć. Użyj ikony ołówka, aby zmienić nazwę folderu, lub ikony kosza, aby usunąć projekt. Niezapisane zmiany pozostaną otwarte jako wersja robocza.
 

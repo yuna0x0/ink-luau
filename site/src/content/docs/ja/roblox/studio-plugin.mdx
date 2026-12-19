@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>ファイルからインストールする</summary>
 
-[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) を Studio のローカル Plugins フォルダーにコピーし、Studio を再起動します。
+[InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) を Studio のローカル Plugins フォルダーにコピーし、Studio を再起動します。
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ ink では、1 つのプロジェクトに 1 つの物語を記述します。�
 検索欄では Enter で次の一致箇所に、Shift+Enter で前の一致箇所に移動します。置換欄では Enter で 1 件を置換して次に進み、Shift+Enter で改行します。
 
 どちらの欄でも Ctrl+Enter で改行できます。Studio が修飾キーを認識しない場合は、欄の横の矢印から **改行を挿入** を選びます。このメニューには入力履歴も表示されます。Escape でソースに戻ります。
+
+検索欄でも置換欄でも、先頭行で ↑ を押すと古い履歴に戻り、最終行で ↓ を押すと新しい履歴に進みます。それ以外の行ではカーソルが移動します。最新の履歴の次には入力中のテキストが戻ります。
+
+プロジェクトを閉じるまで、各欄の履歴はメモリに最大 20 件残ります。**設定 > 検索と置換の履歴を消去** で片方または両方の履歴を消去できます。各欄のテキストはそのまま残ります。
 
 **プロジェクト > プロジェクトを開く** でプロジェクトを選ぶと、そのプロジェクトが開きます。鉛筆アイコンで保存先のフォルダー名を変更し、ごみ箱アイコンでプロジェクトを削除できます。未保存の変更は下書きとして開いたままになります。
 

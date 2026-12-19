@@ -16,7 +16,7 @@ import Screenshot from '~/components/Screenshot.astro';
 <details>
 <summary>从文件安装</summary>
 
-将 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) 复制到 Studio 的本地 Plugins 文件夹，然后重启 Studio。
+将 [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) 复制到 Studio 的本地 Plugins 文件夹，然后重启 Studio。
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ rojo build plugin.project.json -o InkStudio.rbxm
 在查找框中，按 Enter 选择下一处匹配项，按 Shift+Enter 选择上一处。在替换框中，按 Enter 替换当前匹配项并跳到下一处，按 Shift+Enter 换行。
 
 在这两个框中都可以按 Ctrl+Enter 换行。如果 Studio 没有识别出修饰键，请点击框旁的箭头，选择 **插入换行符**。同一菜单还会列出最近输入的内容。按 Escape 返回源文件。
+
+在查找框和替换框中，按 ↑ 可以在第一行调出较早的记录，按 ↓ 可以在最后一行调出较新的记录。在其他行，方向键会移动光标。跳过最新一条记录后，会恢复你正在输入的内容。
+
+每个输入框最多在内存中保留 20 条记录，关闭项目时会清空。选择 **设置 > 清除查找和替换历史记录** 可以单独清除其中一项历史记录，也可以同时清除两项。两个输入框中的文字都会保留。
 
 在「**项目 > 打开项目**」中，选择项目即可打开。点击铅笔图标可以重命名项目文件夹，点击回收站图标可以删除项目。未保存的更改会作为草稿保留在编辑器中。
 

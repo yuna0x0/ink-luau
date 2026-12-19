@@ -16,7 +16,7 @@ Install ink-luau from the <a href={creatorStore}>Roblox Creator Store</a>. In St
 <details>
 <summary>Install from a file</summary>
 
-Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.1/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
+Copy [InkStudio.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.2/InkStudio.rbxm) to Studio’s local Plugins folder, then restart Studio.
 
 ```sh
 rojo build plugin.project.json -o InkStudio.rbxm
@@ -154,6 +154,10 @@ Select the lines in `pier`, then choose **Edit > Find in selection**. The icon b
 In Find, Enter selects the next match and Shift+Enter selects the previous one. In Replace, Enter replaces one match and advances. Shift+Enter inserts a line break.
 
 Ctrl+Enter inserts a line break in either field. If Studio misses the modifier, use the arrow beside the field and choose **Insert line break**. The same menu lists recent entries. Escape returns to the source.
+
+In Find and Replace, press ↑ on the first line to recall an older entry or ↓ on the last line to move forward. On other lines the arrows move the cursor. Moving past the newest entry restores what you were typing.
+
+Each field keeps up to 20 entries in memory until you close the project. In **Settings > Clear Search & Replace History**, clear either history or both. The text in both fields stays in place.
 
 In **Project > Open project**, select a project to open it. Use the pencil to rename its saved folder or the trash can to delete the project. Unsaved edits stay open as a draft.
 
