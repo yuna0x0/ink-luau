@@ -29,3 +29,15 @@ lune run tools/lune/prepare-studio-tests StudioBase.rbxl /path/to/v0.1.0 StudioC
 ```
 
 Open `StudioChecks.rbxl` in Edit mode and run the [Studio checks](0021-place-setup.md#checks). Use a fresh output filename each time.
+
+## A release with the same code
+
+Shared release 0.2.1 changes only the command line tools. The four registry modules share one version ([0036](0036-component-versioning.md)), so ink, InkRoblox and InkDebugger carry 0.2.1 with the tree of 0.2.0. InkStudio 0.5.0 bundles them.
+
+- `releases` and `packages` list the 0.2.0 fingerprints of ink and InkRoblox, computed from the published v0.2.0 models. `releases` lists the 0.2.0 fingerprint of InkDebugger, computed from the model bundled in InkStudio 0.2.0. No package fingerprint is listed for InkDebugger: its package tree was not compared.
+- A tree that equals the bundled build is read as the earlier release only when its `InkVersion` label names a listed release with the same fingerprint. Without a label it is the bundled version, as before. Any other label leaves it as modified or incompatible, as before.
+- The update of such a copy changes the labels in one undo recording and keeps every module. `LibraryHealth` reports `same` for a tree that equals the target and holds nothing that blocks a repair, and `Libraries.update` accepts it in place of `repairable`.
+- Consequences for a place at 0.2.0 that is opened with InkStudio 0.5.0: **Project > Libraries** shows **Update** for InkRoblox and InkDebugger. Until the update, the dialogue starter setup asks for it (`starterVersion`), and the debugger settings and its removal are not offered, because `Libraries.debugMode` requires the bundled version. The game itself runs unchanged. Runtime code does not compare versions.
+- The three cases in `tests/roblox-libraries.luau` build the 0.2.0 copies from the bundled build with another label. They stop being valid when a later release changes library code. Replace them then with the published v0.2.0 models, as `Release010` does for v0.1.0.
+
+Checked in Studio on copies of a place that InkStudio 0.2.0 set up and with the published v0.2.0 models: the copies are read as 0.2.0, the update keeps the identity of every module and the debugger mode, Undo restores the labels, and a model placed by hand needs adoption first.

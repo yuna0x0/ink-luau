@@ -145,6 +145,12 @@ Zacznij wiersz od `*`, aby [dać graczowi wybór](../../getting-started/tour/#ch
 
 <Screenshot name="editor" alt="Edytor ink w Roblox Studio, z historią po lewej i jej podglądem po prawej" />
 
+Wyszukiwanie używa zaznaczenia lub słowa pod kursorem. Aby wyszukiwać i zamieniać tylko w zaznaczonym tekście, wybierz **Edycja > Znajdź w zaznaczeniu**. Kliknij × obok zakresu, aby przeszukać cały plik.
+
+W polu wyszukiwania Enter zaznacza następne wystąpienie, a Shift+Enter poprzednie. W polu zamiany Enter zamienia jedno wystąpienie i przechodzi do następnego. Shift+Enter wstawia podział wiersza.
+
+Ctrl+Enter wstawia podział wiersza w obu polach. Jeśli Studio nie rozpoznaje klawisza modyfikującego, kliknij strzałkę obok pola i wybierz **Wstaw podział wiersza**. To menu zawiera również ostatnie wpisy. Escape przywraca fokus do tekstu źródłowego.
+
 W menu **Projekt > Otwórz projekt** wybierz projekt, aby go otworzyć. Użyj ikony ołówka, aby zmienić nazwę folderu, lub ikony kosza, aby usunąć projekt. Niezapisane zmiany pozostaną otwarte jako wersja robocza.
 
 <Screenshot name="editor-open" alt="Lista zapisanych projektów z przyciskami zmiany nazwy i usuwania. Otwarty jest projekt Hello." />
@@ -161,6 +167,8 @@ Nowe pliki `.ink` są zapisywane jako obiekty `StringValue` w `Sources`. Zapis t
 Po pierwszym zapisie projektu kliknij kartę prawym przyciskiem myszy i wybierz **Zapisz plik w miejscu**, aby zapisać tylko ten plik.
 
 Cofanie i ponawianie zmian w Studio aktualizuje otwarty projekt. W razie konfliktu z niezapisanymi zmianami pliki pozostają otwarte jako wersja robocza.
+
+Zmiana, którą inne narzędzie wprowadza w zapisanym projekcie, na przykład [synchronizacja Rojo](../rojo/), aktualizuje otwarty projekt w ten sam sposób. Edytor przebudowuje potem historię z zapisanych plików. Aby to wyłączyć, otwórz ustawienia i odznacz **Przebuduj po zmianach z zewnątrz**.
 
 Brakuje zmian? Sprawdź **Projekt > Szkice lokalne** na tym samym urządzeniu. Przywrócony szkic otworzy się jako osobna kopia.
 

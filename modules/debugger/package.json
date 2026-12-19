@@ -1,6 +1,6 @@
 {
 	"name": "@yuna0x0/ink-roblox-debugger",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Inspect ink story variables on the server during Roblox Studio playtests",
 	"main": "src/init.luau",
 	"types": "index.d.ts",
@@ -32,6 +32,6 @@
 		"access": "public"
 	},
 	"peerDependencies": {
-		"@yuna0x0/ink-roblox": "0.2.0"
+		"@yuna0x0/ink-roblox": "0.2.1"
 	}
 }

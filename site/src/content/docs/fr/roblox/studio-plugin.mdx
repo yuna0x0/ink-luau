@@ -145,6 +145,12 @@ Commencez une ligne par `*` pour [proposer un choix au joueur](../../getting-sta
 
 <Screenshot name="editor" alt="L’éditeur ink dans Roblox Studio, avec une histoire à gauche et son aperçu à droite" />
 
+La recherche reprend la sélection ou le mot sous le curseur. Pour limiter la recherche et le remplacement au texte sélectionné, choisissez **Édition > Rechercher dans la sélection**. Cliquez sur × à côté de la portée pour parcourir tout le fichier.
+
+Dans le champ de recherche, Enter sélectionne l’occurrence suivante et Shift+Enter la précédente. Dans le champ de remplacement, Enter remplace une occurrence et passe à la suivante. Shift+Enter insère un saut de ligne.
+
+Ctrl+Enter insère un saut de ligne dans les deux champs. Si Studio ne détecte pas la touche de modification, cliquez sur la flèche à côté du champ et choisissez **Insérer un saut de ligne**. Ce menu contient aussi les saisies récentes. Escape revient au texte source.
+
 Dans **Projet > Ouvrir un projet**, sélectionne un projet pour l’ouvrir. Utilise le crayon pour renommer son dossier ou la corbeille pour supprimer le projet. Les modifications non enregistrées restent ouvertes sous forme de brouillon.
 
 <Screenshot name="editor-open" alt="Projets enregistrés avec des boutons pour les renommer ou les supprimer. Hello est ouvert." />
@@ -161,6 +167,8 @@ Les nouveaux fichiers `.ink` sont enregistrés sous `Sources` dans des objets `S
 Pour enregistrer ensuite un seul fichier, faites un clic droit sur son onglet et choisissez **Enregistrer le fichier dans la place**.
 
 Les commandes Annuler et Rétablir de Studio mettent à jour le projet ouvert. En cas de conflit avec des modifications non enregistrées, ink garde vos fichiers ouverts comme brouillon.
+
+Une modification qu’un autre outil apporte au projet enregistré, comme une [synchronisation avec Rojo](../rojo/), met à jour le projet ouvert de la même façon. L’éditeur reconstruit ensuite l’histoire à partir des fichiers enregistrés. Pour désactiver ce comportement, ouvrez les paramètres et décochez **Reconstruire après un changement externe**.
 
 Des modifications manquent ? Consultez **Projet > Brouillons locaux** sur le même appareil. La restauration ouvre une copie distincte du brouillon.
 

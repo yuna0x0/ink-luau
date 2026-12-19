@@ -1,5 +1,5 @@
 name = "yuna0x0/ink"
-version = "0.2.0"
+version = "0.2.1"
 description = "A community-made port of ink, inkle's narrative scripting language"
 license = "MIT"
 authors = ["yuna0x0 <yuna@yuna0x0.com>"]

@@ -9,8 +9,8 @@ sidebar:
 
 Để viết và xem trước truyện trong Studio, hãy [cài trình biên tập](../../roblox/studio-plugin/#install) từ Roblox Creator Store hoặc dùng bản sao cục bộ.
 
-- [Module ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
-- [InkRoblox, kèm module ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [Module ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
+- [InkRoblox, kèm module ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
 - [Plugin Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.5/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Chọn một trình quản lý gói. InkRoblox sẽ cài cả ink. Đổi phiên
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+InkRoblox = "yuna0x0/ink-roblox@0.2.1"
 ```
 
 ```sh
@@ -70,7 +70,7 @@ local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+InkDebugger = "yuna0x0/ink-debugger@0.2.1"
 ```
 
 ```sh
@@ -106,7 +106,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.0"
+ink = "yuna0x0/ink@0.2.1"
 ```
 
 ```sh

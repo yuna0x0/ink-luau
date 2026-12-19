@@ -19,7 +19,7 @@
 			}
 		},
 		"$attributes": {
-			"InkVersion": "0.2.0",
+			"InkVersion": "0.2.1",
 			"InkLibrary": "ink"
 		}
 	}

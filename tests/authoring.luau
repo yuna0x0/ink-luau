@@ -11,8 +11,11 @@ local harness = require("./harness")
 local Dependencies = require("../plugin/core/Dependencies")
 local Navigation = require("../plugin/core/Navigation")
 local Search = require("../plugin/core/Search")
+local SearchField = require("../plugin/core/SearchField")
 local Caret = require("../plugin/core/Caret")
 local Editing = require("../plugin/core/Editing")
+local Encoding = require("../plugin/core/Encoding")
+local CliEncoding = require("../modules/cli/src/encoding")
 local Editor = require("../plugin/core/Editor")
 local IconData = require("../plugin/core/IconData")
 local Language = require("../plugin/core/Language")
@@ -142,6 +145,266 @@ return function(ink: any, t: harness.Harness)
 		t.equal(h.now.text, "cat=cat a_ cat")
 		Editing.undo(h, false)
 		t.equal(h.now.text, "A=a a_ a")
+	end)
+	t.test("search: a query and a replacement can contain line breaks", function()
+		local h = Editing.new("a\nb\na\nb\n")
+		local hits = Search.matches(h.now.text, "a\nb", true, false)
+		t.equal(#hits, 2)
+		t.equal(hits[2], 5)
+		t.equal(Search.index(hits, 3, h.now, 0), 1)
+		Editing.record(h, Search.replaceAll(h.now, hits, 3, "x\n\ny"))
+		t.equal(h.now.text, "x\n\ny\nx\n\ny\n")
+		Editing.undo(h, false)
+		t.equal(h.now.text, "a\nb\na\nb\n")
+		t.equal(#Search.matches(h.now.text, "\n", true, false), 4)
+	end)
+	t.test("editing: every line ending becomes one line feed", function()
+		t.equal(Editing.breaks("a\r\nb\rc\nd"), "a\nb\nc\nd")
+		t.equal(Editing.breaks("\r\r\n\n\r"), "\n\n\n\n")
+		t.equal(Editing.breaks("水\r\n"), "水\n")
+		local plain = "a\nb"
+		t.equal(Editing.breaks(plain), plain)
+		-- Positions are one-based, as the native cursor reports them.
+		local raw = "a\r\nb\r\nc\rd"
+		t.equal(Editing.shift(raw, 1), 1)
+		t.equal(Editing.shift(raw, 3), 3)
+		t.equal(Editing.shift(raw, 4), 3)
+		t.equal(Editing.shift(raw, 7), 5)
+		t.equal(Editing.shift(raw, #raw + 1), #Editing.breaks(raw) + 1)
+		t.equal(Editing.shift(raw, -1), -1)
+		local s = Editing.replace(Editing.new("one two").now, Editing.breaks("1\r\n"))
+		t.equal(s.text, "1\none two")
+		t.equal(s.cursor, 3)
+	end)
+	t.test("editing: tell a typed line break from other changes", function()
+		-- At the end, at the start, inside, and next to a break that was there
+		t.equal(Editing.typedBreak("ferry\n", "ferry"), 6)
+		t.equal(Editing.typedBreak("\nferry", "ferry"), 1)
+		t.equal(Editing.typedBreak("fe\nrry", "ferry"), 3)
+		t.equal(Editing.typedBreak("\n", ""), 1)
+		t.equal(Editing.typedBreak("a\n\nb", "a\nb"), 3)
+		-- Over a selection without a line break
+		t.equal(Editing.typedBreak("\n", "ferry"), 1)
+		t.equal(Editing.typedBreak("f\ny", "ferry"), 2)
+		t.equal(Editing.typedBreak("水\n", "水路"), 4)
+		-- Other changes
+		t.equal(Editing.typedBreak("ferry", "ferry"), nil)
+		t.equal(Editing.typedBreak("ferrys", "ferry"), nil)
+		t.equal(Editing.typedBreak("ferr", "ferry"), nil)
+		t.equal(Editing.typedBreak("", "\n"), nil)
+		t.equal(Editing.typedBreak("a\n\n\nb", "a\nb"), nil)
+		t.equal(Editing.typedBreak("ab\ncd", "abX\ncd"), nil)
+		t.equal(Editing.typedBreak("a\n", "ab\n"), nil)
+		t.equal(Editing.typedBreak("a\nb", "a\n\nb"), nil)
+		t.equal(Editing.typedBreak("a\nd", "ab\ncd"), nil)
+		t.equal(Editing.typedBreak("ferry\nx", "ferry"), nil)
+	end)
+	t.test("search: seed at the current ink word or a selection across rows", function()
+		local h = Editing.new("boat. boat_水\nline two")
+		for _, pos in { 7, 9, 12, 15 } do
+			Editing.selectRange(h, pos, -1)
+			local text, at = Search.seed(h.now)
+			t.equal(text, "boat_水")
+			t.equal(at, 7)
+		end
+		Editing.selectRange(h, 6, -1)
+		t.equal(Search.seed(h.now), "")
+		Editing.selectRange(h, 7, 20)
+		t.equal(Search.seed(h.now), "boat_水\nline")
+		Editing.selectRange(h, #h.now.text + 1, -1)
+		t.equal(Search.seed(h.now), "two")
+	end)
+	t.test(
+		"search: scope excludes partial hits and respects surrounding word boundaries",
+		function()
+			local slice = { first = 2, limit = 11 }
+			local hits = Search.matches("xcat cat cat", "cat", false, false, nil, slice)
+			t.equal(#hits, 2)
+			t.equal(hits[1], 2)
+			hits = Search.matches("xcat cat cat", "cat", false, true, nil, slice)
+			t.equal(#hits, 1)
+			t.equal(hits[1], 6)
+			t.equal(Search.matches("aaa", "aa", false, false, nil, { first = 2, limit = 4 })[1], 2)
+		end
+	)
+	t.test("search: scoped Replace All, deletion and undo keep the outside text", function()
+		local h = Editing.new("a a a a")
+		local scope = { first = 3, limit = 6 }
+		local original = h.now.text
+		for _, replacement in { "水\na", "" } do
+			local hits = Search.matches(original, "a", true, false, nil, scope)
+			Editing.record(h, Search.replaceAll(h.now, hits, 1, replacement))
+			local result = h.now.text
+			t.equal(result, "a " .. replacement .. " " .. replacement .. " a")
+			t.equal(Search.resize(scope, original, result), true)
+			t.equal(scope.limit, #result - 1)
+			Editing.undo(h, false)
+			t.equal(h.now.text, original)
+			t.equal(Search.resize(scope, result, original), true)
+			t.equal(scope.limit, 6)
+		end
+		t.equal(Search.resize(scope, original, "b a a a"), false)
+		t.equal(Search.resize(scope, original, "a a a b"), false)
+		t.equal(Search.resize(scope, original, "a"), false)
+		t.equal(Search.resize(scope, original, "a  a"), true)
+		t.equal(#Search.matches("a  a", "a", true, false, nil, scope), 0)
+	end)
+	t.test("search: recent entries are distinct, bounded and retain line breaks", function()
+		local entries = {}
+		for i = 1, 30 do
+			Search.remember(entries, tostring(i))
+		end
+		Search.remember(entries, "x\ny")
+		Search.remember(entries, "20")
+		Search.remember(entries, "")
+		Search.remember(entries, string.rep("x", 4097))
+		t.equal(#entries, 20)
+		t.equal(entries[1], "20")
+		t.equal(entries[2], "x\ny")
+		t.equal(entries[20], "12")
+	end)
+	t.test(
+		"search: Enter navigates or replaces even with a native break in either order",
+		function()
+			for _, replacement in { false, true } do
+				local action = if replacement then "replace" else "next"
+				for _, ending in { "\r", "\n", "\r\n" } do
+					for _, before in { true, false } do
+						local field = SearchField.new()
+						SearchField.change(field, "a水\nb", 2, 0)
+						field.value.anchor = 6
+						if before then
+							SearchField.change(field, "a" .. ending .. "b", 3, 0.98)
+						end
+						t.equal(SearchField.enter(field, replacement, false, false, 1), action)
+						if not before then
+							SearchField.change(field, "a" .. ending .. "b", 3, 1.02)
+						end
+						t.equal(field.value.text, "a水\nb")
+						t.equal(field.value.cursor, 2)
+						t.equal(field.value.anchor, 6)
+						t.equal(SearchField.enter(field, replacement, false, false, 1.06), action)
+						t.equal(field.value.text, "a水\nb")
+					end
+				end
+			end
+		end
+	)
+	t.test(
+		"search: Ctrl+Enter in both fields and Shift+Enter in Replace insert one break",
+		function()
+			for _, replacement in { false, true } do
+				for _, shift in { false, true } do
+					for _, before in { true, false } do
+						local field = SearchField.new()
+						SearchField.change(field, "ab", 2, 0)
+						if before then
+							SearchField.change(field, "a\rb", 3, 0.99)
+						end
+						t.equal(SearchField.enter(field, replacement, shift, true, 1), "newline")
+						if not before then
+							SearchField.change(field, "a\n\rb", 4, 1.01)
+						end
+						t.equal(field.value.text, "a\nb")
+						t.equal(field.value.cursor, 3)
+						t.equal(SearchField.enter(field, true, true, false, 2), "newline")
+						t.equal(field.value.text, "a\n\nb")
+					end
+				end
+			end
+		end
+	)
+	t.test("search: Shift+Enter preserves the query in either event order", function()
+		for _, ending in { "\r", "\n", "\r\n" } do
+			local field = SearchField.new()
+			SearchField.change(field, "The", 1, 0)
+			SearchField.change(field, ending .. "The", 2, 1)
+			local pending = field.before
+			assert(pending, "A typed break must wait for Enter")
+			t.equal(pending.text, "The")
+			-- A deferred Text signal observes the normalised value.
+			SearchField.change(field, "\nThe", 2, 1.01)
+			t.equal(field.before, pending)
+			t.equal(SearchField.enter(field, false, true, false, 1.04), "previous")
+			t.equal(field.value.text, "The")
+			t.equal(field.value.cursor, 1)
+			t.equal(SearchField.enter(field, false, true, false, 2), "previous")
+			SearchField.change(field, ending .. "The", 2, 2.04)
+			t.equal(field.value.text, "The")
+			t.equal(field.value.cursor, 1)
+			t.equal(SearchField.enter(field, false, false, false, 2.06), "next")
+		end
+	end)
+	t.test("search: a break followed by typing cannot undo the typing", function()
+		local field = SearchField.new()
+		SearchField.change(field, "The", 4, 0)
+		SearchField.change(field, "The\r", 5, 1)
+		SearchField.change(field, "The\nx", 6, 1.03)
+		t.equal(SearchField.enter(field, false, true, false, 1.07), "previous")
+		t.equal(field.value.text, "The\nx")
+		SearchField.change(field, "The\nxy", 7, 1.09)
+		SearchField.change(field, "The\nxy\r", 8, 1.11)
+		t.equal(field.value.text, "The\nxy\n")
+		t.equal(SearchField.enter(field, false, false, false, 1.14), "next")
+		t.equal(field.value.text, "The\nxy")
+	end)
+	t.test("search: the native caret moves before the text changes", function()
+		local field = SearchField.new()
+		SearchField.change(field, "The", 2, 0)
+		SearchField.change(field, "\rThe", 2, 1)
+		t.equal(SearchField.enter(field, false, true, false, 1.04), "previous")
+		t.equal(field.value.cursor, 1)
+		t.equal(field.value.anchor, 1)
+		t.equal(SearchField.enter(field, false, true, false, 2), "previous")
+		field.value.cursor, field.value.anchor = 2, 2
+		SearchField.change(field, "\rThe", 2, 2.04)
+		t.equal(field.value.cursor, 1)
+		t.equal(field.value.text, "The")
+	end)
+	t.test("search: a modified Enter inserts just one break per press", function()
+		local field = SearchField.new()
+		SearchField.change(field, "水路", 4, 0)
+		t.equal(SearchField.enter(field, false, false, true, 1), "newline")
+		SearchField.change(field, "水\n路", 5, 1.01)
+		t.equal(field.value.text, "水\n路")
+		SearchField.change(field, "水\n\r路", 6, 1.04)
+		t.equal(field.value.text, "水\n路")
+		t.equal(field.value.cursor, 5)
+		SearchField.change(field, "水\n\r路", 6, 1.08)
+		t.equal(SearchField.enter(field, false, false, true, 1.12), "newline")
+		t.equal(field.value.text, "水\n\n路")
+		t.equal(SearchField.enter(field, false, false, true, 1.16), "newline")
+		t.equal(field.value.text, "水\n\n\n路")
+		t.equal(SearchField.enter(field, false, false, false, 1.20), "next")
+	end)
+	t.test("search: replace a selection or restore it on previous match", function()
+		local field = SearchField.new()
+		SearchField.change(field, "a\nb", 4, 0)
+		field.value.anchor = 1
+		SearchField.change(field, "\r", 2, 1)
+		t.equal(SearchField.enter(field, false, true, false, 1.02), "previous")
+		t.equal(field.value.text, "a\nb")
+		t.equal(field.value.anchor, 1)
+		t.equal(field.value.cursor, 4)
+		t.equal(SearchField.enter(field, false, false, true, 2), "newline")
+		t.equal(field.value.text, "\n")
+		t.equal(field.value.cursor, 2)
+	end)
+	t.test("search: a break beside another break, a paste and a focus change", function()
+		local field = SearchField.new()
+		SearchField.change(field, "a\r\nb", 2, 0)
+		SearchField.change(field, "a\r\nb", 3, 1)
+		t.equal(field.value.text, "a\n\nb")
+		t.equal(SearchField.enter(field, false, true, false, 1.02), "previous")
+		t.equal(field.value.text, "a\nb")
+		t.equal(SearchField.enter(field, false, true, false, 2), "previous")
+		SearchField.finish(field)
+		SearchField.change(field, "a\n\nb", 3, 2.04)
+		t.equal(field.value.text, "a\n\nb")
+		t.equal(SearchField.enter(field, false, false, false, 3), "next")
+		SearchField.change(field, "a\r\nb\rc", 7, 4)
+		t.equal(SearchField.enter(field, false, false, false, 4.02), "next")
+		t.equal(field.value.text, "a\nb\nc")
 	end)
 	t.test("navigation: follow includes and qualified diverts across files", function()
 		local docs = {
@@ -869,6 +1132,64 @@ return function(ink: any, t: harness.Harness)
 		end)
 		t.throws("UTF-8", function()
 			Project.fromFiles({ { name = "a.ink", text = "\255" } })
+		end)
+		-- UTF-16 without a byte order mark, Latin-1 and half a UTF-16 character
+		for _, text in { "a\0b\0", "caf\233", "\255\254a\0\61\216" } do
+			t.throws("UTF-8 in 'a.ink'", function()
+				Project.fromFiles({ { name = "a.ink", text = text } })
+			end)
+		end
+	end)
+	t.test("authoring: files with a byte order mark are read in their encoding", function()
+		local function units(text: string, size: number, little: boolean): string
+			local out = {}
+			for _, point in utf8.codes(text) do
+				local list = { point }
+				if size == 2 and point > 0xFFFF then
+					local rest = point - 0x10000
+					list = { 0xD800 + rest // 0x400, 0xDC00 + rest % 0x400 }
+				end
+				for _, unit in list do
+					local bytes = {}
+					for k = 1, size do
+						bytes[if little then k else size + 1 - k] = string.char(unit % 256)
+						unit //= 256
+					end
+					table.insert(out, table.concat(bytes))
+				end
+			end
+			return table.concat(out)
+		end
+		local text = "Caf\195\169 \230\176\180 \240\159\145\169\r\n-> END\n"
+		local clean = "Caf\195\169 \230\176\180 \240\159\145\169\n-> END\n"
+		for _, decode in { Encoding.decode, CliEncoding.decode } do
+			t.equal(decode(text), text)
+			t.equal(decode("\239\187\191" .. text), text)
+			t.equal(decode("\255\254" .. units(text, 2, true)), text)
+			t.equal(decode("\254\255" .. units(text, 2, false)), text)
+			t.equal(decode("\255\254\0\0" .. units(text, 4, true)), text)
+			t.equal(decode("\0\0\254\255" .. units(text, 4, false)), text)
+			t.equal(decode(""), "")
+			t.equal(decode("\255\254"), "")
+			-- A lone surrogate, an odd length, a value past the last code point
+			t.equal(decode("\255\254\0\220"), nil)
+			t.equal(decode("\255\254a"), nil)
+			t.equal(decode("\255\254\0\0\0\0\17\0"), nil)
+			t.equal(decode("caf\233"), nil)
+		end
+		local files = Project.fromFiles({
+			{ name = "main.ink", text = "\255\254" .. units(text, 2, true) },
+		})
+		t.equal(files["main.ink"], clean)
+	end)
+	t.test("authoring: stored text has no byte order mark and one kind of line ending", function()
+		t.equal(Project.text("a.ink", "\239\187\191a\r\nb\rc\n"), "a\nb\nc\n")
+		t.equal(Project.text("a.ink", "\239\187\191"), "")
+		t.equal(Project.text("a.ink", "水\r\n👩‍💻"), "水\n👩‍💻")
+		-- Only a mark at the start is one. Elsewhere the character is content.
+		t.equal(Project.text("a.ink", "a\239\187\191"), "a\239\187\191")
+		t.throws("UTF-8 in 'b.ink'", function()
+			Project.text("b.ink", "\239\187\191\255")
 		end)
 	end)
 	t.test("authoring: chunking respects UTF-8 boundaries", function()

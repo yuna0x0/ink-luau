@@ -145,6 +145,12 @@ Start a line with `*` to [give the player a choice](../../getting-started/tour/#
 
 <Screenshot name="editor" alt="The ink editor in Roblox Studio, with a story on the left and its preview on the right" />
 
+Open Find to search for the selection or the word at the cursor. To limit Find and Replace to the selected text, choose **Edit > Find in selection**. Click × beside the scope to search the whole file.
+
+In Find, Enter selects the next match and Shift+Enter selects the previous one. In Replace, Enter replaces one match and advances. Shift+Enter inserts a line break.
+
+Ctrl+Enter inserts a line break in either field. If Studio misses the modifier, use the arrow beside the field and choose **Insert line break**. The same menu lists recent entries. Escape returns to the source.
+
 In **Project > Open project**, select a project to open it. Use the pencil to rename its saved folder or the trash can to delete the project. Unsaved edits stay open as a draft.
 
 <Screenshot name="editor-open" alt="Saved projects with rename and delete buttons beside each name. Hello is open." />
@@ -161,6 +167,8 @@ New `.ink` files are stored as `StringValue` objects under `Sources`. Saving tex
 To save one file later, right-click its tab and choose **Save file to place**.
 
 Studio’s Undo and Redo update the open project. If a change conflicts with unsaved edits, ink keeps your files open as a draft.
+
+A change that another tool makes to the saved project, such as a [Rojo sync](../rojo/), updates the open project in the same way. The editor then rebuilds the story from the saved files. To turn the rebuild off, open the settings and clear **Rebuild after outside changes**.
 
 Missing edits? Restore a copy from **Project > Local drafts** on the same device.
 

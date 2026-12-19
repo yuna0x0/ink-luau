@@ -138,31 +138,52 @@ return function(
 		local used = 0
 		if start and #hits > 0 then
 			local index = Search.lowerBound(hits, start)
+			-- A match that starts above the first row can reach into view.
+			if index > 1 and hits[index - 1] + hitSize > start then
+				index -= 1
+			end
 			local x = scroll.CanvasPosition.X
+			local edge = x + scroll.AbsoluteSize.X
 			local stop = doc.offsets[bottom + 1] or #known + 1
 			while hits[index] and hits[index] < stop do
 				local at = hits[index]
-				local row, offset = Editor.position(doc, at)
-				local text = doc.rows[row].text
-				local left = gutter + measure(string.sub(text, 1, offset)).X
-				if left > x + scroll.AbsoluteSize.X then
-					index = Search.lowerBound(hits, doc.offsets[row + 1] or stop)
-					continue
-				end
-				local right = gutter + measure(string.sub(text, 1, offset + hitSize)).X
-				if right > x then
-					used += 1
-					local band = bands[used]
-					if not band then
-						band = UI.frame(searchLayer, "Match", px(0, 0), px(0, 0), "warning")
-						band.BackgroundTransparency = 0.76
-						bands[used] = band
+				local finish = at + hitSize
+				local first = Editor.position(doc, at)
+				local skip = false
+				-- One band for each row of a match that contains line breaks.
+				for row = math.max(first, top), bottom do
+					local from = doc.offsets[row]
+					if from >= finish then
+						break
 					end
-					band.Position = px(left, pad + (row - 1) * lineHeight)
-					band.Size = px(math.max(2, right - left), lineHeight)
-					band.Visible = true
+					local text = doc.rows[row].text
+					local left = gutter + measure(string.sub(text, 1, math.max(0, at - from))).X
+					if left > edge then
+						skip = row == first and finish <= from + #text
+						continue
+					end
+					local last = math.min(#text, finish - from)
+					local right = gutter + measure(string.sub(text, 1, last)).X
+					if finish > from + #text then
+						right += charWidth
+					end
+					if right > x then
+						used += 1
+						local band = bands[used]
+						if not band then
+							band = UI.frame(searchLayer, "Match", px(0, 0), px(0, 0), "warning")
+							band.BackgroundTransparency = 0.76
+							bands[used] = band
+						end
+						band.Position = px(left, pad + (row - 1) * lineHeight)
+						band.Size = px(math.max(2, right - left), lineHeight)
+						band.Visible = true
+					end
 				end
-				index += 1
+				-- The other matches of a row that ends beyond the right edge are hidden too.
+				index = if skip
+					then Search.lowerBound(hits, doc.offsets[first + 1] or stop)
+					else index + 1
 			end
 		end
 		for i = used + 1, #bands do
@@ -435,6 +456,20 @@ return function(
 			return
 		end
 		local raw = box.Text
+		-- A paste can carry Windows line endings.
+		local clean = Editing.breaks(raw)
+		if clean ~= raw then
+			local at = Editing.shift(raw, box.CursorPosition)
+			local start = Editing.shift(raw, box.SelectionStart)
+			loading = true
+			box.Text = clean
+			if box:IsFocused() then
+				box.CursorPosition = at
+				box.SelectionStart = start
+			end
+			loading = false
+			raw = clean
+		end
 		local text = Caret.read(known, raw, box.CursorPosition)
 		native = Caret.input(text)
 		goal = nil
@@ -619,6 +654,8 @@ return function(
 		pointer(input)
 		if input.KeyCode == Enum.KeyCode.Escape then
 			cancel()
+		elseif box:IsFocused() and commands.shortcut(input) then
+			return
 		elseif
 			input.UserInputType == Enum.UserInputType.Keyboard
 			and box:IsFocused()
@@ -628,11 +665,7 @@ return function(
 			)
 		then
 			local key = input.KeyCode
-			if key == Enum.KeyCode.F then
-				commands.command("find")
-			elseif key == Enum.KeyCode.H then
-				commands.command("replace")
-			elseif key == Enum.KeyCode.Slash then
+			if key == Enum.KeyCode.Slash then
 				commands.command("comment")
 			elseif key == Enum.KeyCode.Z then
 				commands.command(

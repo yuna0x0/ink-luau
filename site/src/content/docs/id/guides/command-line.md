@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` bersifat relatif terhadap folder file utama dan tidak dapat keluar dari folder itu.
 
+File sumber menggunakan UTF-8. Akhir baris boleh LF atau CRLF, dan byte order mark (BOM) di awal file diterima. Kompilator juga membaca file UTF-16 dan UTF-32 dengan byte order mark, termasuk file yang dimuat oleh `INCLUDE`.
+
 ## strings
 
 Mengumpulkan teks dari cerita terkompilasi ke dalam tabel untuk pelokalan Roblox.

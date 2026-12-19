@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` is relative to the folder of the main file and cannot leave it.
 
+Source files are UTF-8. Line endings can be LF or CRLF, and a byte order mark at the start is accepted. The compiler also reads UTF-16 and UTF-32 files with a byte order mark, including files loaded by `INCLUDE`.
+
 ## strings
 
 Collects the texts of a compiled story in a table for Roblox's localisation.

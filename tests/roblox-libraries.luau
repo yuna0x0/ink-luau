@@ -20,7 +20,7 @@ local Language = require(kit.core.Language)
 local SetupDialog = require(kit.SetupDialog)
 local PlaceHistory = require(kit.PlaceHistory)
 local Theme = require(kit.Theme)
-local latest, old = Libraries.latest, "0.1.0"
+local latest, old, same = Libraries.latest, "0.1.0", "0.2.0"
 
 local function find(root: Instance): Libraries.Entry
 	for _, entry in Libraries.scan() do
@@ -383,6 +383,104 @@ return function()
 		t.equal(find(installed).state, "managed")
 		t.equal(find(installed).version, latest)
 		t.equal(Libraries.canUpdate(find(installed)), false)
+	end)
+
+	-- The 0.2.0 release has the tree of the bundled build under another label.
+	local function relabelled(kind: string, managed: boolean): Instance
+		local model = Libraries.create(kind)
+		for _, item in { model, model:FindFirstChild("ink") } do
+			item:SetAttribute("InkVersion", same)
+			if not managed then
+				item:SetAttribute("InkManaged", nil)
+			end
+		end
+		return model
+	end
+
+	t.test("a release with the same code updates its label and keeps its modules", function()
+		local root = relabelled("InkRoblox", true)
+		local serverScript = assert(root:FindFirstChild("Server"))
+		local runtime = assert(root:FindFirstChild("ink"))
+		local fixture = assert(History:TryBeginRecording("OlderLibrary"))
+		local link = Instance.new("ObjectValue")
+		link.Value = serverScript
+		link.Parent = shared
+		root.Parent = shared
+		History:FinishRecording(fixture, Enum.FinishRecordingOperation.Commit)
+		local before = find(root)
+		t.equal(before.version, same)
+		t.equal(before.state, "managed")
+		t.equal(before.repairable, false)
+		t.equal(Libraries.canUpdate(before), true)
+		t.equal(find(runtime).version, same)
+		t.equal(Libraries.canUpdate(find(runtime)), false)
+		t.equal(Libraries.update(before), true)
+		t.equal(Libraries.update(before), false)
+		checkRow(
+			"InkRoblox",
+			Language.text("managedBy", { manager = "InkStudio" }),
+			"success",
+			nil,
+			true
+		)
+		t.equal(shared:FindFirstChild("InkRoblox"), root)
+		t.equal(root:FindFirstChild("Server"), serverScript)
+		t.equal(root:FindFirstChild("ink"), runtime)
+		t.equal(link.Value, serverScript)
+		t.equal(find(root).version, latest)
+		t.equal(find(root).state, "managed")
+		t.equal(find(runtime).version, latest)
+		t.equal(Libraries.canUpdate(find(root)), false)
+		History:Undo()
+		task.wait()
+		t.equal(find(root).version, same)
+		t.equal(Libraries.canUpdate(find(root)), true)
+		History:Redo()
+		task.wait()
+		t.equal(find(root).version, latest)
+		link:Destroy()
+		root:Destroy()
+	end)
+
+	test("a release with the same code needs adoption when installed by hand", function(sandbox)
+		local root = relabelled("ink", false)
+		root.Parent = sandbox
+		local entry = find(root)
+		t.equal(entry.state, "unmanaged")
+		t.equal(entry.version, same)
+		t.equal(Libraries.update(entry), false)
+		t.equal(Libraries.update(entry, true), true)
+		t.equal(find(root).state, "managed")
+		t.equal(find(root).version, latest)
+		local edited = relabelled("ink", true)
+		edited.Name, edited.Parent = "Edited", sandbox
+		local story = assert(edited:FindFirstChild("Story")) :: ModuleScript
+		story.Source ..= "\n-- local edit"
+		local changed = find(edited)
+		t.equal(changed.state, "modified")
+		t.equal(Libraries.canUpdate(changed), false)
+		t.equal(Libraries.update(changed), false)
+		t.equal(edited:GetAttribute("InkVersion"), same)
+	end)
+
+	t.test("a debugger of a release with the same code keeps its mode in an update", function()
+		local scripts = game:GetService("ServerScriptService")
+		t.equal(Libraries.install("InkDebugger"), true)
+		local root = assert(scripts:FindFirstChild("InkDebugger"))
+		t.equal(Libraries.setDebugMode(root, "Off", "View"), true)
+		local label = assert(History:TryBeginRecording("OlderDebugger"))
+		root:SetAttribute("InkVersion", same)
+		History:FinishRecording(label, Enum.FinishRecordingOperation.Commit)
+		local entry = find(root)
+		t.equal(entry.version, same)
+		t.equal(entry.state, "managed")
+		t.equal(Libraries.debugMode(root), nil)
+		t.equal(Libraries.canUpdate(entry), true)
+		t.equal(Libraries.update(entry), true)
+		t.equal(scripts:FindFirstChild("InkDebugger"), root)
+		t.equal(find(root).version, latest)
+		t.equal(Libraries.debugMode(root), "View")
+		root:Destroy()
 	end)
 
 	test("edited sources, added children and future metadata remain unchanged", function(sandbox)

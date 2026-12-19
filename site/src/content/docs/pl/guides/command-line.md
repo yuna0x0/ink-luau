@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 Ścieżka w `INCLUDE` jest względna wobec folderu pliku głównego i nie może prowadzić poza niego.
 
+Pliki źródłowe są w UTF-8. Końce wierszy mogą być LF lub CRLF, a znacznik kolejności bajtów (BOM) na początku jest akceptowany. Kompilator odczytuje też pliki UTF-16 i UTF-32 ze znacznikiem kolejności bajtów, w tym pliki wczytywane przez `INCLUDE`.
+
 ## strings
 
 Zbiera teksty skompilowanej historii w tabeli do lokalizacji w Roblox.

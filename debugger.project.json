@@ -4,7 +4,7 @@
 		"$path": "modules/debugger/src/InkDebugger.luau",
 		"$attributes": {
 			"InkLibrary": "InkDebugger",
-			"InkVersion": "0.2.0",
+			"InkVersion": "0.2.1",
 			"InkDebug": "Off"
 		},
 		"Policy": { "$path": "modules/debugger/src/Policy.luau" },

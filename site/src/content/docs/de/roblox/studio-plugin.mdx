@@ -145,6 +145,12 @@ Beginne eine Zeile mit `*`, um [eine Auswahl anzubieten](../../getting-started/t
 
 <Screenshot name="editor" alt="Der ink-Editor in Roblox Studio, links eine Geschichte und rechts ihre Vorschau" />
 
+Die Suche übernimmt die Auswahl oder das Wort am Cursor. Mit **Bearbeiten > In Auswahl suchen** beschränkst du die Suche und das Ersetzen auf die Auswahl. Klicke auf × neben dem Suchbereich, um die ganze Datei zu durchsuchen.
+
+Im Suchfeld wählt Enter den nächsten Treffer und Shift+Enter den vorherigen. Im Ersetzungsfeld ersetzt Enter einen Treffer und springt zum nächsten. Shift+Enter fügt einen Zeilenumbruch ein.
+
+Ctrl+Enter fügt in beiden Feldern einen Zeilenumbruch ein. Wenn Studio die Zusatztaste nicht erkennt, wähle über den Pfeil neben dem Feld **Zeilenumbruch einfügen**. Dort findest du auch die letzten Eingaben. Escape führt zurück zum Quelltext.
+
 Wähle unter **Projekt > Projekt öffnen** ein Projekt aus, um es zu öffnen. Mit dem Stift benennst du den gespeicherten Ordner um, mit dem Papierkorb löschst du das Projekt. Ungespeicherte Änderungen bleiben als Entwurf geöffnet.
 
 <Screenshot name="editor-open" alt="Gespeicherte Projekte mit Schaltflächen zum Umbenennen und Löschen. Hello ist geöffnet." />
@@ -161,6 +167,8 @@ Neue `.ink`-Dateien werden als `StringValue` unter `Sources` gespeichert. Zum Sp
 Später kannst du einzelne Dateien speichern. Klicke dazu mit der rechten Maustaste auf den Tab und wähle **Datei im Place speichern**.
 
 Beim Rückgängigmachen und Wiederholen in Studio wird das geöffnete Projekt aktualisiert. Bei Konflikten mit ungespeicherten Änderungen bleiben deine Dateien als Entwurf geöffnet.
+
+Eine Änderung, die ein anderes Werkzeug am gespeicherten Projekt vornimmt, etwa eine [Synchronisierung mit Rojo](../rojo/), aktualisiert das geöffnete Projekt auf dieselbe Weise. Der Editor baut die Geschichte dann aus den gespeicherten Dateien neu. Um das abzuschalten, öffne die Einstellungen und deaktiviere **Nach externen Änderungen neu bauen**.
 
 Fehlen Änderungen? Prüfe **Projekt > Lokale Entwürfe** auf demselben Gerät. Ein wiederhergestellter Entwurf öffnet sich als separate Kopie.
 

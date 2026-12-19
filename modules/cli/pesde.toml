@@ -1,5 +1,5 @@
 name = "yuna0x0/ink_cli"
-version = "0.2.0"
+version = "0.2.1"
 description = "Compile ink stories and export Roblox translation tables with Lune"
 license = "MIT"
 authors = ["yuna0x0 <yuna@yuna0x0.com>"]

@@ -14,6 +14,7 @@ local harness = require(script.Parent.harness)
 local kit = script.Parent.Kit
 local Language = require(kit.core.Language)
 local SaveDialog = require(kit.SaveDialog)
+local ProjectWatch = require(kit.ProjectWatch)
 local Storage = require(kit.Storage)
 
 return function()
@@ -182,6 +183,125 @@ return function()
 		assert(restored.json and restored.json ~= "updated")
 		Storage.renameProject(restored, "Renamed")
 		Storage.deleteProject(Storage.open(restored.folder))
+	end)
+	-- The shape a file sync tool writes: sources only, bytes as they are on disk.
+	local function syncedProject(): (Folder, Folder, StringValue)
+		local synced = Instance.new("Folder")
+		synced.Name = "Synced"
+		synced:SetAttribute("InkProject", true)
+		synced:SetAttribute("InkProjectVersion", 1)
+		synced:SetAttribute("InkMain", "main.ink")
+		local sources = Instance.new("Folder")
+		sources.Name = "Sources"
+		sources.Parent = synced
+		local main = Instance.new("StringValue")
+		main.Name = "main.ink"
+		main.Value = "\239\187\191Hi\r\n-> END\r\n"
+		main.Parent = sources
+		synced.Parent = root
+		return synced, sources, main
+	end
+	t.test("a project written by a sync tool opens and gets its build on save", function()
+		local synced, _, main = syncedProject()
+		local opened = Storage.open(synced)
+		t.equal(opened.files["main.ink"], "Hi\n-> END\n")
+		t.equal(opened.json, nil)
+		t.equal(opened.failed, true)
+		t.equal(Storage.unchanged(opened), true)
+		local stored = Storage.save(opened.files, "main.ink", "story", opened, nil, nil)
+		t.equal(stored.failed, false)
+		t.equal(main.Value, "Hi\n-> END\n")
+		t.equal(Storage.open(synced).json, "story")
+		synced:Destroy()
+	end)
+	t.test("a build alone is written without a change to the stored sources", function()
+		local synced, _, main = syncedProject()
+		local raw = main.Value
+		local opened = Storage.open(synced)
+		local built = Storage.build(opened, "first")
+		t.equal(built.json, "first")
+		t.equal(built.failed, false)
+		t.equal(main.Value, raw)
+		t.equal(synced:GetAttribute("InkCompileFailed"), nil)
+		t.equal(Storage.unchanged(built), true)
+		t.equal(Storage.open(synced).json, "first")
+		-- A revision that is no longer the stored one is refused.
+		local ok = pcall(Storage.build, opened, "second")
+		t.equal(ok, false)
+		t.equal(Storage.open(synced).json, "first")
+		built = Storage.build(built, "second")
+		t.equal(built.json, "second")
+		-- Sources that do not compile keep the last build and mark it.
+		local failed = Storage.build(built, nil)
+		t.equal(failed.json, "second")
+		t.equal(failed.failed, true)
+		t.equal(synced:GetAttribute("InkCompileFailed"), true)
+		t.equal(Storage.open(synced).json, "second")
+		t.equal(Storage.unchanged(failed), true)
+		t.equal(Storage.build(failed, "second").failed, false)
+		t.equal(synced:GetAttribute("InkCompileFailed"), nil)
+		synced:SetAttribute("InkExternal", true)
+		ok = pcall(function()
+			Storage.build(Storage.open(synced), "third")
+		end)
+		t.equal(ok, false)
+		synced:SetAttribute("InkExternal", nil)
+		t.equal(Storage.open(synced).json, "second")
+		synced:Destroy()
+	end)
+	t.test("changes made outside the editor are reported to the open project", function()
+		local synced, sources, main = syncedProject()
+		local widget = Instance.new("ScreenGui")
+		local count, ready = 0, true
+		local watch = ProjectWatch.new(widget, function()
+			if ready then
+				count += 1
+			end
+			return ready
+		end)
+		local function settle(expected: number)
+			task.wait(0.25)
+			t.equal(count, expected)
+		end
+		watch.follow(synced)
+		settle(0)
+		main.Value = "One"
+		main.Value = "Two"
+		settle(1)
+		local added = Instance.new("StringValue")
+		added.Name = "more.ink"
+		added.Parent = sources
+		settle(2)
+		added.Value = "More"
+		settle(3)
+		added.Name = "other.ink"
+		settle(4)
+		added:Destroy()
+		settle(5)
+		synced:SetAttribute("InkMain", "other.ink")
+		settle(6)
+		-- A hidden widget catches up once when it is shown again.
+		widget.Enabled = false
+		main.Value = "Three"
+		main.Value = "Four"
+		settle(6)
+		widget.Enabled = true
+		settle(7)
+		-- A busy editor is asked again.
+		ready = false
+		main.Value = "Five"
+		settle(7)
+		ready = true
+		settle(8)
+		watch.follow(nil)
+		main.Value = "Six"
+		settle(8)
+		watch.follow(synced)
+		watch.stop()
+		main.Value = "Seven"
+		settle(8)
+		widget:Destroy()
+		synced:Destroy()
 	end)
 	root:Destroy()
 	local passed, failures = t.finish()

@@ -9,8 +9,8 @@ sidebar:
 
 Studio でストーリーを書いて試すには、Roblox Creator Store またはローカルファイルから[エディターをインストール](../../roblox/studio-plugin/#install)します。
 
-- [ink モジュール（ink.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
-- [InkRoblox（ink モジュールを含む）（InkRoblox.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [ink モジュール（ink.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
+- [InkRoblox（ink モジュールを含む）（InkRoblox.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
 - [Studio プラグイン（InkStudio.rbxm）](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.5/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Studio でストーリーを書いて試すには、Roblox Creator Store また�
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+InkRoblox = "yuna0x0/ink-roblox@0.2.1"
 ```
 
 ```sh
@@ -70,7 +70,7 @@ InkDebugger は ServerScriptService の下に置き、テスト用データだ�
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+InkDebugger = "yuna0x0/ink-debugger@0.2.1"
 ```
 
 ```sh
@@ -106,7 +106,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.0"
+ink = "yuna0x0/ink@0.2.1"
 ```
 
 ```sh

@@ -17,6 +17,8 @@ export type Report = {
 	changed: number,
 	key: string,
 	repairable: boolean,
+	-- The tree equals the target and holds nothing that blocks a repair.
+	same: boolean,
 	scripts: { [Instance]: boolean },
 }
 
@@ -36,7 +38,7 @@ local function visitTree(
 	target: Instance,
 	replacements: { [Instance]: Instance }?
 ): Report
-	local report: Report = { changed = 0, key = "", repairable = true, scripts = {} }
+	local report: Report = { changed = 0, key = "", repairable = true, same = false, scripts = {} }
 	local parts = {}
 	local allowedPanel: Instance?
 	local function field(text: string)
@@ -143,7 +145,9 @@ local function visitTree(
 		end
 	end
 	report.key = Encoding:ComputeStringHash(table.concat(parts), Enum.HashAlgorithm.Sha256)
-	report.repairable = report.repairable and report.changed > 0 and root.Archivable
+	local sound = report.repairable and root.Archivable
+	report.same = sound and report.changed == 0 and not report.missing
+	report.repairable = sound and report.changed > 0
 	return report
 end
 

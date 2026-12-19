@@ -11,6 +11,7 @@ local Controls = require(script.Parent.Controls)
 local Editing = require(script.Parent.core.Editing)
 local Search = require(script.Parent.core.Search)
 local Language = require(script.Parent.core.Language)
+local SearchBox = require(script.Parent.SearchBox)
 local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
 
@@ -27,7 +28,23 @@ return function(
 	local bar = UI.frame(parent, "Search", px(0, 0), UDim2.new(1, 0, 0, 38), "panel")
 	bar.ZIndex = 9
 	local expand = Controls.button(root, bar, "expand", px(5, 5), 26)
-	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -273, 0, 27))
+	local function options(parentFrame: Frame, pos: UDim2): TextButton
+		local button = Controls.button(
+			root,
+			parentFrame,
+			"expand",
+			pos,
+			24,
+			nil,
+			Language.text("fieldOptions")
+		)
+		button.Name = "Options"
+		local icon = button:FindFirstChild("Icon") :: Frame
+		icon.Rotation = 90
+		return button
+	end
+	local query = Controls.field(bar, "find", px(37, 5), UDim2.new(1, -300, 0, 27))
+	local queryOptions = options(bar, UDim2.new(1, -258, 0, 6))
 	local case = Controls.button(root, bar, "matchCase", UDim2.new(1, -228, 0, 5), 26)
 	local word = Controls.button(root, bar, "wholeWord", UDim2.new(1, -196, 0, 5), 26)
 	local count = UI.text(bar, "Count", "", UDim2.new(1, -167, 0, 5), px(66, 27), "muted", nil, 15)
@@ -38,17 +55,40 @@ return function(
 	local row = UI.row(bar, "Replacement", px(37, 37), UDim2.new(1, -46, 0, 31))
 	local value = Controls.field(row, "replace", px(0, 0), px(0, 27))
 	UI.fill(value)
+	local valueOptions = options(row, px(0, 0))
 	local one = UI.fit(row, "Replace", Language.text("replace"), 27)
 	local all = UI.fit(row, "ReplaceAll", Language.text("all"), 27)
+	local list = row:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+	list.VerticalAlignment = Enum.VerticalAlignment.Top
 	local exact, whole = false, false
 	local hits: { number } = {}
 	local searching = false
+	local queryLines: SearchBox.Lines, valueLines: SearchBox.Lines
+	local scope: Search.Scope? = nil
+	local scopeButton = UI.button(
+		bar,
+		"Scope",
+		Language.text("findSelection") .. "   ×",
+		px(37, 0),
+		UDim2.new(1, -46, 0, 25),
+		"flat"
+	)
+	UI.paint(scopeButton, "TextColor3", "accent")
 	local function layout(open: boolean, replace: boolean)
 		bar.Visible = open
 		row.Visible = replace
 		local icon = expand:FindFirstChild("Icon") :: Frame
 		icon.Rotation = if replace then 90 else 0
-		local top = if not open then 0 elseif replace then 73 else 38
+		-- Each field is as high as its lines of text. One line gives 38 and 73.
+		local first, second = queryLines.height(), valueLines.height()
+		row.Position = px(37, first + 12)
+		row.Size = UDim2.new(1, -46, 0, second)
+		local top = if not open then 0 elseif replace then first + second + 19 else first + 11
+		scopeButton.Visible = open and scope ~= nil
+		if scopeButton.Visible then
+			scopeButton.Position = px(37, top)
+			top += 29
+		end
 		bar.Size = UDim2.new(1, 0, 0, top)
 		scroll.Position = px(0, top)
 		scroll.Size = UDim2.new(1, 0, 1, -top)
@@ -57,7 +97,10 @@ return function(
 			onSearch(open)
 		end
 	end
-	layout(false, false)
+	local function resized()
+		layout(bar.Visible, row.Visible)
+	end
+
 	local function mark(button: TextButton, enabled: boolean)
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if not stroke then
@@ -68,14 +111,29 @@ return function(
 	end
 	-- Keep Find and Replace from splitting a joined emoji or a combining sequence.
 	-- A UTF-8 literal can only start at a code point, so remember inner starts only.
-	local indexed = ""
+	local indexed: string? = nil
 	local interior: { [number]: boolean } = {}
+	local function dismiss()
+		if searching then
+			queryLines.remember()
+		end
+		scope = nil
+		layout(false, false)
+		hits = {}
+		indexed, interior = nil, {}
+		highlight({}, 0)
+		menu.hide()
+	end
 	local function refresh()
 		if not bar.Visible then
 			return
 		end
 		local text = history().now.text
 		if indexed ~= text then
+			if scope and indexed and not Search.resize(scope, indexed, text) then
+				dismiss()
+				return
+			end
 			indexed = text
 			interior = {}
 			if string.find(text, "[\128-\255]") then
@@ -88,67 +146,115 @@ return function(
 				end
 			end
 		end
-		hits = Search.matches(text, query.Text, exact, whole, interior)
-		UI.paint(query, "TextColor3", if #hits > 0 or query.Text == "" then "text" else "error")
+		local sought = queryLines.text()
+		hits = Search.matches(text, sought, exact, whole, interior, scope)
+		UI.paint(query, "TextColor3", if #hits > 0 or sought == "" then "text" else "error")
 		for _, button in { one, all, previous, nextButton } do
 			button.Interactable = #hits > 0
 			button.TextTransparency = if #hits == 0 then 0.45 else 0
 		end
-		highlight(hits, #query.Text)
+		highlight(hits, #sought)
 	end
 
+	local function current(): number
+		local s = history().now
+		local a, b = Editing.range(s)
+		local index = Search.lowerBound(hits, a)
+		local sought = queryLines.text()
+		return if hits[index] == a and b - a == #sought then index else 0
+	end
 	local function syncCount()
 		if not bar.Visible then
 			return
 		end
-		local s = history().now
-		local a, b = Editing.range(s)
-		local index = Search.lowerBound(hits, a)
-		local n = if hits[index] == a and b - a == #query.Text then index else 0
-		count.Text = if query.Text == "" then "" else tostring(n) .. "/" .. #hits
+		local sought = queryLines.text()
+		local n = current()
+		count.Text = if sought == "" then "" else tostring(n) .. "/" .. #hits
 	end
 
-	local function move(step: number)
+	local function move(step: number, start: number?)
 		local h = history()
-		local index = Search.index(hits, #query.Text, h.now, step)
+		local size = #queryLines.text()
+		local origin = if start
+			then { text = h.now.text, cursor = start, anchor = start }
+			else h.now
+		local index = Search.index(hits, size, origin, step)
 		if index then
 			local at = hits[index]
-			Editing.selectRange(h, at + #query.Text, at)
+			Editing.selectRange(h, at + size, at)
 			apply(false)
 		end
 		syncCount()
 	end
-	local function search(replace: boolean)
-		local selected = Editing.selected(history().now)
-		if selected ~= "" and not string.find(selected, "\n") then
-			query.Text = selected
+	local function updateQuery()
+		if bar.Visible then
+			refresh()
+			move(0)
 		end
-		layout(true, replace)
+	end
+	queryLines = SearchBox.new(query, queryOptions, menu, resized, updateQuery)
+	valueLines = SearchBox.new(value, valueOptions, menu, resized, nil)
+	layout(false, false)
+
+	local function search(replace: boolean, inSelection: boolean?)
+		local s = history().now
+		local first, limit = Editing.range(s)
+		local start: number? = nil
+		if inSelection then
+			if first == limit then
+				return
+			end
+			-- Capture the source range before the first match takes its place.
+			scope = { first = first, limit = limit }
+			start = first
+		elseif not searching or (not scope and first ~= limit and current() == 0) then
+			local seed, at = Search.seed(s)
+			if seed ~= "" then
+				queryLines.set(seed)
+				start = at
+			end
+		end
+		layout(true, replace or (searching and row.Visible))
 		refresh()
-		move(0)
-		local target = if replace and query.Text ~= "" then value else query
-		target:CaptureFocus()
-		target.CursorPosition = #target.Text + 1
-		target.SelectionStart = 1
+		move(0, start)
+		if replace and queryLines.text() ~= "" then
+			valueLines.focus(true)
+		else
+			queryLines.focus(true)
+		end
 	end
-	local function dismiss()
-		layout(false, false)
-		hits = {}
-		indexed, interior = "", {}
-		highlight({}, 0)
-		menu.hide()
+	local function clearScope()
+		scope = nil
+		resized()
+		updateQuery()
+		queryLines.focus()
 	end
+	scopeButton.Activated:Connect(clearScope)
 	local function leave()
 		dismiss()
 		apply(true)
+	end
+	local function navigate(step: number)
+		if not searching then
+			if queryLines.text() == "" then
+				search(false)
+				return
+			end
+			layout(true, false)
+			refresh()
+		end
+		queryLines.remember()
+		move(step)
 	end
 	local function replace()
 		if #hits == 0 then
 			return
 		end
+		queryLines.remember()
+		valueLines.remember()
 		local h = history()
 		move(0)
-		Editing.record(h, Editing.replace(h.now, value.Text))
+		Editing.record(h, Editing.replace(h.now, valueLines.text()))
 		apply(false)
 		move(0)
 	end
@@ -157,15 +263,20 @@ return function(
 		if #hits == 0 then
 			return
 		end
+		queryLines.remember()
+		valueLines.remember()
 		local h = history()
-		Editing.record(h, Search.replaceAll(h.now, hits, #query.Text, value.Text))
+		Editing.record(h, Search.replaceAll(h.now, hits, #queryLines.text(), valueLines.text()))
 		apply(false)
 		syncCount()
 	end)
 	expand.Activated:Connect(function()
 		layout(true, not row.Visible)
-		local field = if row.Visible then value else query
-		field:CaptureFocus()
+		if row.Visible and queryLines.text() ~= "" then
+			valueLines.focus(true)
+		else
+			queryLines.focus(true)
+		end
 	end)
 	case.Activated:Connect(function()
 		exact = not exact
@@ -180,32 +291,27 @@ return function(
 		move(0)
 	end)
 	previous.Activated:Connect(function()
-		move(-1)
+		navigate(-1)
 	end)
 	nextButton.Activated:Connect(function()
-		move(1)
+		navigate(1)
 	end)
 	close.Activated:Connect(leave)
-	query:GetPropertyChangedSignal("Text"):Connect(function()
-		if bar.Visible then
-			refresh()
-			move(0)
-		end
-	end)
 	for _, field in { query, value } do
+		local lines = if field == query then queryLines else valueLines
 		field.FocusLost:Connect(function(enter, input)
 			if not bar.Visible then
 				return
 			end
 			if enter then
-				if field == query then
-					move(
-						if input and input:IsModifierKeyDown(Enum.ModifierKey.Shift) then -1 else 1
-					)
-				else
+				local action = lines.enter(input)
+				if action == "next" then
+					navigate(1)
+				elseif action == "previous" then
+					navigate(-1)
+				elseif action == "replace" then
 					replace()
 				end
-				field:CaptureFocus()
 			elseif input and input.KeyCode == Enum.KeyCode.Escape then
 				leave()
 			end
@@ -213,8 +319,11 @@ return function(
 	end
 	local function command(key: string)
 		local h = history()
-		if key == "find" or key == "replace" then
-			search(key == "replace")
+		if key == "find" or key == "replace" or key == "findSelection" then
+			search(key == "replace", key == "findSelection")
+			return
+		elseif key == "nextMatch" or key == "previousMatch" then
+			navigate(if key == "nextMatch" then 1 else -1)
 			return
 		end
 		if key == "undo" or key == "redo" then
@@ -232,6 +341,40 @@ return function(
 			return
 		end
 		apply(true)
+	end
+	-- Studio may handle shortcuts itself. These commands also have menu entries
+	-- and bindable plugin actions.
+	local function shortcut(input: InputObject): boolean
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return false
+		end
+		local key = input.KeyCode
+		local ctrl = input:IsModifierKeyDown(Enum.ModifierKey.Ctrl)
+		local meta = input:IsModifierKeyDown(Enum.ModifierKey.Meta)
+		local alt = input:IsModifierKeyDown(Enum.ModifierKey.Alt)
+		if key == Enum.KeyCode.F3 or (meta and key == Enum.KeyCode.G) then
+			navigate(if input:IsModifierKeyDown(Enum.ModifierKey.Shift) then -1 else 1)
+		elseif (ctrl or meta) and key == Enum.KeyCode.F then
+			search(alt)
+		elseif (ctrl or meta) and key == Enum.KeyCode.H then
+			search(true)
+		elseif (ctrl or (meta and alt)) and key == Enum.KeyCode.L then
+			if scope then
+				clearScope()
+			else
+				search(false, true)
+			end
+		else
+			return false
+		end
+		return true
+	end
+	for _, field in { query, value } do
+		field.InputBegan:Connect(function(input)
+			if field:IsFocused() and not shortcut(input) and input.KeyCode == Enum.KeyCode.Tab then
+				apply(true)
+			end
+		end)
 	end
 	local function show(at: Vector2, edit: boolean, jump: (() -> ())?)
 		local items: { Controls.Item } = {}
@@ -256,11 +399,15 @@ return function(
 			add("outdent")
 			add("find", nil, true)
 			add("replace")
+			add("findSelection", h.now.cursor == h.now.anchor)
+			add("nextMatch")
+			add("previousMatch")
 		else
 			if jump then
 				table.insert(items, { key = "definition", action = jump })
 			end
 			add("find")
+			add("findSelection", h.now.cursor == h.now.anchor)
 			add("selectAll")
 		end
 		menu.show(at, items, if edit then 288 else 250)
@@ -268,6 +415,7 @@ return function(
 	return {
 		show = show,
 		command = command,
+		shortcut = shortcut,
 		-- The toolbar button closes an open search bar. Shortcuts and menus only open it.
 		toggleSearch = function()
 			if searching then
@@ -283,8 +431,8 @@ return function(
 		update = refresh,
 		syncCount = syncCount,
 		reset = function()
-			query.Text = ""
-			value.Text = ""
+			queryLines.reset()
+			valueLines.reset()
 			exact, whole = false, false
 			mark(case, false)
 			mark(word, false)

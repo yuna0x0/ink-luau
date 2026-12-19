@@ -1,6 +1,6 @@
 {
 	"name": "@yuna0x0/ink-roblox",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Multiplayer ink dialogue, NPC interactions and dialogue UI for Roblox",
 	"main": "src/init.luau",
 	"types": "index.d.ts",
@@ -32,6 +32,6 @@
 		"access": "public"
 	},
 	"dependencies": {
-		"@yuna0x0/ink-luau": "0.2.0"
+		"@yuna0x0/ink-luau": "0.2.1"
 	}
 }

@@ -56,14 +56,28 @@ end
 
 -- SHA-256 of released model trees. Package sources can omit the model license.
 local releases: { [string]: { [string]: string } } = {
-	InkDebugger = {},
-	ink = { ["286b00619f33b4559ea6eedddeb196829ddc0c501b36787b2cedbd592aa67322"] = "0.1.0" },
-	InkRoblox = { ["be6448f3533a0e2c28988164a722b653bc2e2773f95bbc2153ec0f4459f0c28f"] = "0.1.0" },
+	InkDebugger = {
+		["aaeda0c1a16cb45752ab2a4d9b4b32289bf45507aeea617ba855402f6c1c3e36"] = "0.2.0",
+	},
+	ink = {
+		["286b00619f33b4559ea6eedddeb196829ddc0c501b36787b2cedbd592aa67322"] = "0.1.0",
+		["3a224b7e27b38fb16b9671f0a05c9a4a0782f23210b99f57e43ae1e166af2888"] = "0.2.0",
+	},
+	InkRoblox = {
+		["be6448f3533a0e2c28988164a722b653bc2e2773f95bbc2153ec0f4459f0c28f"] = "0.1.0",
+		["a7129ff177aee507c56b0bcf6a04940492e9f8a078649e1207566c19f221f0fd"] = "0.2.0",
+	},
 }
 local packages: { [string]: { [string]: string } } = {
 	InkDebugger = {},
-	ink = { ["2ebc2806b3a072ba095a06970d58eb03ee66a7e462228afd7b20c8af19a5602f"] = "0.1.0" },
-	InkRoblox = { ["36b6383f5dc96f995c30462e7fe716c807d9163c2d2ffb98c1362f65f0622ea0"] = "0.1.0" },
+	ink = {
+		["2ebc2806b3a072ba095a06970d58eb03ee66a7e462228afd7b20c8af19a5602f"] = "0.1.0",
+		["1a0953fa26cb4a93fb1e230aff3d48d9500fc1c3ee3dc0b74714f7b63e628974"] = "0.2.0",
+	},
+	InkRoblox = {
+		["36b6383f5dc96f995c30462e7fe716c807d9163c2d2ffb98c1362f65f0622ea0"] = "0.1.0",
+		["3a31d660840cef2b068bb609812c3ee0c5ff45c9c23a8ec8ecda53debc26f0c3"] = "0.2.0",
+	},
 }
 
 local function predecessor(kind: string, version: string?): boolean
@@ -191,14 +205,24 @@ local function identify(root: Instance, kind: string, external: boolean): string
 	if not ok then
 		return nil
 	end
-	if equal then
+	local declared = root:GetAttribute("InkVersion")
+	if equal and (declared == nil or declared == latest) then
 		return latest
 	end
 	local readable, hash = pcall(fingerprint, root, kind)
-	if not readable or type(hash) ~= "string" then
-		return nil
+	local release: string? = nil
+	if readable and type(hash) == "string" then
+		release = releases[kind][hash] or (if external then packages[kind][hash] else nil)
 	end
-	return releases[kind][hash] or (if external then packages[kind][hash] else nil)
+	if equal then
+		-- An earlier release can have the same tree as the bundled build. Its
+		-- label then tells the two apart, and an update only changes the label.
+		if release ~= nil and declared == release then
+			return release
+		end
+		return latest
+	end
+	return release
 end
 
 local function provider(root: Instance, bundled: boolean?): (boolean, string?, string?)
@@ -682,7 +706,7 @@ function Libraries.update(entry: Entry, adopt: boolean?): (boolean, string?)
 	end
 	local target = templates[entry.kind]
 	local ok, report = pcall(Health.check, root, target)
-	if not ok or not report.repairable then
+	if not ok or not (report.repairable or report.same) then
 		return false, "libraryConflict"
 	end
 	local links = references(report)
@@ -690,7 +714,8 @@ function Libraries.update(entry: Entry, adopt: boolean?): (boolean, string?)
 		return false, "libraryConflict"
 	end
 	return commit(function()
-		local updated = apply(root, target, links)
+		-- A release with the same tree as the bundled build keeps its modules.
+		local updated = if report.same then root else apply(root, target, links)
 		assert(matches(updated, target, false), "Incomplete update")
 		stamp(updated, entry.kind)
 		if entry.kind == "InkDebugger" then

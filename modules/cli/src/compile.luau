@@ -11,6 +11,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local stdio = require("@lune/stdio")
 
+local Encoding = require("./encoding")
 local ink = require("./dependencies").ink
 
 return function(args: { string })
@@ -75,8 +76,18 @@ return function(args: { string })
 		return directory .. table.concat(parts, "/")
 	end
 
+	-- Accept the encodings the official compiler reads. A file in another one
+	-- stops the build, since its text would reach the story damaged.
+	local function read(path: string): string
+		local text = Encoding.decode(fs.readFile(path))
+		if not text or string.find(text, "\0", 1, true) then
+			error(`ERROR: '{path}' is not UTF-8, or UTF-16 or UTF-32 with a byte order mark`, 0)
+		end
+		return text
+	end
+
 	local function compile()
-		local source = fs.readFile(filename)
+		local source = read(filename)
 		local story = ink.Compiler
 			.new(source, {
 				sourceFilename = filename,
@@ -84,7 +95,7 @@ return function(args: { string })
 				fileHandler = {
 					ResolveInkFilename = resolve,
 					LoadInkFileContents = function(_, path: string)
-						return fs.readFile(path)
+						return read(path)
 					end,
 				},
 				errorHandler = function(message: string)

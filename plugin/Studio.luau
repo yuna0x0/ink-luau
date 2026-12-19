@@ -25,6 +25,7 @@ local ProjectDialog = require(script.Parent.ProjectDialog)
 local SetupDialog = require(script.Parent.SetupDialog)
 local SetupOffer = require(script.Parent.SetupOffer)
 local PlaceHistory = require(script.Parent.PlaceHistory)
+local ProjectWatch = require(script.Parent.ProjectWatch)
 local SaveDialog = require(script.Parent.SaveDialog)
 local ImportDialog = require(script.Parent.ImportDialog)
 local Projects = require(script.Parent.Projects)
@@ -205,12 +206,25 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			UI.paint(saved, "TextColor3", "warning")
 		end
 	end
+	-- A build that another tool stored, or that a file sync left in place, can
+	-- be older than the stored files. Saving the project writes the current one.
+	local function staleBuild(): boolean
+		return project ~= nil
+			and not project.failed
+			and result ~= nil
+			and result.json ~= project.json
+	end
+	local pendingBuild: Storage.Revision? = nil
+	local lastBuild = -math.huge
 	local function savedStatus()
 		if not project then
 			return if main == "" then "" else Language.text("notSaved")
 		end
 		if project.failed then
 			return Language.text(if project.json then "oldBuild" else "noBuild")
+		end
+		if staleBuild() then
+			return Language.text("oldBuild")
 		end
 		return Language.text("saved", { name = project.folder.Name })
 	end
@@ -241,7 +255,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		UI.paint(
 			saved,
 			"TextColor3",
-			if dirty or not project or project.failed then "warning" else "muted"
+			if dirty or not project or project.failed or staleBuild() then "warning" else "muted"
 		)
 	end
 	local function refreshDirty(knownChange: boolean)
@@ -427,6 +441,10 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			return
 		end
 		result = output
+		-- The saved status depends on whether the stored build matches this one.
+		if not dirty and not backupFailed then
+			setDirty(false)
+		end
 		currentDiagnostic = 0
 		jumped = false
 		markers()
@@ -442,11 +460,62 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 	end
 
+	-- After another tool changed the stored files, do to the build what a save
+	-- does: write the build of those files, or keep the last build and mark it
+	-- as failed when they do not compile. Unsaved text in the editor is not part
+	-- of it and stays unsaved. Retry a busy recording only while this exact
+	-- revision is open. A retry must never write to a newly opened project.
+	local function buildStored()
+		lastBuild = os.clock()
+		if saving then
+			return
+		end
+		local current = pendingBuild
+		pendingBuild = nil
+		if not sizes.build or not current or current ~= project then
+			return
+		end
+		local output = result
+		if dirty or not output then
+			local ok, built = pcall(Project.compile, ink, current.files, current.main)
+			output = if ok then built else nil
+		end
+		if not output then
+			return
+		end
+		local json: string? = output.json
+		if json == nil and current.failed then
+			return
+		elseif json == current.json and not current.failed then
+			return
+		end
+		local ok, stored = pcall(Storage.build, current, json)
+		if not ok then
+			if tostring(stored) == Language.text("busy") then
+				pendingBuild = current
+			end
+			return
+		end
+		project = stored
+		if not dirty and not backupFailed then
+			setDirty(false)
+		end
+		if json then
+			notify(Language.text("autoBuilt"), "success")
+		end
+	end
+
 	local closeProject: () -> ()
 	local tabs: { string } = {}
 	local recent: { string } = {}
+	local watch: ProjectWatch.Watch? = nil
 	local function draw()
 		explorer.draw(files, tabs, active, main)
+		-- Every change of the open project draws the file list, so the watch
+		-- follows the project from here.
+		if watch then
+			watch.follow(if project then project.folder else nil)
+		end
 	end
 	function switch(name: string, focus: boolean?)
 		code.sync()
@@ -683,6 +752,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		explorer.reset()
 		play.reset()
 		files, main, project = sources, filename, folder
+		pendingBuild = nil
 		detached = nil
 		trackSavedNames()
 		setProjectName(if folder then folder.name else projectName, originalName)
@@ -851,6 +921,12 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		end
 		local ok, current = pcall(Storage.open, previous.folder)
 		local restored: Storage.Revision? = if ok then current else nil
+		local outside = project ~= nil
+			and restored ~= nil
+			and (
+				restored.main ~= previous.main
+				or not Project.matches(previous.files, restored.files)
+			)
 		local sameContents = restored and Storage.sameContents(previous, restored)
 		local same = restored and sameContents and restored.name == previous.name
 		if (project and same) or (detached and not restored) then
@@ -939,6 +1015,10 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 				notify(savedStatus(), "muted")
 			end
 		end
+		if outside then
+			pendingBuild = restored
+			buildStored()
+		end
 	end
 
 	local picker = Projects(root, {
@@ -980,6 +1060,18 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 			picker.refresh()
 		end
 	end)
+
+	-- A sync tool or an edit in Explorer changes the stored project without an
+	-- entry in the place history. The open project follows it as it follows Undo.
+	local following = ProjectWatch.new(widget, function()
+		if saving then
+			return false
+		end
+		refreshProject()
+		return true
+	end)
+	watch = following
+	following.follow(if project then project.folder else nil)
 
 	local function requestCloseProject()
 		transition("closeProject", closeProject)
@@ -1294,6 +1386,9 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		if pendingBackup and os.clock() - lastBackup >= (if backupFailed then 10 else 1) then
 			flush()
 		end
+		if pendingBuild and os.clock() - lastBuild >= 1 then
+			buildStored()
+		end
 		if widget.Enabled then
 			play.tick()
 		end
@@ -1309,6 +1404,7 @@ return function(widget: DockWidgetPluginGui, ink: any, settings: Plugin)
 		alive = false
 		offer.stop()
 		stopHistory()
+		following.stop()
 		theme:Disconnect()
 		heartbeat:Disconnect()
 		selection:Disconnect()

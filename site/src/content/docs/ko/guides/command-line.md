@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` 경로는 메인 파일의 폴더를 기준으로 하며, 그 폴더를 벗어날 수 없습니다.
 
+소스 파일은 UTF-8입니다. 줄 끝은 LF와 CRLF 모두 가능하며, 맨 앞의 바이트 순서 표시(BOM)도 허용됩니다. 컴파일러는 `INCLUDE`로 불러오는 파일을 포함하여 바이트 순서 표시가 있는 UTF-16 및 UTF-32 파일도 읽습니다.
+
 ## strings
 
 컴파일된 스토리의 텍스트를 Roblox 현지화용 테이블로 모읍니다.

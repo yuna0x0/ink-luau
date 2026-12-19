@@ -33,6 +33,10 @@ Tested from a script in Studio 0.751 on 19 December 2026:
 - An object restored by Undo is the same instance. Listeners connected before the deletion still fire.
 - A tool that wraps a script in its own recording makes `TryBeginRecording` return nil for as long as that script runs, including while it waits. Start the work from `task.delay` and read the result in a later call.
 - `PluginManager():CreatePlugin()` returns a plugin object that can create a dock widget. The editor modules can be mounted in it from a test place without installing a plugin.
+- Studio counts the `HttpService` requests of all installed plugins against one limit. A plugin that fails about 300 requests a second to a closed local port makes every other plugin fail with "Number of requests exceeded limit", the Rojo plugin among them. The Studio log lists the failed requests with their address. Switch the plugin off in **Manage Plugins**.
+- The Studio input tools deliver the text of a key and the key press in either order. `FocusLost` of a `TextBox` fired 3 ms before the carriage return of the same Return key arrived in one run. Code that handles both must accept either order.
+- Studio loads a local plugin file when a place opens. A replaced file in the local Plugins folder takes effect after the place is closed and opened again.
+- Drafts of local places (PlaceId 0) are shared by all local places on the device.
 
 ## Language of Studio
 

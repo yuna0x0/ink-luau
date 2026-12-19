@@ -145,6 +145,12 @@ Inizia una riga con `*` per [offrire una scelta al giocatore](../../getting-star
 
 <Screenshot name="editor" alt="L'editor ink in Roblox Studio, con una storia a sinistra e la sua anteprima a destra" />
 
+La ricerca usa la selezione o la parola sotto il cursore. Per limitare la ricerca e la sostituzione al testo selezionato, scegli **Modifica > Cerca nella selezione**. Fai clic su × accanto all’ambito per cercare in tutto il file.
+
+Nel campo di ricerca, Enter seleziona l’occorrenza successiva e Shift+Enter quella precedente. Nel campo di sostituzione, Enter sostituisce un’occorrenza e passa alla successiva. Shift+Enter inserisce un’interruzione di riga.
+
+Ctrl+Enter inserisce un’interruzione di riga in entrambi i campi. Se Studio non rileva il tasto modificatore, fai clic sulla freccia accanto al campo e scegli **Inserisci interruzione di riga**. Lo stesso menu mostra le voci recenti. Escape torna al sorgente.
+
 In **Progetto > Apri progetto**, seleziona un progetto per aprirlo. Usa la matita per rinominare la cartella o il cestino per eliminare il progetto. Le modifiche non salvate restano aperte come bozza.
 
 <Screenshot name="editor-open" alt="Progetti salvati con pulsanti per rinominare o eliminare ciascun progetto. Hello è aperto." />
@@ -161,6 +167,8 @@ I nuovi file `.ink` sono salvati come `StringValue` in `Sources`. Per salvare il
 Dopo il primo salvataggio, fai clic destro su una scheda e scegli **Salva file nel place** per salvare solo quel file.
 
 I comandi Annulla e Ripristina di Studio aggiornano il progetto aperto. In caso di conflitto con modifiche non salvate, ink mantiene i file aperti come bozza.
+
+Una modifica che un altro strumento apporta al progetto salvato, come una [sincronizzazione con Rojo](../rojo/), aggiorna il progetto aperto allo stesso modo. L'editor ricostruisce poi la storia dai file salvati. Per disattivarlo, apri le impostazioni e deseleziona **Ricostruisci dopo modifiche esterne**.
 
 Mancano modifiche? Controlla **Progetto > Bozze locali** sullo stesso dispositivo. Quando ripristini una bozza, si apre una copia separata.
 

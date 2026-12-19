@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE`, ana dosyanın klasörüne göredir ve bu klasörün dışına çıkamaz.
 
+Kaynak dosyalar UTF-8'dir. Satır sonları LF veya CRLF olabilir ve baştaki bayt sıra işareti (BOM) kabul edilir. Derleyici, `INCLUDE` ile yüklenenler de dahil olmak üzere bayt sırası işareti olan UTF-16 ve UTF-32 dosyalarını da okur.
+
 ## strings
 
 Derlenmiş bir hikâyenin metinlerini Roblox'un yerelleştirme sistemi için bir tabloda toplar.

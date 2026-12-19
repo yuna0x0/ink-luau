@@ -145,6 +145,12 @@ Empieza una línea con `*` para [ofrecer una opción al jugador](../../getting-s
 
 <Screenshot name="editor" alt="El editor de ink en Roblox Studio, con una historia a la izquierda y su vista previa a la derecha" />
 
+La búsqueda toma la selección o la palabra bajo el cursor. Para buscar y reemplazar solo en el texto seleccionado, elige **Editar > Buscar en la selección**. Pulsa × junto al ámbito para buscar en todo el archivo.
+
+En el campo de búsqueda, Enter selecciona la siguiente coincidencia y Shift+Enter la anterior. En el de reemplazo, Enter reemplaza una coincidencia y avanza. Shift+Enter inserta un salto de línea.
+
+Ctrl+Enter inserta un salto de línea en ambos campos. Si Studio no detecta la tecla modificadora, abre la flecha junto al campo y elige **Insertar salto de línea**. El mismo menú muestra las entradas recientes. Escape vuelve al código fuente.
+
 En **Proyecto > Abrir proyecto**, selecciona un proyecto para abrirlo. Usa el lápiz para cambiar el nombre de su carpeta o la papelera para eliminar el proyecto. Los cambios sin guardar quedan abiertos como borrador.
 
 <Screenshot name="editor-open" alt="Proyectos guardados con botones para cambiar el nombre o eliminar cada proyecto. Hello está abierto." />
@@ -161,6 +167,8 @@ Los archivos `.ink` nuevos se guardan como objetos `StringValue` en `Sources`. G
 Para guardar un solo archivo después, haz clic derecho en su pestaña y elige **Guardar archivo en el lugar**.
 
 Deshacer y rehacer en Studio actualiza el proyecto abierto. Si hay un conflicto con cambios sin guardar, ink mantiene tus archivos abiertos como borrador.
+
+Un cambio que otra herramienta hace en el proyecto guardado, como una [sincronización con Rojo](../rojo/), actualiza el proyecto abierto de la misma manera. Después, el editor reconstruye la historia a partir de los archivos guardados. Para desactivarlo, abre los ajustes y desmarca **Reconstruir tras cambios externos**.
 
 ¿Faltan cambios? Consulta **Proyecto > Borradores locales** en el mismo dispositivo. Al restaurar un borrador se abre una copia independiente.
 

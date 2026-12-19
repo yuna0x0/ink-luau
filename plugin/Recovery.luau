@@ -9,6 +9,7 @@ See LICENSE in the root of the source tree.
 
 local Encoding = game:GetService("EncodingService")
 local Http = game:GetService("HttpService")
+local Editing = require(script.Parent.core.Editing)
 local Project = require(script.Parent.core.Project)
 
 -- Settings keys cannot contain dots and raw source can contain escaped quotes.
@@ -53,6 +54,7 @@ local function decode(value: string): Draft
 			type(name) == "string" and type(text) == "string" and utf8.len(text),
 			"Invalid ink draft"
 		)
+		data.files[name] = Editing.breaks(text)
 	end
 	if data.project and not string.find(data.project, "%S") then
 		data.project = nil

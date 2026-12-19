@@ -18,6 +18,46 @@ function Editing.new(text: string): History
 	return { now = { text = text, cursor = 1, anchor = 1 }, past = {}, future = {} }
 end
 
+-- Source text keeps one "\n" between lines. A Windows line ending and a lone
+-- carriage return each become one. Studio draws a carriage return as a line
+-- break inside a row, so one left in the text misplaces everything after it.
+function Editing.breaks(text: string): string
+	if not string.find(text, "\r", 1, true) then
+		return text
+	end
+	return (string.gsub(text, "\r\n?", "\n"))
+end
+
+-- Where a one-based byte position of the given text is after Editing.breaks.
+function Editing.shift(text: string, pos: number): number
+	if pos < 1 then
+		return pos
+	end
+	local _, pairs = string.gsub(string.sub(text, 1, pos - 1), "\r\n", "")
+	return pos - pairs
+end
+
+-- Where the text is the old text with one line break typed, at the cursor or
+-- over a selection that held no line break. Both texts use "\n". Nil for any
+-- other change, such as a paste of several lines or a deletion.
+function Editing.typedBreak(text: string, old: string): number?
+	local at = 1
+	while at <= #old and string.byte(text, at) == string.byte(old, at) do
+		at += 1
+	end
+	if string.byte(text, at) ~= 10 then
+		return nil
+	end
+	local cut = #old - (#text - at)
+	if cut < at - 1 or string.sub(text, at + 1) ~= string.sub(old, cut + 1) then
+		return nil
+	end
+	if string.find(string.sub(old, at, cut), "\n", 1, true) then
+		return nil
+	end
+	return at
+end
+
 -- Store a native selection, including the direction in which it was made.
 function Editing.selectRange(history: History, cursor: number, anchor: number)
 	local now = history.now

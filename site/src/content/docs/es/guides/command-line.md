@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` es relativo a la carpeta del archivo principal y no puede salir de ella.
 
+Los archivos fuente son UTF-8. Los finales de línea pueden ser LF o CRLF, y se acepta una marca de orden de bytes (BOM) al principio. El compilador también admite archivos UTF-16 y UTF-32 con marca de orden de bytes, incluidos los que se cargan con `INCLUDE`.
+
 ## strings
 
 Reúne los textos de una historia compilada en una tabla para la localización de Roblox.

@@ -7,6 +7,8 @@ Copyright (c) 2026 yuna0x0
 See LICENSE in the root of the source tree.
 ]]
 
+local Editing = require("./Editing")
+local Encoding = require("./Encoding")
 local Language = require("./Language")
 
 local Project = {}
@@ -82,6 +84,17 @@ function Project.checkName(name: string)
 	end
 end
 
+-- Source text as the editor holds it: UTF-8 without a byte order mark, with
+-- "\n" between lines. UTF-16 and UTF-32 with a byte order mark are converted.
+-- Other bytes are refused by name, because they cannot be shown or compiled.
+function Project.text(name: string, bytes: string): string
+	local text = Encoding.decode(bytes)
+	if not text or string.find(text, "\0", 1, true) then
+		error(Language.text("utf8", { name = name }), 0)
+	end
+	return Editing.breaks(text)
+end
+
 function Project.fromFiles(list: { { name: string, text: string } }): (Files, string)
 	local files: Files = {}
 	local main = ""
@@ -91,10 +104,7 @@ function Project.fromFiles(list: { { name: string, text: string } }): (Files, st
 		if files[name] then
 			error(Language.text("duplicate", { name = name }), 0)
 		end
-		if not utf8.len(file.text) or string.find(file.text, "\0", 1, true) then
-			error(Language.text("utf8", { name = name }), 0)
-		end
-		files[name] = string.gsub(string.gsub(file.text, "^\239\187\191", ""), "\r\n?", "\n")
+		files[name] = Project.text(name, file.text)
 		if main == "" or name == "main.ink" then
 			main = name
 		end

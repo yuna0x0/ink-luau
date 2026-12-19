@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` 的路径相对于主文件所在的文件夹，并且不能超出该文件夹。
 
+源代码文件使用 UTF-8。行尾可以是 LF 或 CRLF，文件开头的字节顺序标记（BOM）也可以接受。编译器也能读取带字节顺序标记的 UTF-16 和 UTF-32 文件，包括通过 `INCLUDE` 加载的文件。
+
 ## strings
 
 将已编译故事中的文本收集到表格中，供 Roblox 的本地化功能使用。

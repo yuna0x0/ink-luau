@@ -109,19 +109,22 @@ local function snapshot(folder: Folder, allowLegacy: boolean?): Revision
 	for _, source in sources:GetChildren() do
 		assert(not files[source.Name], Language.text("duplicate", { name = source.Name }))
 		Project.checkName(source.Name)
+		-- A source written by a script or a sync tool can carry Windows line endings.
 		if source:IsA("StringValue") then
-			files[source.Name] = read(source)
+			files[source.Name] = Project.text(source.Name, read(source))
 		elseif source:IsA("ModuleScript") or source:IsA("Folder") then
 			if not allowLegacy then
 				error(Language.text("updateFirst"), 0)
 			end
-			files[source.Name] = read(source:FindFirstChild("Text"))
+			files[source.Name] = Project.text(source.Name, read(source:FindFirstChild("Text")))
 		else
 			error(Language.text("projectProtected"), 0)
 		end
 	end
 	local main = folder:GetAttribute("InkMain")
 	assert(type(main) == "string" and files[main], Language.text("missingMain"))
+	-- A project synced from files can arrive with sources only. It opens as
+	-- one without a build, and saving it writes the build.
 	local compiled = folder:FindFirstChild("Compiled")
 	local failed = folder:GetAttribute("InkCompileFailed") == true
 	return {
@@ -129,8 +132,8 @@ local function snapshot(folder: Folder, allowLegacy: boolean?): Revision
 		name = folder.Name,
 		files = files,
 		main = main,
-		json = if failed and not compiled then nil else read(compiled),
-		failed = failed,
+		json = if compiled then read(compiled) else nil,
+		failed = failed or not compiled,
 	}
 end
 
@@ -590,6 +593,45 @@ function Storage.saveFile(
 		main = previous.main,
 		json = output.json or previous.json,
 		failed = output.json == nil,
+	}
+end
+
+-- Write only the build of a saved project, in one Studio undo step. The stored
+-- sources stay as they are, with the bytes that a sync tool wrote. Without a
+-- build, for sources that do not compile, the last build stays and the project
+-- is marked as failed, as a save does.
+function Storage.build(previous: Revision, json: string?): Revision
+	local folder = previous.folder
+	if Storage.managedAncestor(folder) then
+		error(Language.text("projectProtected"), 0)
+	end
+	if not Storage.unchanged(previous) then
+		error(Language.text("changed"), 0)
+	end
+	local recording = ChangeHistory:TryBeginRecording("InkBuild", Language.text("undoBuild"))
+	if not recording then
+		error(Language.text("busy"), 0)
+	end
+	local ok, problem = pcall(function()
+		if json then
+			put(folder, "Compiled", json)
+		end
+		folder:SetAttribute("InkCompileFailed", if json then nil else true)
+	end)
+	ChangeHistory:FinishRecording(
+		recording,
+		if ok then Enum.FinishRecordingOperation.Commit else Enum.FinishRecordingOperation.Cancel
+	)
+	if not ok then
+		error(tostring(problem), 0)
+	end
+	return {
+		folder = folder,
+		name = previous.name,
+		files = previous.files,
+		main = previous.main,
+		json = json or previous.json,
+		failed = json == nil,
 	}
 end
 

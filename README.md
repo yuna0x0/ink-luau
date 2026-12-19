@@ -19,11 +19,11 @@ Ported version: ink 1.2.1 plus one commit ([`4011b8c`](https://github.com/inkle/
 
 ## Use
 
-For the compiler and runtime, copy `modules/ink/src` into your project as `ink`. In Roblox, put [ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm) in `ReplicatedStorage` or build it with `rojo build default.project.json -o ink.rbxm`.
+For the compiler and runtime, copy `modules/ink/src` into your project as `ink`. In Roblox, put [ink.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm) in `ReplicatedStorage` or build it with `rojo build default.project.json -o ink.rbxm`.
 
 | Package manager | Install the compiler and runtime |
 | --- | --- |
-| [Wally](https://wally.run/package/yuna0x0/ink) | Add `ink = "yuna0x0/ink@0.2.0"` under `[dependencies]` and run `wally install` |
+| [Wally](https://wally.run/package/yuna0x0/ink) | Add `ink = "yuna0x0/ink@0.2.1"` under `[dependencies]` and run `wally install` |
 | [pesde](https://pesde.dev/packages/yuna0x0/ink) | Run `pesde add yuna0x0/ink` in a Luau or Roblox project, then `pesde install` |
 | [npm](https://www.npmjs.com/package/@yuna0x0/ink-luau) | Run `npm install @yuna0x0/ink-luau` in your [roblox-ts](#roblox-ts) project |
 
@@ -238,8 +238,8 @@ Open **Project > Libraries** to see each library’s version and location.
 
 InkRoblox runs a story for each player on the server. The client displays the current turn and sends back a choice.
 
-- **Studio**. Put [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm) in `ReplicatedStorage` and use the model examples below.
-- **Wally**. Add `InkRoblox = "yuna0x0/ink-roblox@0.2.0"` under `[dependencies]` and run `wally install`.
+- **Studio**. Put [InkRoblox.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm) in `ReplicatedStorage` and use the model examples below.
+- **Wally**. Add `InkRoblox = "yuna0x0/ink-roblox@0.2.1"` under `[dependencies]` and run `wally install`.
 - **pesde**. For a new Rojo project, run `pesde init` and choose `roblox` and `pesde/scripts_rojo`. Run `pesde add yuna0x0/ink_roblox --alias InkRoblox`, then `pesde install`.
 - **roblox-ts**. Use the [npm setup](#roblox-ts).
 

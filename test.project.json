@@ -14,6 +14,7 @@
 			},
 			"modules": {
 				"$className": "Folder",
+				"cli": { "$className": "Folder", "src": { "$className": "Folder", "encoding": { "$path": "modules/cli/src/encoding.luau" } } },
 				"roblox": { "$className": "Folder", "src": { "$className": "Folder", "core": { "$path": "modules/roblox/src/core" } } }
 			},
 			"runTests": {

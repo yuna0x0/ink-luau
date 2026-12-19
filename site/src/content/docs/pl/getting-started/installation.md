@@ -9,8 +9,8 @@ sidebar:
 
 Aby pisać i testować historie w Studio, [zainstaluj edytor](../../roblox/studio-plugin/#install) z Roblox Creator Store lub użyj lokalnej kopii.
 
-- [Moduł ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/ink.rbxm)
-- [InkRoblox, z modułem ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.0/InkRoblox.rbxm)
+- [Moduł ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
+- [InkRoblox, z modułem ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
 - [Wtyczka do Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.4.5/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Wybierz jeden menedżer pakietów. InkRoblox zainstaluje też ink. Zmień wersje
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.0"
+InkRoblox = "yuna0x0/ink-roblox@0.2.1"
 ```
 
 ```sh
@@ -70,7 +70,7 @@ Umieść InkDebugger w ServerScriptService. Używaj tylko danych testowych.
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.0"
+InkDebugger = "yuna0x0/ink-debugger@0.2.1"
 ```
 
 ```sh
@@ -106,7 +106,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.0"
+ink = "yuna0x0/ink@0.2.1"
 ```
 
 ```sh

@@ -13,7 +13,8 @@ local UI = require(script.Parent.UI)
 local px = UDim2.fromOffset
 
 local key = "InkEditorSizesV1"
-type Sizes = { ui: number, code: number }
+-- `build` is whether the editor writes the build after a change from outside.
+type Sizes = { ui: number, code: number, build: boolean }
 local Preferences = {}
 
 function Preferences.read(settings: Plugin): Sizes
@@ -24,7 +25,12 @@ function Preferences.read(settings: Plugin): Sizes
 			then math.clamp(math.round(n), min, max)
 			else default
 	end
-	return { ui = read("ui", 16, 14, 21), code = read("code", 14, 11, 24) }
+	local build = if ok and type(stored) == "table" then stored.build else nil
+	return {
+		ui = read("ui", 16, 14, 21),
+		code = read("code", 14, 11, 24),
+		build = build ~= false,
+	}
 end
 
 function Preferences.mount(
@@ -36,8 +42,32 @@ function Preferences.mount(
 )
 	local shield, panel = Controls.dialog(root, "Settings", Language.text("settings"), 490, true)
 	local msg = UI.text(panel, "Error", "", UDim2.new(), UDim2.new(), "error", nil, 15)
+	local build = UI.frame(panel, "autoBuild", px(16, 151), px(458, 46), "canvas")
+	UI.text(build, "Label", Language.text("autoBuild"), px(10, 6), px(405, 24))
+	local hint = UI.text(
+		build,
+		"Hint",
+		Language.text("autoBuildHint"),
+		px(10, 30),
+		px(405, 20),
+		"muted",
+		nil,
+		14
+	)
+	local switch = UI.button(build, "Switch", "", px(419, 7), px(32, 32), "flat")
+	local box = UI.frame(switch, "Box", px(6, 6), px(20, 20), "panel")
+	UI.make("UICorner", box, { CornerRadius = UDim.new(0, 4) })
+	UI.make("UIStroke", box, { Color = "muted" })
+	local mark =
+		UI.make("Frame", switch, { Name = "Check", Position = px(6, 4), Size = px(20, 24) })
+	Controls.icon(mark, "check", "accent")
 	local function layout()
-		local bottom = if msg.Text == "" then 151 else Controls.wrap(msg, 18, 161, 454)
+		local below = Controls.wrap(hint, 10, 30, 405) + 8
+		build.Size = px(458, below)
+		local bottom = 151 + below + 4
+		if msg.Text ~= "" then
+			bottom = Controls.wrap(msg, 18, bottom + 6, 454)
+		end
 		msg.Visible = msg.Text ~= ""
 		panel.Size = px(490, bottom + 16)
 	end
@@ -49,8 +79,11 @@ function Preferences.mount(
 			settings:SetSetting(key, table.clone(sizes))
 			local actual = settings:GetSetting(key)
 			assert(
-				actual and actual.ui == sizes.ui and actual.code == sizes.code,
-				"Could not verify size settings"
+				actual
+					and actual.ui == sizes.ui
+					and actual.code == sizes.code
+					and actual.build == sizes.build,
+				"Could not verify settings"
 			)
 		end)
 		msg.Text = if ok then "" else Language.text("settingsFailed")
@@ -98,7 +131,12 @@ function Preferences.mount(
 	function refresh()
 		ui()
 		code()
+		mark.Visible = sizes.build
 	end
+	switch.Activated:Connect(function()
+		sizes.build = not sizes.build
+		update()
+	end)
 	local reset = Controls.button(root, panel, "resetSizes", px(414, 13), 28)
 	reset.Activated:Connect(function()
 		sizes.ui, sizes.code = 16, 14

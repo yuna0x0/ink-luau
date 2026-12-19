@@ -32,6 +32,8 @@ lune run tools/lune/compile -c -o story.json ferry.ink
 
 `INCLUDE` được tính tương đối so với thư mục của tệp chính và không thể ra ngoài thư mục đó.
 
+Tệp mã nguồn dùng UTF-8. Ký tự xuống dòng có thể là LF hoặc CRLF, và dấu thứ tự byte (BOM) ở đầu tệp được chấp nhận. Trình biên dịch cũng đọc các tệp UTF-16 và UTF-32 có dấu thứ tự byte, kể cả tệp được tải bằng `INCLUDE`.
+
 ## strings
 
 Thu thập văn bản của một truyện đã biên dịch vào một bảng dùng cho tính năng bản địa hóa của Roblox.

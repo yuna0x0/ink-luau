@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1 (2026-12-19)
+
+- `compile` reads UTF-16 and UTF-32 files that start with a byte order mark, for the main file and for includes. A file in another encoding that is not UTF-8 stops with an error that names it.
+- ink, InkRoblox and InkDebugger have no code changes. They carry the shared version 0.2.1.
+
+## InkStudio 0.5.0 (2026-12-19)
+
+- A replacement with a line break keeps the rows of the source aligned. Carriage returns from a paste or from a key press are stored as line feeds in the source, the search field and the replacement field.
+- In Find, Enter goes to the next match and Shift+Enter goes to the previous match. In Replace, Enter replaces one match and advances. Shift+Enter inserts a line break. Ctrl+Enter, Alt+Enter and Command+Return insert a line break in either field. Both fields accept multiline paste, grow up to five lines and have a menu for recent entries and line breaks.
+- Find starts with the selection or the word at the cursor. **Edit > Find in selection** limits both search and replacement to the selected text. **Next match** and **Previous match** reuse the last query. All three commands can be assigned shortcuts in Studio.
+- Import reads UTF-16 and UTF-32 files that start with a byte order mark. A saved project whose sources have Windows line endings or a byte order mark opens with clean text, and one with sources in another encoding is refused with the name of the file.
+- A project that has sources and no compiled story, such as one built from files with Rojo, opens in the editor. **Save project to place** writes its build.
+- An open project follows changes that another tool makes to it in the place, such as a Rojo sync or an edit in Explorer. Unsaved text in the editor is kept. If the same file changed in both, the project stays open as a draft.
+- After another tool changes the files of the open project, the editor writes a new build from the stored files, as one undo step in Studio. Files that do not compile keep the last build and mark it as not current, as a save does. The setting **Rebuild after outside changes** turns this off.
+- The status reads **Files saved. Game uses previous build.** when the stored build does not match the stored files, for example after a sync of files that do not compile, or of any ink file while the setting is off. **Save project to place** writes the current build.
+- New guide in the documentation, **Rojo and other editors**: the project file that builds an editor project from ink files, the two build commands, live sync, and the accepted line endings and encodings.
+- The bundled libraries are 0.2.1, with the same code as 0.2.0. **Project > Libraries** offers **Update** for libraries at 0.2.0. That update changes the version labels and keeps every module in place. The dialogue starter remains at 0.2.0.
+
 ## InkStudio 0.4.5 (2026-12-19)
 
 - The search button in the top bar opens and closes the search bar. It is highlighted while the search bar is open.
