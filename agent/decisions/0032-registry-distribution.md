@@ -2,6 +2,8 @@
 
 Accepted for 0.2.0. Supersedes the distribution choice in [0031](0031-debugger-module.md). The debugger stays separate.
 
+[0052](0052-rbxts-scope.md) supersedes the npm names below.
+
 ## Boundaries
 
 Keep the four registry modules in one repository at a shared version. See [0036](0036-component-versioning.md) for editor and template versions. `modules/ink` is portable. `modules/roblox` consumes ink and exports the multiplayer API. `modules/debugger` takes a server instance and runs in Studio. `modules/cli` uses Lune, the portable compiler and the two translation helpers. The editor, starter, example, site and trailer are applications or templates with their own build targets.

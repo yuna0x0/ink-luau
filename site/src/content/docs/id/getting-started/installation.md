@@ -9,8 +9,8 @@ sidebar:
 
 Untuk menulis dan mencoba cerita di Studio, [instal editor](../../roblox/studio-plugin/#install) dari Roblox Creator Store atau gunakan salinan lokal.
 
-- [Modul ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
-- [InkRoblox, termasuk modul ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
+- [Modul ink (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/ink.rbxm)
+- [InkRoblox, termasuk modul ink (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkRoblox.rbxm)
 - [Plugin Studio (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Pilih satu pengelola paket. InkRoblox juga memasang ink. Ubah versi paket di ber
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.1"
+InkRoblox = "yuna0x0/ink-roblox@0.2.2"
 ```
 
 ```sh
@@ -66,11 +66,15 @@ local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
 
 Tempatkan InkDebugger di ServerScriptService. Gunakan data uji saja.
 
+**Studio**
+
+[InkDebugger.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkDebugger.rbxm) → `ServerScriptService`
+
 **Wally**
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.1"
+InkDebugger = "yuna0x0/ink-debugger@0.2.2"
 ```
 
 ```sh
@@ -106,7 +110,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.1"
+ink = "yuna0x0/ink@0.2.2"
 ```
 
 ```sh
@@ -150,10 +154,10 @@ Dalam proyek Rojo, Anda juga dapat mengarahkan sebuah `$path` ke folder `modules
 
 ## roblox-ts
 
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[npm](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 Lihat [roblox-ts](../../roblox/roblox-ts/).

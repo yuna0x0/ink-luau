@@ -8,15 +8,12 @@
 				"node_modules": {
 					"$className": "Folder",
 					"@rbxts": {
-						"$path": "node_modules/@rbxts"
-					},
-					"@yuna0x0": {
 						"$className": "Folder",
-						"ink-luau": {
-							"$path": "node_modules/@yuna0x0/ink-luau"
+						"ink": {
+							"$path": "node_modules/@rbxts/ink"
 						},
 						"ink-roblox": {
-							"$path": "node_modules/@yuna0x0/ink-roblox"
+							"$path": "node_modules/@rbxts/ink-roblox"
 						}
 					}
 				}
@@ -33,10 +30,10 @@
 			},
 			"node_modules": {
 				"$className": "Folder",
-				"@yuna0x0": {
+				"@rbxts": {
 					"$className": "Folder",
-					"ink-roblox-debugger": {
-						"$path": "node_modules/@yuna0x0/ink-roblox-debugger"
+					"ink-debugger": {
+						"$path": "node_modules/@rbxts/ink-debugger"
 					}
 				}
 			}

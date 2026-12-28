@@ -9,8 +9,8 @@ sidebar:
 
 Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또는 로컬 파일에서 [에디터를 설치하세요](../../roblox/studio-plugin/#install).
 
-- [ink 모듈 (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
-- [InkRoblox(ink 모듈 포함) (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
+- [ink 모듈 (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/ink.rbxm)
+- [InkRoblox(ink 모듈 포함) (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkRoblox.rbxm)
 - [Studio 플러그인 (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Studio에서 스토리를 작성하고 미리 보려면 Roblox Creator Store 또
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.1"
+InkRoblox = "yuna0x0/ink-roblox@0.2.2"
 ```
 
 ```sh
@@ -66,11 +66,15 @@ local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
 
 InkDebugger를 ServerScriptService 아래에 두고 테스트 데이터만 사용하세요.
 
+**Studio**
+
+[InkDebugger.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkDebugger.rbxm) → `ServerScriptService`
+
 **Wally**
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.1"
+InkDebugger = "yuna0x0/ink-debugger@0.2.2"
 ```
 
 ```sh
@@ -106,7 +110,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.1"
+ink = "yuna0x0/ink@0.2.2"
 ```
 
 ```sh
@@ -150,10 +154,10 @@ Rojo 프로젝트에서는 `$path`로 `modules/ink/src` 폴더를 가리킬 수�
 
 ## roblox-ts
 
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[npm](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 [roblox-ts](../../roblox/roblox-ts/)를 참고하세요.

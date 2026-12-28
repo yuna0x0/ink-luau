@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-[เฉพาะคอมไพเลอร์และรันไทม์](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[เฉพาะคอมไพเลอร์และรันไทม์](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 ## ติดตั้ง
@@ -16,13 +16,13 @@ npm install @yuna0x0/ink-luau
 **บทสนทนาแบบผู้เล่นหลายคน**
 
 ```sh
-npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+npm install @rbxts/ink @rbxts/ink-roblox
 ```
 
-เพิ่ม scope ใน `compilerOptions` ของ `tsconfig.json`:
+ตรวจสอบ `compilerOptions` ใน `tsconfig.json` และเก็บเส้นทางของชนิดข้อมูลอื่นที่โปรเจกต์ต้องใช้ไว้
 
 ```json
-"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
+"typeRoots": ["node_modules/@rbxts"]
 ```
 
 กำหนดตำแหน่งของแต่ละแพ็กเกจแยกกันใน Rojo อย่าแชร์ทั้งขอบเขตหากมี InkDebugger อยู่ด้วย
@@ -36,17 +36,16 @@ npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@rbxts": { "$path": "node_modules/@rbxts" },
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
-    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+    "ink": { "$path": "node_modules/@rbxts/ink" },
+    "ink-roblox": { "$path": "node_modules/@rbxts/ink-roblox" }
   }
 }
 ```
 
 ```ts
-import { Server } from "@yuna0x0/ink-roblox";
+import { Server } from "@rbxts/ink-roblox";
 
 const server = new Server({ story: json });
 ```
@@ -57,7 +56,7 @@ const server = new Server({ story: json });
 วาง InkDebugger ไว้ใต้ ServerScriptService ใช้เฉพาะข้อมูลทดสอบ
 
 ```sh
-npm install @yuna0x0/ink-roblox-debugger
+npm install @rbxts/ink-debugger
 ```
 
 **ServerScriptService**
@@ -65,15 +64,15 @@ npm install @yuna0x0/ink-roblox-debugger
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
+    "ink-debugger": { "$path": "node_modules/@rbxts/ink-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-roblox-debugger";
+import { attach } from "@rbxts/ink-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");
@@ -84,10 +83,22 @@ if (game.GetService("RunService").IsStudio()) {
 
 </details>
 
+## การย้ายแพ็กเกจ
+
+| แพ็กเกจเดิม (≤ 0.2.1) | แพ็กเกจใหม่ (≥ 0.2.2) |
+| --- | --- |
+| `@yuna0x0/ink-luau` | `@rbxts/ink` |
+| `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+| `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+1. ใน `package.json` ให้เปลี่ยนเฉพาะแพ็กเกจ ink ที่ใช้อยู่ เลือกเวอร์ชันเดียวกันทุกแพ็กเกจแล้วเรียกใช้ `npm install` เพื่ออัปเดตไฟล์ล็อก
+2. อัปเดตคำสั่งนำเข้าใน TypeScript และเส้นทางใน Rojo พร้อมกัน หากแชร์ทั้งโฟลเดอร์ `@rbxts` ให้เปลี่ยนเป็นกำหนดเส้นทางแยกสำหรับแต่ละแพ็กเกจที่แชร์ รวมถึงไลบรารีอื่นที่เกมใช้ เก็บ InkDebugger ไว้บนเซิร์ฟเวอร์เท่านั้น
+3. ลบ `node_modules/@yuna0x0` ออกจาก `typeRoots` เมื่อไม่มีแพ็กเกจอื่นต้องใช้เส้นทางนี้แล้วเท่านั้น จากนั้นบิลด์ใหม่ด้วย `npx rbxtsc`
+
 ## การใช้งาน
 
 ```ts
-import ink from "@yuna0x0/ink-luau";
+import ink from "@rbxts/ink";
 
 const story = new ink.Story(json);
 while (story.canContinue) {

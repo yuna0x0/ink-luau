@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-[只安裝編譯器和執行階段](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[只安裝編譯器和執行階段](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 ## 安裝
@@ -16,13 +16,13 @@ npm install @yuna0x0/ink-luau
 **多人對話**
 
 ```sh
-npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+npm install @rbxts/ink @rbxts/ink-roblox
 ```
 
-在 `tsconfig.json` 的 `compilerOptions` 中加入這個 scope：
+檢查 `tsconfig.json` 中的 `compilerOptions`。保留專案需要的其他型別定義路徑。
 
 ```json
-"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
+"typeRoots": ["node_modules/@rbxts"]
 ```
 
 請在 Rojo 中分別對應每個套件。若範圍內含 InkDebugger，請勿共用整個範圍。
@@ -36,17 +36,16 @@ npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@rbxts": { "$path": "node_modules/@rbxts" },
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
-    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+    "ink": { "$path": "node_modules/@rbxts/ink" },
+    "ink-roblox": { "$path": "node_modules/@rbxts/ink-roblox" }
   }
 }
 ```
 
 ```ts
-import { Server } from "@yuna0x0/ink-roblox";
+import { Server } from "@rbxts/ink-roblox";
 
 const server = new Server({ story: json });
 ```
@@ -57,7 +56,7 @@ const server = new Server({ story: json });
 將 InkDebugger 放在 ServerScriptService 下。請只使用測試資料。
 
 ```sh
-npm install @yuna0x0/ink-roblox-debugger
+npm install @rbxts/ink-debugger
 ```
 
 **ServerScriptService**
@@ -65,15 +64,15 @@ npm install @yuna0x0/ink-roblox-debugger
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
+    "ink-debugger": { "$path": "node_modules/@rbxts/ink-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-roblox-debugger";
+import { attach } from "@rbxts/ink-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");
@@ -84,10 +83,22 @@ if (game.GetService("RunService").IsStudio()) {
 
 </details>
 
+## 遷移
+
+| 原套件名稱（≤ 0.2.1） | 新套件名稱（≥ 0.2.2） |
+| --- | --- |
+| `@yuna0x0/ink-luau` | `@rbxts/ink` |
+| `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+| `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+1. 在 `package.json` 中，只替換有使用的 ink 套件。為這些套件選擇相同版本，再執行 `npm install` 更新鎖定檔。
+2. 同時更新 TypeScript 的匯入陳述式和 Rojo 路徑。如果原本共用整個 `@rbxts` 資料夾，請改為逐一對應要共用的套件，包含遊戲使用的其他程式庫。InkDebugger 只放在伺服器端。
+3. 其他套件都不需要 `node_modules/@yuna0x0` 時，才從 `typeRoots` 移除這個路徑。執行 `npx rbxtsc` 重新編譯。
+
 ## 使用
 
 ```ts
-import ink from "@yuna0x0/ink-luau";
+import ink from "@rbxts/ink";
 
 const story = new ink.Story(json);
 while (story.canContinue) {

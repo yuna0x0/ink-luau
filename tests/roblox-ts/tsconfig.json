@@ -8,7 +8,7 @@
 		"noLib": true,
 		"strict": true,
 		"target": "ESNext",
-		"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"],
+		"typeRoots": ["node_modules/@rbxts"],
 		"rootDir": "src",
 		"outDir": "out"
 	},

@@ -6,7 +6,7 @@
 			"$path": "default.project.json"
 		},
 		"$attributes": {
-			"InkVersion": "0.2.1",
+			"InkVersion": "0.2.2",
 			"InkLibrary": "InkRoblox"
 		}
 	}

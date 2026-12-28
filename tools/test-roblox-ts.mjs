@@ -16,10 +16,14 @@ try {
 	cpSync("place", `${project}/place`, { recursive: true });
 	run("npm", ["install", "--offline", "--cache", ".npm", "--ignore-scripts", "--no-audit", "--no-fund",
 		...["ink", "roblox", "debugger"].map(name => resolve(packs, name + ".tgz"))]);
-	symlinkSync(resolve("node_modules/@rbxts"), `${project}/node_modules/@rbxts`, "junction");
+	// npm already populated @rbxts with the packed libraries. Link only the compiler's types.
+	for (const name of ["compiler-types", "types"]) {
+		const path = `node_modules/@rbxts/${name}`;
+		symlinkSync(resolve(path), `${project}/${path}`, "junction");
+	}
 	run(compiler, []);
 	run("rojo", ["build", "default.project.json", "--output", output]);
-	writeFileSync(`${project}/src/client/reject.client.ts`, 'import { detach } from "@yuna0x0/ink-roblox-debugger";\ndetach();\n');
+	writeFileSync(`${project}/src/client/reject.client.ts`, 'import { detach } from "@rbxts/ink-debugger";\ndetach();\n');
 	const invalid = spawnSync(compiler, [], { cwd: project, encoding: "utf8" });
 	if (invalid.status === 0 || !(invalid.stdout + invalid.stderr).includes("Cannot import a server file")) {
 		throw Error("Expected a server import error. " + invalid.stdout + invalid.stderr);

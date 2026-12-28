@@ -1,6 +1,6 @@
-import { Server, ink as runtime, Stories } from "@yuna0x0/ink-roblox";
-import { attach, attachGroup, detach, refresh } from "@yuna0x0/ink-roblox-debugger";
-import ink from "@yuna0x0/ink-luau";
+import { Server, ink as runtime, Stories } from "@rbxts/ink-roblox";
+import { attach, attachGroup, detach, refresh } from "@rbxts/ink-debugger";
+import ink from "@rbxts/ink";
 
 assert(ink.Compatibility.story(21) && !ink.Compatibility.story(22));
 assert(ink.Compatibility.save(10) && !ink.Compatibility.save(11));

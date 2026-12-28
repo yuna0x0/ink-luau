@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-[Chỉ trình biên dịch và môi trường chạy](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[Chỉ trình biên dịch và môi trường chạy](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 ## Cài đặt
@@ -16,13 +16,13 @@ npm install @yuna0x0/ink-luau
 **Hội thoại nhiều người chơi**
 
 ```sh
-npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+npm install @rbxts/ink @rbxts/ink-roblox
 ```
 
-Thêm scope của gói vào `compilerOptions` trong `tsconfig.json`:
+Kiểm tra `compilerOptions` trong `tsconfig.json`. Giữ lại các đường dẫn kiểu khác mà dự án cần.
 
 ```json
-"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
+"typeRoots": ["node_modules/@rbxts"]
 ```
 
 Ánh xạ riêng từng gói trong Rojo. Không chia sẻ toàn bộ phạm vi nếu có InkDebugger.
@@ -36,17 +36,16 @@ Nếu chỉ dùng ink, hãy bỏ mục `ink-roblox` trong Rojo.
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@rbxts": { "$path": "node_modules/@rbxts" },
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
-    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+    "ink": { "$path": "node_modules/@rbxts/ink" },
+    "ink-roblox": { "$path": "node_modules/@rbxts/ink-roblox" }
   }
 }
 ```
 
 ```ts
-import { Server } from "@yuna0x0/ink-roblox";
+import { Server } from "@rbxts/ink-roblox";
 
 const server = new Server({ story: json });
 ```
@@ -57,7 +56,7 @@ const server = new Server({ story: json });
 Đặt InkDebugger trong ServerScriptService. Chỉ dùng dữ liệu thử nghiệm.
 
 ```sh
-npm install @yuna0x0/ink-roblox-debugger
+npm install @rbxts/ink-debugger
 ```
 
 **ServerScriptService**
@@ -65,15 +64,15 @@ npm install @yuna0x0/ink-roblox-debugger
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
+    "ink-debugger": { "$path": "node_modules/@rbxts/ink-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-roblox-debugger";
+import { attach } from "@rbxts/ink-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");
@@ -84,10 +83,22 @@ if (game.GetService("RunService").IsStudio()) {
 
 </details>
 
+## Chuyển đổi
+
+| Gói cũ (≤ 0.2.1) | Gói mới (≥ 0.2.2) |
+| --- | --- |
+| `@yuna0x0/ink-luau` | `@rbxts/ink` |
+| `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+| `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+1. Trong `package.json`, chỉ thay các gói ink đang dùng. Chọn cùng một phiên bản cho các gói này và chạy `npm install` để cập nhật tệp khóa.
+2. Cập nhật đồng thời các lệnh nhập trong TypeScript và đường dẫn Rojo. Nếu đang chia sẻ toàn bộ thư mục `@rbxts`, hãy thay ánh xạ này bằng từng mục riêng cho mỗi gói dùng chung, kể cả các thư viện khác của trò chơi. Chỉ đặt InkDebugger trên máy chủ.
+3. Chỉ xóa `node_modules/@yuna0x0` khỏi `typeRoots` nếu không gói nào khác cần đường dẫn này. Biên dịch lại bằng `npx rbxtsc`.
+
 ## Sử dụng
 
 ```ts
-import ink from "@yuna0x0/ink-luau";
+import ink from "@rbxts/ink";
 
 const story = new ink.Story(json);
 while (story.canContinue) {

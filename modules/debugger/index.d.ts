@@ -1,4 +1,4 @@
-import type { Group, Server } from "@yuna0x0/ink-roblox";
+import type { Group, Server } from "@rbxts/ink-roblox";
 
 /** Inspect one server in Studio. Rejects stored stories and live servers. */
 export declare function attach(server: Server, panelMode?: "Off" | "View" | "Edit"): boolean;

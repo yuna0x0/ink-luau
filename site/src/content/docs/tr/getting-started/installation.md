@@ -9,8 +9,8 @@ sidebar:
 
 Studio’da hikâye yazmak ve önizlemek için [düzenleyiciyi yükleyin](../../roblox/studio-plugin/#install). Roblox Creator Store veya yerel bir dosya kullanabilirsiniz.
 
-- [ink modülü (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/ink.rbxm)
-- [ink modülüyle birlikte InkRoblox (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.1/InkRoblox.rbxm)
+- [ink modülü (ink.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/ink.rbxm)
+- [ink modülüyle birlikte InkRoblox (InkRoblox.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkRoblox.rbxm)
 - [Studio eklentisi (InkStudio.rbxm)](https://github.com/yuna0x0/ink-luau/releases/download/inkstudio-v0.5.3/InkStudio.rbxm)
 - [The Last Ferry (Ferry.rbxl)](https://github.com/yuna0x0/ink-luau/raw/main/example/Ferry.rbxl)
 
@@ -23,7 +23,7 @@ Bir paket yöneticisi seçin. InkRoblox, ink paketini de kurar. Sürümleri proj
 
 ```toml
 [dependencies]
-InkRoblox = "yuna0x0/ink-roblox@0.2.1"
+InkRoblox = "yuna0x0/ink-roblox@0.2.2"
 ```
 
 ```sh
@@ -66,11 +66,15 @@ local Client, DialogueView = InkRoblox.Client, InkRoblox.DialogueView
 
 InkDebugger paketini ServerScriptService altına yerleştirin. Yalnızca test verilerini kullanın.
 
+**Studio**
+
+[InkDebugger.rbxm](https://github.com/yuna0x0/ink-luau/releases/download/v0.2.2/InkDebugger.rbxm) → `ServerScriptService`
+
 **Wally**
 
 ```toml
 [server-dependencies]
-InkDebugger = "yuna0x0/ink-debugger@0.2.1"
+InkDebugger = "yuna0x0/ink-debugger@0.2.2"
 ```
 
 ```sh
@@ -106,7 +110,7 @@ end
 
 ```toml
 [dependencies]
-ink = "yuna0x0/ink@0.2.1"
+ink = "yuna0x0/ink@0.2.2"
 ```
 
 ```sh
@@ -150,10 +154,10 @@ Bir Rojo projesinde, `$path` ile doğrudan `modules/ink/src` klasörünü de gö
 
 ## roblox-ts
 
-[npm](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[npm](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 Bkz. [roblox-ts](../../roblox/roblox-ts/).

@@ -1,5 +1,23 @@
 # Changelog
 
+## InkStudio 0.5.4 (2026-12-28)
+
+- **Project > Libraries** recognizes both the new `@rbxts` packages and the previous `@yuna0x0` packages. Use npm to update package-managed copies.
+- InkStudio bundles ink, InkRoblox and InkDebugger 0.2.2. Updating a verified 0.2.0 or 0.2.1 model changes its version labels and keeps the modules in place. The dialogue starter stays at 0.2.0.
+
+## 0.2.2 (2026-12-28)
+
+- The roblox-ts packages move to the `@rbxts` organization. [Update dependencies, imports and Rojo paths together](https://ink-luau.yuna0x0.com/roblox/roblox-ts/#migration). Existing projects can keep their locked versions until they migrate.
+
+  | Previous npm name | New npm name |
+  | --- | --- |
+  | `@yuna0x0/ink-luau` | `@rbxts/ink` |
+  | `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+  | `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+- InkRoblox loads `@rbxts/ink` at the same version. InkDebugger requires the matching InkRoblox peer. Map the two shared packages individually in Rojo and keep InkDebugger under `ServerScriptService` only.
+- Wally and pesde keep their package names. The runtime API, compiler and story format are unchanged. [The Last Ferry](example/Ferry.rbxl) bundles the 0.2.2 libraries.
+
 ## InkStudio 0.5.3 (2026-12-20)
 
 - Right-click a file in the sidebar to discard its changes. Right-click the count beside **Filter files** to discard all changes. Both actions ask for confirmation.

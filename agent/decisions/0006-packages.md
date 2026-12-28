@@ -2,6 +2,8 @@
 
 Requested by the owner on 2026-12-16. Supersedes the package naming part of [0002](0002-name.md). The project and repository remain `ink-luau`.
 
+[0052](0052-rbxts-scope.md) supersedes the npm name below.
+
 | Registry | Name | Manifest |
 | --- | --- | --- |
 | Wally | `yuna0x0/ink` | `wally.toml` |

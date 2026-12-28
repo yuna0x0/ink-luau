@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-[コンパイラーとランタイムのみ](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[コンパイラーとランタイムのみ](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 ## インストール
@@ -16,13 +16,13 @@ npm install @yuna0x0/ink-luau
 **マルチプレイの会話**
 
 ```sh
-npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+npm install @rbxts/ink @rbxts/ink-roblox
 ```
 
-`tsconfig.json` の `compilerOptions` にスコープを追加します。
+`tsconfig.json` の `compilerOptions` を確認します。プロジェクトで必要な他の型定義のパスは残してください。
 
 ```json
-"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
+"typeRoots": ["node_modules/@rbxts"]
 ```
 
 Rojo でパッケージごとに配置します。InkDebugger を含むスコープ全体を共有しないでください。
@@ -36,17 +36,16 @@ ink だけを使う場合は、Rojo の `ink-roblox` の行を省きます。
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@rbxts": { "$path": "node_modules/@rbxts" },
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
-    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+    "ink": { "$path": "node_modules/@rbxts/ink" },
+    "ink-roblox": { "$path": "node_modules/@rbxts/ink-roblox" }
   }
 }
 ```
 
 ```ts
-import { Server } from "@yuna0x0/ink-roblox";
+import { Server } from "@rbxts/ink-roblox";
 
 const server = new Server({ story: json });
 ```
@@ -57,7 +56,7 @@ const server = new Server({ story: json });
 InkDebugger は ServerScriptService の下に置き、テスト用データだけを使ってください。
 
 ```sh
-npm install @yuna0x0/ink-roblox-debugger
+npm install @rbxts/ink-debugger
 ```
 
 **ServerScriptService**
@@ -65,15 +64,15 @@ npm install @yuna0x0/ink-roblox-debugger
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
+    "ink-debugger": { "$path": "node_modules/@rbxts/ink-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-roblox-debugger";
+import { attach } from "@rbxts/ink-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");
@@ -84,10 +83,22 @@ if (game.GetService("RunService").IsStudio()) {
 
 </details>
 
+## 移行
+
+| 旧パッケージ（≤ 0.2.1） | 新パッケージ（≥ 0.2.2） |
+| --- | --- |
+| `@yuna0x0/ink-luau` | `@rbxts/ink` |
+| `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+| `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+1. `package.json` で使用中の ink パッケージだけを置き換えます。すべて同じバージョンにそろえ、`npm install` でロックファイルを更新します。
+2. TypeScript のインポートと Rojo のパスを一緒に更新します。`@rbxts` フォルダー全体を共有している場合は、ゲームで使う他のライブラリも含め、共有するパッケージごとにパスを指定します。InkDebugger はサーバーにのみ配置します。
+3. 他のパッケージで必要なければ、`typeRoots` から `node_modules/@yuna0x0` を削除します。`npx rbxtsc` で再ビルドします。
+
 ## 使い方
 
 ```ts
-import ink from "@yuna0x0/ink-luau";
+import ink from "@rbxts/ink";
 
 const story = new ink.Story(json);
 while (story.canContinue) {

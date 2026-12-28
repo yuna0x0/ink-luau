@@ -1,6 +1,6 @@
 {
-	"name": "@yuna0x0/ink-luau",
-	"version": "0.2.1",
+	"name": "@rbxts/ink",
+	"version": "0.2.2",
 	"description": "A community-made Luau port of ink, inkle's narrative scripting language",
 	"main": "src/init.luau",
 	"types": "index.d.ts",

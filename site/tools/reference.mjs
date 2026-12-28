@@ -287,6 +287,7 @@ const coreIntro = "Part of [ink](../ink/) for Luau and Roblox.";
 
 export function reference() {
 	const debuggerApi = readFunctions("modules/debugger/src/InkDebugger.luau");
+	const inkPackage = JSON.parse(read("modules/ink/package.json")).name;
 	const debuggerPackage = JSON.parse(read("modules/debugger/package.json")).name;
 	const compiler = readFunctions("modules/ink/src/compiler/Compiler.luau");
 	const story = readFunctions("modules/ink/src/Story.luau");
@@ -459,7 +460,7 @@ Interaction.bind(group.Shop, workspace.Shop.Torso.Talk, nil, 12)`),
 				return `<details>\n<summary>${title}</summary>\n\n${block(read(`modules/${kind}/index.d.ts`).trim(), "ts")}\n\n</details>`;
 			}),
 			"## ink",
-			block('import ink from "@yuna0x0/ink-luau";', "ts"),
+			block(`import ink from "${inkPackage}";`, "ts"),
 			declarations(),
 		),
 	};

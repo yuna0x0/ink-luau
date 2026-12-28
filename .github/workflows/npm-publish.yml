@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       module:
-        description: Choose one package (ink-luau, ink-roblox or ink-roblox-debugger)
+        description: Choose one @rbxts package (ink, ink-roblox or ink-debugger)
         required: true
         type: choice
         options: [ink, roblox, debugger]
@@ -48,25 +48,29 @@ jobs:
         run: |
           set -euo pipefail
           case "$MODULE" in
-            ink) package=ink-luau ;;
+            ink) package=ink ;;
             roblox) package=ink-roblox ;;
-            debugger) package=ink-roblox-debugger ;;
+            debugger) package=ink-debugger ;;
             *) exit 1 ;;
           esac
           manifest="modules/$MODULE/package.json"
           version=$(jq -er .version package.json)
-          name="@yuna0x0/$package"
+          name="@rbxts/$package"
           jq -e --arg name "$name" --arg v "$version" '.name == $name and .version == $v' "$manifest"
           registry=https://registry.npmjs.org
-          if ! curl -fsS --retry 2 "$registry/@yuna0x0%2f$package" > "$RUNNER_TEMP/current.json"; then
+          if ! curl -fsS --retry 2 "$registry/${name//\//%2f}" > "$RUNNER_TEMP/current.json"; then
             echo "::error::Cannot read $name from npm. Check the registry and first-time setup."
             exit 1
           fi
+          # A first local submission can expose only a 0.0.0-stage placeholder.
           if ! jq -e --arg v "$version" --arg name "$name" '
-            .name == $name and (.versions | type == "object" and (has($v) | not)) and
-            ((."dist-tags".latest | split(".") | map(tonumber)) < ($v | split(".") | map(tonumber)))
+            ."dist-tags".latest as $latest |
+            .name == $name and
+            ($latest | type == "string" and test("^[0-9]+[.][0-9]+[.][0-9]+$")) and
+            (.versions | type == "object" and has($latest) and (has($v) | not)) and
+            (($latest | split(".") | map(tonumber)) < ($v | split(".") | map(tonumber)))
           ' "$RUNNER_TEMP/current.json"; then
-            echo "::error::Expected a new version of $name above the current latest tag."
+            echo "::error::Expected an approved stable release of $name and a new version above latest."
             exit 1
           fi
           dependency=$(jq -r '(.dependencies // .peerDependencies // {}) | keys[]' "$manifest")

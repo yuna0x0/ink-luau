@@ -2,6 +2,7 @@
 // that the headings have the same addresses in all languages.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 
 import { referenceGroups } from "../src/reference.mjs";
@@ -22,10 +23,25 @@ const studioShots = [
 ];
 const urls = JSON.parse(readFileSync(new URL("../src/destinations.json", import.meta.url), "utf8"));
 const version = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
-const debuggerPackage = JSON.parse(readFileSync(new URL("../../modules/debugger/package.json", import.meta.url), "utf8")).name;
+const [inkPackage, robloxPackage, debuggerPackage] = ["ink", "roblox", "debugger"].map((kind) =>
+	JSON.parse(readFileSync(new URL(`../../modules/${kind}/package.json`, import.meta.url), "utf8")).name,
+);
+if (urls.npm !== `https://www.npmjs.com/package/${inkPackage}`) problems.push("Check the npm destination");
+// Compare the documented mappings with the project that tests server-only imports.
+const fixture = (file) => JSON.parse(readFileSync(new URL(`../../tests/roblox-ts/${file}`, import.meta.url), "utf8"));
+const { tree } = fixture("default.project.json");
+const guide = readFileSync(new URL("../src/content/docs/roblox/roblox-ts.md", import.meta.url), "utf8");
+const mappings = [...guide.matchAll(/^```json\n([^]*?)^```$/gm)].map(([, fields]) => JSON.parse(`{${fields}}`));
+if (!isDeepStrictEqual(mappings, [
+	{ typeRoots: fixture("tsconfig.json").compilerOptions.typeRoots },
+	{ node_modules: tree.ReplicatedStorage.rbxts_include.node_modules },
+	{ node_modules: tree.ServerScriptService.node_modules },
+])) problems.push("Check the roblox-ts guide against tests/roblox-ts");
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-if (!readme.includes(debuggerPackage)) problems.push(`README is missing ${debuggerPackage}`);
-const downloads = ["ink.rbxm", "InkRoblox.rbxm"].map((file) => urls.downloads + file);
+for (const name of [inkPackage, robloxPackage, debuggerPackage]) {
+	if (!readme.includes(name)) problems.push(`README is missing ${name}`);
+}
+const downloads = ["ink.rbxm", "InkRoblox.rbxm", "InkDebugger.rbxm"].map((file) => urls.downloads + file);
 downloads.push(urls.editorDownload, urls.ferryDownload);
 if (!/^https:\/\/github\.com\/yuna0x0\/ink-luau\/releases\/download\/(?:inkstudio-)?v\d+\.\d+\.\d+\/InkStudio\.rbxm$/.test(urls.editorDownload)) {
 	problems.push("Use a tagged InkStudio.rbxm download");
@@ -56,13 +72,19 @@ for (const folder of ["", "modules/ink/", "modules/roblox/", "modules/debugger/"
 
 for (const locale of Object.keys(languages)) {
 	const prefix = locale === "root" ? "" : locale + "/";
+	if (!text.get(prefix + "roblox/roblox-ts/index.html")?.includes(' id="migration"')) {
+		problems.push(`Missing roblox-ts migration heading for ${locale}`);
+	}
 	for (const [path, examples] of [
 		["contributing/setup", [
 			"ink.rbxm", "InkRoblox.rbxm", "InkDebugger.rbxm", "LICENSE", "THIRD-PARTY-NOTICES.md", "SHA256SUMS",
 		]],
 		["getting-started/installation", [`yuna0x0/ink-roblox@${version}`, `yuna0x0/ink-debugger@${version}`, "server-dependencies", "yuna0x0/ink_roblox", "yuna0x0/ink_debugger", "roblox_server_packages"]],
 		["roblox/roblox-ts", [
-			"npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox", "ServerScriptService",
+			"@yuna0x0/ink-luau", "@yuna0x0/ink-roblox", "@yuna0x0/ink-roblox-debugger", "≥ 0.2.2",
+			`npm install ${inkPackage} ${robloxPackage}`, "ServerScriptService",
+			`node_modules/${inkPackage}`, `node_modules/${robloxPackage}`,
+			`import ink from "${inkPackage}"`, `import { Server } from "${robloxPackage}"`,
 			`npm install ${debuggerPackage}`, `node_modules/${debuggerPackage}`, `import { attach } from "${debuggerPackage}"`,
 		]],
 		["guides/command-line", ["yuna0x0/ink_cli", "ink-luau compile", "ink-luau strings"]],
@@ -119,7 +141,7 @@ for (const locale of Object.keys(languages)) {
 		}
 		if (targets.includes(urls.npm)) {
 			const plain = html.replace(/<[^>]*>/g, "");
-			if (!plain.includes("npm install @yuna0x0/ink-luau")) problems.push(`${file} is missing the npm command`);
+			if (!plain.includes(`npm install ${inkPackage}`)) problems.push(`${file} is missing the npm command`);
 		}
 		const images = new Set([...html.matchAll(/<img [^>]*src="([^"]*\/(?:editor|game)[^"]*\.webp)"/g)].map((m) => m[1]));
 		if (images.size !== shots) problems.push(`${file} has ${images.size} screenshots, expected ${shots}`);

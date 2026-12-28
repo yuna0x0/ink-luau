@@ -5,10 +5,10 @@ sidebar:
   order: 5
 ---
 
-[Tylko kompilator i środowisko wykonawcze](https://www.npmjs.com/package/@yuna0x0/ink-luau)
+[Tylko kompilator i środowisko wykonawcze](https://www.npmjs.com/package/@rbxts/ink)
 
 ```sh
-npm install @yuna0x0/ink-luau
+npm install @rbxts/ink
 ```
 
 ## Instalacja
@@ -16,13 +16,13 @@ npm install @yuna0x0/ink-luau
 **Dialogi wieloosobowe**
 
 ```sh
-npm install @yuna0x0/ink-luau @yuna0x0/ink-roblox
+npm install @rbxts/ink @rbxts/ink-roblox
 ```
 
-Dodaj zakres (scope) do `compilerOptions` w `tsconfig.json`:
+Sprawdź `compilerOptions` w pliku `tsconfig.json`. Zachowaj pozostałe ścieżki typów potrzebne w projekcie.
 
 ```json
-"typeRoots": ["node_modules/@rbxts", "node_modules/@yuna0x0"]
+"typeRoots": ["node_modules/@rbxts"]
 ```
 
 W Rojo przypisz każdy pakiet osobno. Nie udostępniaj całego zakresu, jeśli zawiera InkDebugger.
@@ -36,17 +36,16 @@ Jeśli używasz tylko ink, pomiń wpis `ink-roblox` w Rojo.
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@rbxts": { "$path": "node_modules/@rbxts" },
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-luau": { "$path": "node_modules/@yuna0x0/ink-luau" },
-    "ink-roblox": { "$path": "node_modules/@yuna0x0/ink-roblox" }
+    "ink": { "$path": "node_modules/@rbxts/ink" },
+    "ink-roblox": { "$path": "node_modules/@rbxts/ink-roblox" }
   }
 }
 ```
 
 ```ts
-import { Server } from "@yuna0x0/ink-roblox";
+import { Server } from "@rbxts/ink-roblox";
 
 const server = new Server({ story: json });
 ```
@@ -57,7 +56,7 @@ const server = new Server({ story: json });
 Umieść InkDebugger w ServerScriptService. Używaj tylko danych testowych.
 
 ```sh
-npm install @yuna0x0/ink-roblox-debugger
+npm install @rbxts/ink-debugger
 ```
 
 **ServerScriptService**
@@ -65,15 +64,15 @@ npm install @yuna0x0/ink-roblox-debugger
 ```json
 "node_modules": {
   "$className": "Folder",
-  "@yuna0x0": {
+  "@rbxts": {
     "$className": "Folder",
-    "ink-roblox-debugger": { "$path": "node_modules/@yuna0x0/ink-roblox-debugger" }
+    "ink-debugger": { "$path": "node_modules/@rbxts/ink-debugger" }
   }
 }
 ```
 
 ```ts
-import { attach } from "@yuna0x0/ink-roblox-debugger";
+import { attach } from "@rbxts/ink-debugger";
 
 if (game.GetService("RunService").IsStudio()) {
     attach(server, "View");
@@ -84,10 +83,22 @@ if (game.GetService("RunService").IsStudio()) {
 
 </details>
 
+## Migracja
+
+| Poprzedni pakiet (≤ 0.2.1) | Nowy pakiet (≥ 0.2.2) |
+| --- | --- |
+| `@yuna0x0/ink-luau` | `@rbxts/ink` |
+| `@yuna0x0/ink-roblox` | `@rbxts/ink-roblox` |
+| `@yuna0x0/ink-roblox-debugger` | `@rbxts/ink-debugger` |
+
+1. W pliku `package.json` zastąp tylko używane pakiety ink. Wybierz tę samą wersję dla wszystkich pakietów ink i uruchom `npm install`, aby zaktualizować plik blokady.
+2. Zmień jednocześnie importy TypeScript i ścieżki Rojo. Jeśli udostępniasz cały folder `@rbxts`, zastąp to mapowanie osobnymi wpisami dla każdego udostępnianego pakietu, w tym innych bibliotek gry. InkDebugger pozostaw na serwerze.
+3. Usuń `node_modules/@yuna0x0` z `typeRoots` tylko wtedy, gdy żaden inny pakiet nie wymaga tej ścieżki. Skompiluj projekt ponownie za pomocą `npx rbxtsc`.
+
 ## Użycie
 
 ```ts
-import ink from "@yuna0x0/ink-luau";
+import ink from "@rbxts/ink";
 
 const story = new ink.Story(json);
 while (story.canContinue) {

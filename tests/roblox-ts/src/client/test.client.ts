@@ -1,4 +1,4 @@
-import { Client, DialogueView } from "@yuna0x0/ink-roblox";
+import { Client, DialogueView } from "@rbxts/ink-roblox";
 
 const view = new DialogueView({
 	parent: game.GetService("Players").LocalPlayer.WaitForChild("PlayerGui"),

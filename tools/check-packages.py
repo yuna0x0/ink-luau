@@ -73,14 +73,14 @@ def check(path, folder, manifest, kind):
             "directory": f"modules/{kind}",
         }, "Check npm provenance repository")
         require(len(set(data["keywords"])) == len(data["keywords"]), "Duplicate npm keywords")
-        deps = {"@yuna0x0/ink-luau": version} if kind == "roblox" else {}
-        peers = {"@yuna0x0/ink-roblox": version} if kind == "debugger" else {}
+        deps = {npm_names["ink"]: version} if kind == "roblox" else {}
+        peers = {npm_names["roblox"]: version} if kind == "debugger" else {}
         require(data.get("dependencies", {}) == deps and data.get("peerDependencies", {}) == peers,
                 f"Wrong npm dependencies for {kind}")
         require(not any(data.get(key) for key in (
             "optionalDependencies", "devDependencies", "bundledDependencies", "bundleDependencies", "peerDependenciesMeta"
         )), "Unexpected npm dependency settings")
-        name = "@yuna0x0/" + npm_names[kind]
+        name = npm_names[kind]
     elif manifest == "wally.toml":
         doc = tomllib.loads(files[manifest].decode())
         data = doc["package"]
@@ -143,7 +143,7 @@ def stage(parent, kind, registry):
         if kind == "roblox":
             entry = module / "entry.luau"
             shutil.copyfile(entry, src / "init.luau")
-            imports = {"npm": 'script.Parent.Parent.Parent["ink-luau"].src',
+            imports = {"npm": 'script.Parent.Parent.Parent.ink.src',
                        "wally": "script.Parent.Parent.ink",
                        "pesde": "script.Parent.Parent.roblox_packages.ink"}
             header = entry.read_text().split("]]", 1)[0] + "]]\n\n"
@@ -152,7 +152,7 @@ def stage(parent, kind, registry):
                 body = f'''local runtime = {imports["npm"]}
 assert(
 	runtime:GetAttribute("InkVersion") == script.Parent:GetAttribute("InkVersion"),
-	"Install matching versions of @yuna0x0/ink-luau and @yuna0x0/ink-roblox"
+	"Install matching versions of {npm_names['ink']} and {npm_names['roblox']}"
 )
 return require(runtime)
 '''
@@ -216,7 +216,7 @@ def pack_npm(kind):
 
 
 names = {"ink": "ink", "roblox": "ink-roblox", "debugger": "ink-debugger", "cli": "ink-cli"}
-npm_names = {"ink": "ink-luau", "roblox": "ink-roblox", "debugger": "ink-roblox-debugger"}
+npm_names = {"ink": "@rbxts/ink", "roblox": "@rbxts/ink-roblox", "debugger": "@rbxts/ink-debugger"}
 projects = {"ink": "default", "roblox": "roblox", "debugger": "debugger"}
 workspace = json.loads(Path("package.json").read_text())
 require(workspace.get("private") is True, "Keep the repository root private on npm")

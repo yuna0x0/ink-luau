@@ -2,7 +2,7 @@
 
 Inspect variables on an InkRoblox server in Studio. Place the package under `ServerScriptService` and call `InkDebugger.attach(server)` after creating the server.
 
-For [roblox-ts](https://ink-luau.yuna0x0.com/roblox/roblox-ts/), install `@yuna0x0/ink-roblox-debugger` alongside `@yuna0x0/ink-roblox`. Import the debugger only from server scripts.
+For [roblox-ts](https://ink-luau.yuna0x0.com/roblox/roblox-ts/), install `@rbxts/ink-debugger` alongside the matching `@rbxts/ink-roblox`. Map shared packages individually so the debugger stays on the server. Import it only from server scripts. [Migrate an existing npm project](https://ink-luau.yuna0x0.com/roblox/roblox-ts/#migration).
 
 For independent stories, use `InkDebugger.attachGroup(group)` after `Server.group`. Explorer puts the story ID above each player. The panel follows the current conversation.
 

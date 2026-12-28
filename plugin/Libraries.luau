@@ -80,12 +80,17 @@ local packages: { [string]: { [string]: string } } = {
 	},
 }
 
+-- The 0.2.1 models have the same fingerprints as 0.2.0.
+local function matchesRelease(release: string?, version: string): boolean
+	return release == version or (release == "0.2.0" and version == "0.2.1")
+end
+
 local function predecessor(kind: string, version: string?): boolean
 	if not version or version == latest then
 		return false
 	end
 	for _, known in releases[kind] do
-		if version == known then
+		if matchesRelease(known, version) then
 			return true
 		end
 	end
@@ -214,15 +219,11 @@ local function identify(root: Instance, kind: string, external: boolean): string
 	if readable and type(hash) == "string" then
 		release = releases[kind][hash] or (if external then packages[kind][hash] else nil)
 	end
-	if equal then
-		-- An earlier release can have the same tree as the bundled build. Its
-		-- label then tells the two apart, and an update only changes the label.
-		if release ~= nil and declared == release then
-			return release
-		end
-		return latest
+	-- Use the label to distinguish releases only after checking the tree.
+	if type(declared) == "string" and matchesRelease(release, declared) then
+		return declared
 	end
-	return release
+	return if equal then latest else release
 end
 
 local function provider(root: Instance, bundled: boolean?): (boolean, string?, string?)
@@ -241,7 +242,12 @@ local function provider(root: Instance, bundled: boolean?): (boolean, string?, s
 				if previous and string.match(previous.Name, "^%d+%.%d+%.%d+")
 					then previous.Name
 					else nil
-		elseif name == "node_modules" or name == "rbxts_include" or name == "@yuna0x0" then
+		elseif
+			name == "node_modules"
+			or name == "rbxts_include"
+			or name == "@rbxts"
+			or name == "@yuna0x0"
+		then
 			local typescript = name == "rbxts_include"
 				or item:FindFirstAncestor("rbxts_include") ~= nil
 			return true, if typescript then "npm / roblox-ts" else "npm", nil

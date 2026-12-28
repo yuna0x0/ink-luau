@@ -1,4 +1,4 @@
-import type inkRuntime from "@yuna0x0/ink-luau";
+import type inkRuntime from "@rbxts/ink";
 
 /** The runtime used by the dialogue server. */
 export const ink: typeof inkRuntime;
